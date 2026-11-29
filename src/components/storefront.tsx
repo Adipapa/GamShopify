@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Product = { id: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number };
+type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string };
 type StoreContent = { tagline?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
@@ -88,10 +88,10 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-5 py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The collection</p><h2 className="mt-2 text-3xl font-black">Shop our products</h2><p className="mt-2 text-slate-500">Choose what you would like to order.</p></div><span className="text-sm text-slate-500">{products.length} products</span></div>
       {products.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.map(product => <article key={product.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {product.images?.[0] ? <img src={product.images[0]} alt={product.name} className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-slate-100 text-sm text-slate-400">Product photo</div>}
-        <div className="p-5"><h3 className="font-extrabold">{product.name}</h3><p className="mt-2 min-h-10 text-sm text-slate-500">{product.description || " "}</p>
+        <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name}>{product.images?.[0] ? <img src={product.images[0]} alt={product.name} className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-slate-100 text-sm text-slate-400">Product photo</div>}</a>
+        <div className="p-5"><a href={"/shop/"+store.slug+"/"+product.slug} className="font-extrabold hover:text-emerald-700">{product.name}</a><p className="mt-2 min-h-10 text-sm text-slate-500">{product.description || " "}</p>
           <div className="mt-4 flex items-center justify-between"><span className="text-lg font-black" style={{ color: accent }}>{money(Number(product.price))}</span>
-            <div className="flex items-center gap-3"><button aria-label="Decrease quantity" disabled={editorMode} onClick={() => setCart(current => ({ ...current, [product.id]: Math.max(0, (current[product.id] ?? 0) - 1) }))} className="h-9 w-9 rounded-full border disabled:opacity-30">−</button><span className="w-4 text-center text-sm font-bold">{cart[product.id] ?? 0}</span><button aria-label="Add quantity" disabled={editorMode || product.stock_quantity <= 0} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="h-9 w-9 rounded-full font-bold text-white disabled:opacity-40" style={{ backgroundColor: primary }}>+</button></div>
+            <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-full px-4 py-2 text-sm font-bold text-white" style={{backgroundColor:primary}}>View product</a>
           </div>{product.stock_quantity <= 0 && <p className="mt-2 text-xs text-rose-600">Out of stock</p>}
         </div>
       </article>)}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">Products will appear here soon.</p>}
