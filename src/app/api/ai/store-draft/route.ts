@@ -19,11 +19,33 @@ export async function POST(request: Request) {
     const { data: previous } = await supabase.from("store_versions").select("version_number").eq("store_id", storeId).order("version_number", { ascending: false }).limit(1).maybeSingle();
     const nextVersion = (previous?.version_number ?? 0) + 1;
     const { error: saveError } = await supabase.from("store_versions").insert({ owner_id: user.id, store_id: storeId, version_number: nextVersion, content: draft });
-    if (saveError) return NextResponse.json({ error: "Draft generated but could not be saved." }, { status: 500 });
-    await supabase.from("ai_generations").insert({ owner_id: user.id, store_id: storeId, prompt, output: draft, status: "completed" });
+    if (saveError) {
+      console.error("[ai/store-draft] Failed to save generated draft", {
+        code: saveError.code,
+        message: saveError.message
+      });
+      return NextResponse.json({ error: "Draft generated but could not be saved." }, { status: 500 });
+    }
+    const { error: generationLogError } = await supabase.from("ai_generations").insert({ owner_id: user.id, store_id: storeId, prompt, output: draft, status: "completed" });
+    if (generationLogError) {
+      console.error("[ai/store-draft] Failed to save generation history", {
+        code: generationLogError.code,
+        message: generationLogError.message
+      });
+    }
     return NextResponse.json({ draft, version: nextVersion });
   } catch (error) {
-    const message = error instanceof Error && error.message === "AI_NOT_CONFIGURED" ? "AI service is not configured yet." : "Could not generate a store draft. Please try again.";
+    const details = error instanceof Error
+      ? {
+          name: error.name,
+          message: error.message.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted]")
+        }
+      : { message: String(error) };
+    console.error("[ai/store-draft] Generation failed", details);
+
+    const message = error instanceof Error && error.message === "AI_NOT_CONFIGURED"
+      ? "AI service is not configured yet."
+      : "Could not generate a store draft. Please try again.";
     return NextResponse.json({ error: message }, { status: 503 });
   }
 }
