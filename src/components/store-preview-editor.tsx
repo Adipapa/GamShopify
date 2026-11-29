@@ -46,7 +46,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save changes.");
-      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor }, content: { ...previewContent, sections: contentSections } });
+      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor }, content: contentSections.length ? { ...previewContent, sections: contentSections } : store.content });
       setMessage("Changes saved. Your storefront is updated.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); }
     finally { setBusy(false); }
