@@ -14,6 +14,15 @@ function hasProductSizes(attributes: unknown) {
 export function Storefront({ store, products, editorMode = false, selectedSection, onSelectSection }: {
   store: Store; products: Product[]; editorMode?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [method, setMethod] = useState<"delivery" | "pickup">("delivery");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const selected = products.filter(product => !hasProductSizes(product.attributes) && (cart[product.id] ?? 0) > 0);
+  const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0);
   const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { primaryColor?: string; accentColor?: string; backgroundColor?: string };
   const primary = theme.primaryColor || "#047857"; const accent = theme.accentColor || "#F59E0B"; const background = theme.backgroundColor || "#FFFFFF";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
