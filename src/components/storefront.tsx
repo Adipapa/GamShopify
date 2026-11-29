@@ -60,11 +60,11 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
       </div>
     </header>
     <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate min-h-[420px] overflow-hidden bg-slate-900 px-5 py-16 text-white sm:min-h-[520px] sm:py-24 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
-      {heroSlides.length > 0 && <img key={heroSlides[heroSlideIndex]?.image} src={heroSlides[activeHeroSlide]?.image} alt={heroSlides[heroSlideIndex]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
+      {heroSlides.length > 0 && <img key={heroSlides[heroSlideIndex]?.image} src={heroSlides[heroSlideIndex]?.image} alt={heroSlides[heroSlideIndex]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
       <div className="absolute inset-0 -z-10" style={{ background: heroSlides.length ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />
       <div className="mx-auto flex min-h-[300px] max-w-6xl flex-col justify-center sm:min-h-[360px]">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-white/80">{heroSlides.length ? "Featured product" : "Welcome to"}</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{heroSlides[activeHeroSlide]?.name ?? store.name}</h1>
+        <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
         <p className="mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest text-white/80">{content.tagline ?? "Discover something you will love"}</p>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
         <a href="#products" onClick={event => event.stopPropagation()} className="mt-8 inline-flex w-fit rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
