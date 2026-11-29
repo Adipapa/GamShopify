@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import type { StoreDraft } from "@/lib/ai/store-schema";
 import { useRouter } from "next/navigation";
 import { Sparkles, WandSparkles, CheckCircle2 } from "lucide-react";
 
@@ -11,7 +12,7 @@ export default function OnboardingPage(){
   const [businessName,setBusinessName]=useState("");
   const [storeName,setStoreName]=useState("");
   const [slug,setSlug]=useState("");
-  const [draft,setDraft]=useState<any>(null);
+  const [draft,setDraft]=useState<StoreDraft|null>(null);
   const [busy,setBusy]=useState(false);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
