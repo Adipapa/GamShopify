@@ -185,6 +185,7 @@ model Payment {
   currency          String
   rawStatus         String?
   order             Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  events            PaymentEvent[]
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
@@ -236,4 +237,15 @@ model AuditLog {
   metadata   Json?
   createdAt  DateTime @default(now())
   @@index([merchantId, createdAt])
+}
+
+model PaymentEvent {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  paymentId String
+  eventType String
+  payload   Json
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([paymentId, createdAt])
 }
