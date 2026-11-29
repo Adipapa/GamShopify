@@ -6,7 +6,7 @@ type Item={id:string;name:string;description:string|null;price:number|null;curre
 type Zone={id:string;name:string;fee:number;currency:string};
 export default function StorefrontClient({slug,products,currency}:{slug:string;products:Item[];currency:string}){
  const [cart,setCart]=useState<Record<string,number>>({});const [name,setName]=useState("");const [phone,setPhone]=useState("");const [email,setEmail]=useState("");const [fulfillment,setFulfillment]=useState<"DELIVERY"|"PICKUP">("DELIVERY");const [address,setAddress]=useState("");const [zones,setZones]=useState<Zone[]>([]);const [zoneId,setZoneId]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [orderNumber,setOrderNumber]=useState("");
- useEffect(()=>{fetch(`/api/store/${slug}/delivery-zones`).then(r=>r.json()).then(d=>{if(Array.isArray(d.zones)){setZones(d.zones);setZoneId(d.zones[0]?.id??"");}}).catch(()=>setZones([]));},[slug]);
+ useEffect(()=>{fetch(`/api/store/${slug}/delivery-zones`).then(r=>r.json()).then(d=>{if(Array.isArray(d.zones)){setZones(d.zones);setZoneId(d.zones[0]?.id??"");setFulfillment(d.zones.length>0?"DELIVERY":"PICKUP");}}).catch(()=>setZones([]));},[slug]);
  const selected=products.filter(p=>(cart[p.id]??0)>0);const subtotal=selected.reduce((sum,p)=>sum+(p.price??0)*(cart[p.id]??0),0);const deliveryFee=fulfillment==="DELIVERY"?(zones.find(z=>z.id===zoneId)?.fee??0):0;const total=subtotal+deliveryFee;
  function change(id:string,delta:number){setCart(old=>({...old,[id]:Math.max(0,(old[id]??0)+delta)}));}
  async function checkout(){
