@@ -52,10 +52,10 @@ export default function PublishPage() {
       <div className="font-bold">Your customer-facing store address</div>
       {store ? <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-2 block break-all text-sm font-semibold text-emerald-700 underline">{storefrontUrl}</a> : <p className="mt-2 text-sm text-slate-500">Loading store details…</p>}
       <p className="mt-4 text-sm text-slate-600">Status: <span className="font-bold capitalize">{store?.status ?? "Loading"}</span></p>
-      <button disabled={!store || busy} onClick={publish} className="mt-6 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-40">
-        {busy ? "Publishing…" : store?.status === "published" ? "Update published status" : "Publish webshop"}
+      <button disabled={!store || busy || store.status === "published"} onClick={publish} className="mt-6 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-40">
+        {busy ? "Publishing…" : store?.status === "published" ? "Already published" : "Publish webshop"}
       </button>
-      {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
+      {store?.status === "published" && <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-4 block text-sm font-bold text-emerald-700 underline">Open live webshop ↗</a>}\n      {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
       {error && <p role="alert" className="mt-4 text-sm text-rose-700">{error}</p>}
     </div>
   </main>;
