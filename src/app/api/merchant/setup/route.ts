@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
         data: {
           name: input.businessName, country: input.country,
           members: { create: { userId: dbUser.id, role: "OWNER" } },
-          stores: { create: { name: input.storeName, slug: input.slug, country: input.country, currency: input.currency, config: input.config ?? {}, status: "DRAFT" } },
+          stores: { create: { name: input.storeName, slug: input.slug, country: input.country, currency: input.currency, config: (input.config ?? {}) as Prisma.InputJsonValue, status: "DRAFT" } },
           subscription: { create: { planCode: "trial", status: "TRIALING", trialStartsAt: new Date(), trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) } }
         },
         include: { stores: true }
