@@ -1,2 +1,8 @@
 import Link from "next/link";
-export default function StorePage(){return <div><h1 className="text-3xl font-bold">My store</h1><p className="mt-2 text-slate-500">Create and customise your online storefront.</p><div className="mt-7 rounded-2xl border border-slate-200 bg-white p-7"><h2 className="text-lg font-bold">Start with AI</h2><p className="mt-2 text-sm text-slate-600">Describe your business and get a first store draft to review.</p><Link href="/merchant/onboarding" className="mt-5 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Open AI Store Studio</Link></div></div>;}
+import { getAuthenticatedMerchant } from "@/lib/auth/merchant";
+import StoreManager from "./store-manager";
+export default async function StorePage(){
+ const session=await getAuthenticatedMerchant();const store=session?.memberships.flatMap(m=>m.merchant.stores)[0];
+ if(!store)return <div><h1 className="text-3xl font-bold">My store</h1><p className="mt-3 text-slate-600">Create your online storefront to get started.</p><Link href="/merchant/onboarding" className="mt-5 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Create my store with AI</Link></div>;
+ return <div><h1 className="text-3xl font-bold">My store</h1><p className="mt-2 text-slate-500">Manage your storefront and publishing status.</p><StoreManager store={{id:store.id,name:store.name,slug:store.slug,status:store.status,config:store.config}}/></div>;
+}
