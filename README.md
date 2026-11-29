@@ -1,45 +1,32 @@
 # GamShopify
 
-AI-powered commerce platform for businesses in The Gambia, designed to expand into other markets.
+AI-powered multi-tenant commerce platform for merchants in The Gambia, designed for international expansion.
 
-GamShopify helps a merchant create and operate an online store without needing web-development skills. A merchant describes their business, imports or uploads products, reviews an AI-generated store, connects an available payment method, configures delivery, and publishes.
+## Current implementation
 
-## Product areas
+- Next.js + TypeScript foundation and responsive public landing page
+- Supabase signup/login flows and merchant workspace shell
+- Validated Gemini AI store-draft endpoint and onboarding prototype
+- PostgreSQL/Prisma multi-tenant commerce data model
+- Wave payment connection model (production integration gated on Wave approval)
+- 14-day trial and monthly subscription data model
+- Merchant-managed delivery zones and pickup model
+- Health endpoint and environment template
 
-1. **Merchant Portal** — manage the store, products, orders, customers, payments, delivery, and reports.
-2. **AI Store Builder** — generate and edit a store through natural-language instructions, with a live preview and merchant approval.
-3. **Customer Storefront** — public, mobile-first shopping experience for each merchant.
-4. **Platform Admin** — manage merchants, stores, plans, integrations, support, and platform operations.
+## Run locally
 
-These are product areas within one platform and one shared data model, not four independent systems.
+1. Install Node.js 20.9+.
+2. Copy `.env.example` to `.env` and configure services.
+3. Install dependencies: `npm install`.
+4. Generate Prisma client: `npm run db:generate`.
+5. Apply schema to a development database: `npm run db:push`.
+6. Start: `npm run dev`.
 
-## Product principles
+The marketing page and health endpoint can be inspected before credentials are configured. AI generation requires a server-side Gemini key. Authentication and persistent tenant operations require configured Supabase/PostgreSQL services. Production payments require Wave approval and credentials.
 
-- Make the first store publishable with as few steps as possible.
-- Mobile-first, fast, and usable on low-bandwidth connections.
-- AI proposes; the merchant reviews and approves.
-- Never invent product prices, stock quantities, business details, or payment credentials.
-- Each merchant owns their customer and order data.
-- Payment providers settle funds to the merchant wherever the provider's approved integration supports it.
-- Enforce tenant isolation on the server and database, not only in the interface.
-- Keep the architecture extensible for additional countries, currencies, payment providers, and delivery services.
+## Security
 
-## Initial market
-
-The Gambia. The first release should prioritize local merchants, local payment realities, Dalasi pricing, WhatsApp-friendly sharing, and practical delivery/pickup workflows.
-
-## Documentation
-
-- [Product requirements](docs/requirements/PRD.md)
-- [Architecture overview](docs/architecture/overview.md)
-- [Implementation roadmap](docs/roadmap/implementation-plan.md)
-
-## Development status
-
-**Stage:** Product definition and technical foundation.
-
-No production payment integration or live merchant store is implied by this repository yet. Provider availability, merchant onboarding rules, settlement, fees, and domain requirements must be verified before implementation.
-
-## Development
-
-The framework and package manager will be finalized in the architecture decision record before application scaffolding. Never commit API keys, passwords, private tokens, or production customer data. Use `.env.example` for variable names and safe placeholders only.
+- Never commit environment secrets.
+- Never expose Supabase service-role keys or Gemini/Wave secrets to browser code.
+- Enforce tenant ownership in server-side data access and PostgreSQL row-level security before exposing merchant data.
+- Treat all AI output as untrusted draft content and validate it before rendering or publishing.
