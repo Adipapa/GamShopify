@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Product = { id: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
@@ -19,6 +19,16 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
   const primary = theme.primaryColor || "#047857"; const accent = theme.accentColor || "#F59E0B"; const background = theme.backgroundColor || "#FFFFFF";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
   const extraSections = (content.sections ?? []).filter(section => !["hero", "featured_products"].includes(section.type));
+  const heroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
+    image, name: product.name, description: product.description || "Explore this product in our collection."
+  }))).filter((slide, index, all) => all.findIndex(item => item.image === slide.image) === index);
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  useEffect(() => {
+    if (heroSlides.length < 2) return;
+    const timer = window.setInterval(() => setActiveHeroSlide(current => (current + 1) % heroSlides.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
+  const heroSlideIndex = heroSlides.length ? activeHeroSlide % heroSlides.length : 0;
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
@@ -49,14 +59,21 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
         <a href="#cart" className="shrink-0 rounded-full px-4 py-2 text-sm font-bold text-white" style={{ backgroundColor: primary }}>Cart ({selected.reduce((sum, product) => sum + cart[product.id], 0)})</a>
       </div>
     </header>
-    <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`px-5 py-16 text-white sm:py-24 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`} style={{ backgroundColor: primary }}>
-      <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-bold uppercase tracking-[.2em] text-white/80">Welcome to</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{store.name}</h1>
+    <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate min-h-[420px] overflow-hidden bg-slate-900 px-5 py-16 text-white sm:min-h-[520px] sm:py-24 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
+      {heroSlides.length > 0 && <img key={heroSlides[heroSlideIndex]?.image} src={heroSlides[heroSlideIndex]?.image} alt={heroSlides[heroSlideIndex]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
+      <div className="absolute inset-0 -z-10" style={{ background: heroSlides.length ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />
+      <div className="mx-auto flex min-h-[300px] max-w-6xl flex-col justify-center sm:min-h-[360px]">
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-white/80">{heroSlides.length ? "Featured product" : "Welcome to"}</p>
+        <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
         <p className="mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest text-white/80">{content.tagline ?? "Discover something you will love"}</p>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{store.description || "Explore our products and place your order online."}</p>
-        <a href="#products" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
+        <a href="#products" onClick={event => event.stopPropagation()} className="mt-8 inline-flex w-fit rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
       </div>
+      {heroSlides.length > 1 && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
+        <button type="button" aria-label="Previous featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">‹</button>
+        <span className="text-xs font-bold text-white">{heroSlideIndex + 1} / {heroSlides.length}</span>
+        <button type="button" aria-label="Next featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current + 1) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">›</button>
+      </div>}
     </section>
     {extraSections.map((section, index) => <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("content-" + index)}`}>
       {section.type === "categories" ? <div className="grid gap-4 sm:grid-cols-3">
