@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { env } from "@/lib/env";
+import { env } from "../env";
 import { storeDraftJsonSchema, storeDraftSchema } from "./store-schema";
 
 const RETRY_DELAYS_MS = [2_000, 5_000];
@@ -8,7 +8,7 @@ function isRetryableProviderError(error: unknown) {
   const candidate = error as { status?: unknown; message?: unknown };
   const status = Number(candidate?.status);
   const message = typeof candidate?.message === "string" ? candidate.message : String(error);
-  return status === 429 || status === 503 || /\\[(?:429|503)\\b/.test(message);
+  return status === 429 || status === 503 || /\[(?:429|503)\b/.test(message);
 }
 
 function wait(ms: number) {
