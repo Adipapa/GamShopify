@@ -7,7 +7,7 @@ export async function getAuthenticatedMerchant() {
   if (error || !user || !user.email) return null;
   const record = await prisma.user.findUnique({
     where: { authId: user.id },
-    include: { memberships: { include: { merchant: { include: { stores: true } } } } }
+    include: { memberships: { include: { merchant: { include: { stores: true, subscription: true } } } } }
   });
   return record ? { authUser: user, user: record, memberships: record.memberships } : null;
 }
