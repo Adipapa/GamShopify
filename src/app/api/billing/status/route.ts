@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {createClient} from "@/lib/supabase/server";
+export async function GET(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Authentication required"},{status:401});const {data}=await supabase.from("subscriptions").select("plan_code,status,trial_started_at,trial_ends_at,current_period_start,current_period_end").eq("owner_id",user.id).maybeSingle();return NextResponse.json({subscription:data});}
