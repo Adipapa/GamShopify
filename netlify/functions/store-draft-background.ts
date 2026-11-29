@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { generateStoreDraft } from "../../src/lib/ai/generate-store";
 
@@ -21,16 +22,25 @@ export const handler = async (event: {
 }) => {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const suppliedSecret = event.headers["x-gamshopify-job-secret"];
+  const rawBody = event.body ?? "";
+  const suppliedSignature = event.headers["x-gamshopify-job-signature"];
 
-  if (!serviceKey || !supabaseUrl || !suppliedSecret || suppliedSecret !== serviceKey) {
+  if (!serviceKey || !supabaseUrl || !suppliedSignature) {
     console.error("[ai/store-draft-background] Unauthorized or missing server configuration");
+    return { statusCode: 401, body: "Unauthorized" };
+  }
+
+  const expectedSignature = createHmac("sha256", serviceKey).update(rawBody).digest("hex");
+  const suppliedBuffer = Buffer.from(suppliedSignature, "hex");
+  const expectedBuffer = Buffer.from(expectedSignature, "hex");
+  if (suppliedBuffer.length !== expectedBuffer.length || !timingSafeEqual(suppliedBuffer, expectedBuffer)) {
+    console.error("[ai/store-draft-background] Invalid job signature");
     return { statusCode: 401, body: "Unauthorized" };
   }
 
   let payload: JobPayload;
   try {
-    payload = JSON.parse(event.body ?? "") as JobPayload;
+    payload = JSON.parse(rawBody) as JobPayload;
     if (!payload.jobId || !payload.storeId || !payload.ownerId || !payload.prompt) {
       throw new Error("Invalid job payload");
     }
