@@ -22,9 +22,25 @@ See confirmed decisions in docs/decisions/confirmed-product-decisions.md.
 
 - src/app — public landing page, merchant dashboard, storefront routes and API handlers.
 - src/components — reusable merchant and storefront UI.
-- src/lib — Supabase, AI, environment validation and shared utilities.
-- supabase/migrations — database schema, tenant RLS and trial provisioning.
-- docs — product requirements, architecture and implementation decisions.
+- src/lib — Supabase, AI, CSV parsing, environment validation and shared utilities.
+- supabase/migrations — tenant schema/RLS, trial provisioning, media storage and atomic checkout.
+- docs — product requirements, architecture, roadmap and implementation decisions.
+
+## Implemented foundation
+
+- Public marketing landing page and responsive merchant portal.
+- Supabase email/password signup and login routes.
+- Merchant profile and store creation.
+- 14-day trial provisioning and monthly plan overview.
+- AI prompt-to-store draft generation with schema validation, version saving and merchant approval before applying.
+- Product creation with image uploads and CSV import preview/validation.
+- Published store route and platform-subdomain rewrite.
+- Public product catalogue, cart and customer order submission.
+- Atomic database checkout that revalidates product prices and locks/decrements inventory.
+- Merchant order list and status updates.
+- Delivery and Wave settings screens.
+- Protected admin overview.
+- GitHub Actions typecheck, lint and production build workflow.
 
 ## Run locally
 
@@ -34,16 +50,24 @@ See confirmed decisions in docs/decisions/confirmed-product-decisions.md.
 4. Create a Supabase project and set the URL, anon key and server-only service role key.
 5. Apply migrations in supabase/migrations using the Supabase CLI or SQL editor.
 6. Add a Gemini API key to enable AI generation.
-7. Run npm run dev.
+7. Set NEXT_PUBLIC_ROOT_DOMAIN to your production root domain when configuring wildcard subdomains.
+8. Run npm run dev.
 
 Do not expose SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, or Wave credentials to browser code. Never commit .env.local.
 
-## Current implementation status
+## Current status and launch blockers
 
-The repository contains the initial application scaffold, authentication routes, merchant/store setup, a basic dashboard, product creation, AI draft generation and approval, public storefront and order creation, delivery/payment settings, a Wave integration placeholder, trial provisioning, admin overview and CI workflow.
+The initial code foundation passes the repository's GitHub Actions typecheck, lint and production build workflow. This does not mean it has been security-reviewed, deployed, or tested against a live Supabase project.
 
-This is an early development build—not production-ready. The Wave API adapter is deliberately not activated pending provider approval and credentials. Billing checkout, product image uploads, CSV import, advanced storefront rendering, full order status actions, and thorough security/end-to-end testing remain to be completed.
+Not yet production-ready:
+- Wave checkout is a guarded placeholder. Production integration needs Wave's written SaaS approval, merchant connection model, API credentials, webhook contract, settlement confirmation and acceptance of GamShopify subdomains.
+- Subscription billing checkout/renewal is not active. Monthly plan display and the 14-day trial record are implemented; a supported monthly billing route must be confirmed.
+- AI image generation and conversational post-generation editing are not implemented.
+- The storefront renderer is a basic initial theme; generated section layouts, advanced themes and SEO controls need further work.
+- Delivery-zone CRUD, automated customer notifications, refunds, product editing/archiving, variants and richer inventory tools remain to be completed.
+- Add rate limiting, abuse protection, end-to-end tests, cross-tenant security tests, backup/restore checks and production monitoring before onboarding live merchants.
+- A dependency audit currently reports two vulnerabilities; review and resolve them before production release.
 
-## Required external configuration
+## External configuration required
 
-See .env.example and docs/decisions/confirmed-product-decisions.md. Keep all credentials in managed environment variables, never in Git.
+See .env.example and docs/decisions/confirmed-product-decisions.md. Required services: Supabase, Gemini, a verified domain with wildcard DNS/TLS, and Wave Business approval. Keep all credentials in managed environment variables, never in Git.
