@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
   const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
   const update: Record<string, unknown> = { name, description, theme };
-  if (contentSections) {
+  if (contentSections && contentSections.length > 0) {
     const previousContent = current.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};
     update.content = { ...previousContent, sections: contentSections };
   }
