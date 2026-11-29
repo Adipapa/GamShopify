@@ -30,7 +30,7 @@ export default function OnboardingPage(){
     try{
       const res=await fetch("/api/merchant/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
         businessName,storeName,slug,country:"GM",currency:"GMD",
-        config:{tagline:draft.tagline,description:draft.description,category:draft.category,theme:draft.theme,sections:draft.sections}
+        config:{tagline:draft.tagline,description:draft.description,category:draft.category,theme:draft.theme,sections:draft.sections,products:draft.products}
       })});
       const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not save your store.");
       router.push("/merchant/store?created=1");router.refresh();
