@@ -10,8 +10,8 @@ export async function createClient() {
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
     cookies: {
       getAll: () => cookieStore.getAll(),
-      setAll: (values) => {
-        try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); }
+      setAll: (values: { name: string; value: string; options?: Record<string, unknown> }[]) => {
+        try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options as never)); }
         catch { /* Server Components cannot write cookies; middleware refreshes sessions. */ }
       }
     }
