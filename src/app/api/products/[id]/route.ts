@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
-const schema=z.object({storeId:z.string().uuid(),name:z.string().trim().min(1).max(120),description:z.string().max(5000).optional().default(""),price:z.coerce.number().finite().min(0).max(999999999),stockQuantity:z.coerce.number().int().min(0).max(10000000),sizes:z.array(z.string().trim().min(1).max(40)).max(30),existingImages:z.array(z.string().url()).max(5)});
+const schema=z.object({storeId:z.string().uuid(),name:z.string().trim().min(1).max(120),description:z.string().max(5000).optional().default(""),price:z.coerce.number().finite().min(0).max(999999999),stockQuantity:z.coerce.number().int().min(0).max(10000000),isActive:z.enum(["true","false"]).transform(value=>value==="true"),sizes:z.array(z.string().trim().min(1).max(40)).max(30),existingImages:z.array(z.string().url()).max(5)});
 const allowed=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"],["image/avif","avif"]]);
 export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required"},{status:401});
@@ -17,7 +17,7 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
  const admin=createAdminClient();const newUrls:string[]=[];const uploadedPaths:string[]=[];
  for(const file of files){const ext=allowed.get(file.type)!;const path=user.id+"/"+product.store_id+"/"+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("store-media").upload(path,Buffer.from(await file.arrayBuffer()),{contentType:file.type,upsert:false});if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not upload product image."},{status:500});}uploadedPaths.push(path);newUrls.push(admin.storage.from("store-media").getPublicUrl(path).data.publicUrl);}
  const images=[...input.data.existingImages,...newUrls];
- const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,images,attributes:{sizes:input.data.sizes}}).eq("id",id).eq("owner_id",user.id);
+ const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,is_active:input.data.isActive,images,attributes:{sizes:input.data.sizes}}).eq("id",id).eq("owner_id",user.id);
  if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not update product."},{status:500});}
  return NextResponse.json({ok:true});
 }
