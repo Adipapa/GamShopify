@@ -7,16 +7,27 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 }
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // Netlify's default domain does not provide wildcard merchant subdomains.
+  // Use a path-based public URL and rewrite it internally to the existing shop route.
+  const storePath = pathname.match(/^\/store\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/.*)?$/i);
+  if (storePath) {
+    const target = request.nextUrl.clone();
+    target.pathname = "/shop/" + storePath[1].toLowerCase() + (storePath[2] ?? "");
+    return NextResponse.rewrite(target);
+  }
+
   const host = request.headers.get("host")?.toLowerCase().split(":")[0] ?? "";
   const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").toLowerCase().split(":")[0];
   const reserved = new Set(["www", "app", "admin", "api"]);
 
-  // Public merchant storefronts are rewritten before app authentication routing.
+  // Keep custom-domain subdomain routing available for a future domain setup.
   if (rootDomain && host.endsWith("." + rootDomain)) {
     const subdomain = host.slice(0, -(rootDomain.length + 1));
     if (subdomain && !subdomain.includes(".") && !reserved.has(subdomain)) {
       const target = request.nextUrl.clone();
-      target.pathname = "/shop/" + subdomain + (request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname);
+      target.pathname = "/shop/" + subdomain + (pathname === "/" ? "" : pathname);
       return NextResponse.rewrite(target);
     }
   }
@@ -38,15 +49,15 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const { pathname, search } = request.nextUrl;
-  const isProtected = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
-  const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const { pathname: currentPath, search } = request.nextUrl;
+  const isProtected = currentPath === "/dashboard" || currentPath.startsWith("/dashboard/");
+  const isAuthPage = currentPath === "/login" || currentPath === "/signup";
 
   if (isProtected && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    loginUrl.searchParams.set("next", pathname + search);
+    loginUrl.searchParams.set("next", currentPath + search);
     return copyCookies(response, NextResponse.redirect(loginUrl));
   }
 
