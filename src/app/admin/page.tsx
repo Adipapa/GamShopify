@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,7 +27,7 @@ function SectionTitle({ eyebrow, title, count }: { eyebrow: string; title: strin
   return <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">{eyebrow}</p><h2 className="mt-1 text-xl font-black">{title}</h2></div>{count !== undefined && <span className="text-sm text-slate-500">{count ?? "—"} total</span>}</div>;
 }
 function Empty({ children }: { children: string }) { return <p className="px-4 py-8 text-center text-sm text-slate-500">{children}</p>; }
-function Table({ children }: { children: React.ReactNode }) {
+function Table({ children }: { children: ReactNode }) {
   return <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm">{children}</table></div>;
 }
 
@@ -65,7 +66,7 @@ export default async function AdminPage() {
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
   ]);
 
-  const userEmails = new Map((usersResult.data?.users ?? []).map(account => [account.id, account.email ?? "No email"]));
+  const userEmails = new Map<string, string>((usersResult.data?.users ?? []).map(account => [account.id, account.email ?? "No email"] as const));
   const merchantEmail = (ownerId: string) => userEmails.get(ownerId) ?? shortId(ownerId);
   const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error].filter(Boolean);
   const cards = [
