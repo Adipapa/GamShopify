@@ -141,6 +141,8 @@ model Order {
   currency        String           @default("GMD")
   deliveryAddress String?
   customerNote    String?
+  deliveryZoneId String?
+  deliveryZone   DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
   store           Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
   customer        Customer?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items           OrderItem[]
@@ -198,6 +200,7 @@ model DeliveryZone {
   currency    String @default("GMD")
   active      Boolean @default(true)
   store       Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orders      Order[]
   @@index([storeId, active])
 }
 
