@@ -8,7 +8,7 @@ function isRetryableProviderError(error: unknown) {
   const candidate = error as { status?: unknown; message?: unknown };
   const status = Number(candidate?.status);
   const message = typeof candidate?.message === "string" ? candidate.message : String(error);
-  return status === 429 || status === 503 || /\\[(?:429|503)\\b/.test(message);
+  return status === 429 || status === 503 || message.includes("[429") || message.includes("[503");
 }
 function wait(ms: number) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
