@@ -21,3 +21,16 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
  if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not update product."},{status:500});}
  return NextResponse.json({ok:true});
 }
+
+export async function DELETE(_request:Request,{params}:{params:Promise<{id:string}>}){
+ const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return NextResponse.json({error:"Sign in required"},{status:401});
+ const {data:product}=await supabase.from("products").select("id,store_id,images").eq("id",id).eq("owner_id",user.id).maybeSingle();
+ if(!product)return NextResponse.json({error:"Product not found"},{status:404});
+ const {error}=await supabase.from("products").delete().eq("id",id).eq("owner_id",user.id);
+ if(error)return NextResponse.json({error:"Could not delete product. It may be linked to existing orders."},{status:409});
+ const urls=Array.isArray(product.images)?product.images.filter((value):value is string=>typeof value==="string"):[];
+ const paths=urls.flatMap(url=>{try{const pathname=new URL(url).pathname;const marker="/storage/v1/object/public/store-media/";const index=pathname.indexOf(marker);return index>=0?[decodeURIComponent(pathname.slice(index+marker.length))]:[];}catch{return [];}});
+ if(paths.length)await createAdminClient().storage.from("store-media").remove(paths);
+ return NextResponse.json({ok:true});
+}
