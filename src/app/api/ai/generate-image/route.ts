@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";\nimport { Prisma } from "@prisma/client";\nimport { prisma } from "@/lib/prisma";
+import { z } from "zod";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { getMerchantStore } from "@/lib/auth/merchant";
 
 export const runtime="nodejs";
@@ -11,7 +13,9 @@ export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json());
  if(!parsed.success)return NextResponse.json({error:"Describe the image in 12–1,200 characters."},{status:400});
  const access=await getMerchantStore(parsed.data.storeId);
- if(!access)return NextResponse.json({error:"Store not found or access denied."},{status:404});\n const used=await prisma.aiGeneration.count({where:{merchantId:access.merchant.id,createdAt:{gte:new Date(Date.now()-24*60*60*1000)}}});\n if(used>=10)return NextResponse.json({error:"Daily image generation limit reached. Try again tomorrow."},{status:429});
+ if(!access)return NextResponse.json({error:"Store not found or access denied."},{status:404});
+ const used=await prisma.aiGeneration.count({where:{merchantId:access.merchant.id,createdAt:{gte:new Date(Date.now()-24*60*60*1000)}}});
+ if(used>=10)return NextResponse.json({error:"Daily image generation limit reached. Try again tomorrow."},{status:429});
  const apiKey=process.env.GEMINI_API_KEY;
  const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
