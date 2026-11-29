@@ -1,0 +1,239 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StoreStatus { DRAFT ACTIVE SUSPENDED }
+enum ProductStatus { DRAFT ACTIVE ARCHIVED }
+enum OrderStatus { PENDING CONFIRMED PROCESSING READY_FOR_PICKUP OUT_FOR_DELIVERY COMPLETED CANCELLED }
+enum PaymentStatus { UNPAID PENDING PAID FAILED REFUNDED }
+enum PaymentProvider { WAVE MANUAL }
+enum SubscriptionStatus { TRIALING ACTIVE PAST_DUE CANCELLED EXPIRED }
+enum FulfillmentType { DELIVERY PICKUP }
+
+model User {
+  id        String   @id @default(cuid())
+  authId    String   @unique
+  email     String   @unique
+  fullName  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  memberships MerchantMember[]
+}
+
+model Merchant {
+  id        String   @id @default(cuid())
+  name      String
+  country   String   @default("GM")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members   MerchantMember[]
+  stores    Store[]
+  subscription Subscription?
+}
+
+model MerchantMember {
+  id         String   @id @default(cuid())
+  merchantId String
+  userId     String
+  role       String   @default("OWNER")
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@unique([merchantId, userId])
+  @@index([userId])
+}
+
+model Store {
+  id          String      @id @default(cuid())
+  merchantId  String
+  name        String
+  slug        String      @unique
+  description String?
+  currency    String      @default("GMD")
+  country     String      @default("GM")
+  status      StoreStatus @default(DRAFT)
+  config      Json?
+  merchant    Merchant    @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  products    Product[]
+  categories  Category[]
+  customers   Customer[]
+  orders      Order[]
+  paymentConnections PaymentConnection[]
+  deliveryZones DeliveryZone[]
+  versions    StoreVersion[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([merchantId])
+  @@index([status])
+}
+
+model StoreVersion {
+  id        String   @id @default(cuid())
+  storeId   String
+  version   Int
+  config    Json
+  createdAt DateTime @default(now())
+  store     Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@unique([storeId, version])
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  storeId     String
+  name        String
+  slug        String
+  description String?
+  price       Decimal?      @db.Decimal(12, 2)
+  currency    String        @default("GMD")
+  status      ProductStatus @default(DRAFT)
+  imageUrl    String?
+  sku         String?
+  stock       Int?
+  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems  OrderItem[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([storeId, slug])
+  @@index([storeId, status])
+}
+
+model Category {
+  id       String @id @default(cuid())
+  storeId  String
+  name     String
+  slug     String
+  store    Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products Product[]
+  @@unique([storeId, slug])
+}
+
+model Customer {
+  id        String @id @default(cuid())
+  storeId   String
+  name      String
+  email     String?
+  phone     String?
+  store     Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orders    Order[]
+  createdAt DateTime @default(now())
+  @@index([storeId, phone])
+}
+
+model Order {
+  id              String           @id @default(cuid())
+  storeId         String
+  customerId      String?
+  orderNumber     String
+  status          OrderStatus      @default(PENDING)
+  paymentStatus   PaymentStatus    @default(UNPAID)
+  fulfillmentType FulfillmentType  @default(DELIVERY)
+  subtotal        Decimal          @db.Decimal(12, 2)
+  deliveryFee     Decimal          @default(0) @db.Decimal(12, 2)
+  total           Decimal          @db.Decimal(12, 2)
+  currency        String           @default("GMD")
+  deliveryAddress String?
+  customerNote    String?
+  store           Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer        Customer?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  payment         Payment?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([storeId, orderNumber])
+  @@index([storeId, status, createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model PaymentConnection {
+  id              String @id @default(cuid())
+  storeId         String
+  provider        PaymentProvider
+  providerAccountId String?
+  encryptedCredentials String?
+  enabled         Boolean @default(false)
+  store           Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([storeId, provider])
+}
+
+model Payment {
+  id                String @id @default(cuid())
+  orderId           String @unique
+  provider          PaymentProvider
+  providerReference String?
+  status            PaymentStatus @default(PENDING)
+  amount            Decimal @db.Decimal(12, 2)
+  currency          String
+  rawStatus         String?
+  order             Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model DeliveryZone {
+  id          String @id @default(cuid())
+  storeId     String
+  name        String
+  fee         Decimal @db.Decimal(12, 2)
+  currency    String @default("GMD")
+  active      Boolean @default(true)
+  store       Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@index([storeId, active])
+}
+
+model Subscription {
+  id                String @id @default(cuid())
+  merchantId        String @unique
+  planCode          String @default("starter")
+  status            SubscriptionStatus @default(TRIALING)
+  trialStartsAt     DateTime @default(now())
+  trialEndsAt       DateTime
+  currentPeriodEnd  DateTime?
+  billingProvider   String?
+  providerCustomerId String?
+  merchant          Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model AiGeneration {
+  id          String @id @default(cuid())
+  merchantId  String
+  storeId     String?
+  prompt      String
+  output      Json?
+  status      String @default("COMPLETED")
+  createdAt   DateTime @default(now())
+  @@index([merchantId, createdAt])
+}
+
+model AuditLog {
+  id         String @id @default(cuid())
+  merchantId String?
+  actorId    String?
+  action     String
+  resource   String
+  resourceId String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  @@index([merchantId, createdAt])
+}
