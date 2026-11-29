@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 type Product={id:string;name:string;description:string|null;price:number;images:string[]|null;stock_quantity:number;attributes:unknown};
-type Store={id:string;name:string;currency:string};
+type Store={id:string;name:string;slug:string;currency:string};
 export function ProductDetail({store,product}:{store:Store;product:Product}){
  const attrs=product.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{};
  const sizes=Array.isArray(attrs.sizes)?attrs.sizes.filter((size):size is string=>typeof size==="string"):[];
@@ -14,7 +14,7 @@ export function ProductDetail({store,product}:{store:Store;product:Product}){
   const body=await response.json();if(!response.ok)throw new Error(body.error??"Could not place order");setMessage("Order "+body.orderNumber+" received. The shop will contact you to confirm.");setCustomerName("");setPhone("");setAddress("");
  }catch(error){setMessage(error instanceof Error?error.message:"Could not place order.");}finally{setBusy(false);}}
  function changePhoto(next:number){setPhoto((next+images.length)%images.length);}
- return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6"><div className="mx-auto max-w-6xl"><a href={"/shop/"+(window.location.pathname.split("/")[2]??"")} className="text-sm font-bold text-emerald-700">← Back to shop</a>
+ return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6"><div className="mx-auto max-w-6xl"><a href={"/shop/"+store.slug} className="text-sm font-bold text-emerald-700">← Back to shop</a>
   <div className="mt-6 grid gap-8 rounded-3xl bg-white p-4 shadow-sm sm:p-8 lg:grid-cols-2">
    <div><button type="button" onClick={()=>images.length&&setFullscreen(true)} className="block w-full overflow-hidden rounded-2xl bg-slate-100">{images[photo]?<img src={images[photo]} alt={product.name} className="aspect-square w-full object-contain"/>:<div className="grid aspect-square place-items-center text-slate-400">No product photo</div>}</button>
     {images.length>1&&<div className="mt-3 flex gap-3 overflow-x-auto">{images.map((image,index)=><button type="button" key={image} onClick={()=>setPhoto(index)} className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${photo===index?"border-emerald-700":"border-transparent"}`}><img src={image} alt={product.name+" photo "+(index+1)} className="h-full w-full object-cover"/></button>)}</div>}
