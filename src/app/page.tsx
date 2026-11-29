@@ -1,23 +1,10 @@
+"use client";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, Globe2, LayoutDashboard, Menu, Package, Sparkles, Store, WandSparkles, X } from "lucide-react";
 
 export default function HomePage() {
-  const [prompt, setPrompt] = useState("");
-  const [draft, setDraft] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
-
-  async function generate() {
-    setError(""); setDraft(null); setLoading(true);
-    try {
-      const response = await fetch("/api/ai/generate-store", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Could not generate your store.");
-      setDraft(data.draft);
-    } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); }
-    finally { setLoading(false); }
-  }
 
   return <main className="min-h-screen overflow-hidden">
     <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
