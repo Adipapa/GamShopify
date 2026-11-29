@@ -6,7 +6,7 @@ const schema=z.object({storeId:z.string().uuid(),name:z.string().trim().min(1).m
 const allowed=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"],["image/avif","avif"]]);
 export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required"},{status:401});
- const {data:product}=await supabase.from("products").select("id,store_id,images").eq("id",id).eq("owner_id",user.id).maybeSingle();if(!product)return NextResponse.json({error:"Product not found"},{status:404});
+ const {data:product}=await supabase.from("products").select("id,store_id,images,attributes").eq("id",id).eq("owner_id",user.id).maybeSingle();if(!product)return NextResponse.json({error:"Product not found"},{status:404});
  const form=await request.formData();let sizes:unknown=[];let existingImages:unknown=[];
  try{sizes=JSON.parse(String(form.get("sizes")??"[]"));existingImages=JSON.parse(String(form.get("existingImages")??"[]"));}catch{return NextResponse.json({error:"Invalid sizes or photo selection."},{status:400});}
  const input=schema.safeParse({storeId:form.get("storeId"),name:form.get("name"),description:form.get("description")??"",price:form.get("price"),stockQuantity:form.get("stockQuantity"),sizes,existingImages});
@@ -17,7 +17,7 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
  const admin=createAdminClient();const newUrls:string[]=[];const uploadedPaths:string[]=[];
  for(const file of files){const ext=allowed.get(file.type)!;const path=user.id+"/"+product.store_id+"/"+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("store-media").upload(path,Buffer.from(await file.arrayBuffer()),{contentType:file.type,upsert:false});if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not upload product image."},{status:500});}uploadedPaths.push(path);newUrls.push(admin.storage.from("store-media").getPublicUrl(path).data.publicUrl);}
  const images=[...input.data.existingImages,...newUrls];
- const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,is_active:input.data.isActive,images,attributes:{sizes:input.data.sizes}}).eq("id",id).eq("owner_id",user.id);
+ const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,is_active:input.data.isActive,images,attributes:{...(product.attributes&&typeof product.attributes==="object"?product.attributes as Record<string,unknown>:{}),sizes:input.data.sizes}}).eq("id",id).eq("owner_id",user.id);
  if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not update product."},{status:500});}
  return NextResponse.json({ok:true});
 }
