@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "zod";\nimport { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
 const schema=z.object({
@@ -21,7 +21,7 @@ export async function POST(request:Request,{params}:{params:Promise<{slug:string
  }
  const products=await prisma.product.findMany({where:{storeId:store.id,status:"ACTIVE",id:{in:parsed.data.items.map(i=>i.productId)}}});
  if(products.length!==new Set(parsed.data.items.map(i=>i.productId)).size)return NextResponse.json({error:"One or more products are no longer available."},{status:400});
- const lines=parsed.data.items.map(item=>{const p=products.find(x=>x.id===item.productId)!;if(p.price===null)throw new Error("PRICE_REQUIRED");return {productId:p.id,name:p.name,quantity:item.quantity,unitPrice:Number(p.price)};});
+ let lines:{productId:string;name:string;quantity:number;unitPrice:number}[];\n try{lines=parsed.data.items.map(item=>{const p=products.find(x=>x.id===item.productId)!;if(p.price===null)throw new Error("PRICE_REQUIRED");return {productId:p.id,name:p.name,quantity:item.quantity,unitPrice:Number(p.price)};});}catch(error){if(error instanceof Error&&error.message==="PRICE_REQUIRED")return NextResponse.json({error:"A product is missing a confirmed price. Please contact the store."},{status:409});throw error;}
  for(const line of lines){const product=products.find(p=>p.id===line.productId)!;if(product.stock!==null&&product.stock<line.quantity)return NextResponse.json({error:`${product.name} does not have enough stock.`},{status:409});}
  const subtotal=lines.reduce((sum,line)=>sum+line.unitPrice*line.quantity,0);
  try{
