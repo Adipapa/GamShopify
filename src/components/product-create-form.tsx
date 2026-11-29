@@ -1,8 +1,9 @@
 "use client";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 export function ProductCreateForm({storeId}:{storeId:string}) {
- const [name,setName]=useState("");const [price,setPrice]=useState("");const [stock,setStock]=useState("0");const [files,setFiles]=useState<File[]>([]);const [previews,setPreviews]=useState<string[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
- useEffect(()=>{const urls=files.map(file=>URL.createObjectURL(file));setPreviews(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[files]);
+ const [name,setName]=useState("");const [price,setPrice]=useState("");const [stock,setStock]=useState("0");const [files,setFiles]=useState<File[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ const previews=useMemo(()=>files.map(file=>URL.createObjectURL(file)),[files]);
+ useEffect(()=>()=>previews.forEach(url=>URL.revokeObjectURL(url)),[previews]);
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");try{const data=new FormData();data.set("storeId",storeId);data.set("name",name);data.set("price",price);data.set("stockQuantity",stock);files.forEach(f=>data.append("images",f));const r=await fetch("/api/products",{method:"POST",body:data});const b=await r.json();if(!r.ok)throw new Error(b.error??"Could not save product");window.location.reload();}catch(x){setError(x instanceof Error?x.message:"Could not save product");}finally{setBusy(false);}}
  return <form onSubmit={submit} className="mt-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-4"><input required maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder="Product name" className="rounded-xl border border-slate-200 px-3 py-3 text-sm sm:col-span-2"/><input required min="0" step="0.01" type="number" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Price (D)" className="rounded-xl border border-slate-200 px-3 py-3 text-sm"/><input min="0" step="1" type="number" value={stock} onChange={e=>setStock(e.target.value)} placeholder="Stock" className="rounded-xl border border-slate-200 px-3 py-3 text-sm"/><label className="text-xs font-semibold text-slate-600 sm:col-span-4">Product photos (up to 5, 5 MB each)
  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={e=>setFiles(Array.from(e.target.files??[]).slice(0,5))} className="mt-2 block w-full text-sm"/>
