@@ -8,13 +8,47 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-enum StoreStatus { DRAFT ACTIVE SUSPENDED }
-enum ProductStatus { DRAFT ACTIVE ARCHIVED }
-enum OrderStatus { PENDING CONFIRMED PROCESSING READY_FOR_PICKUP OUT_FOR_DELIVERY COMPLETED CANCELLED }
-enum PaymentStatus { UNPAID PENDING PAID FAILED REFUNDED }
-enum PaymentProvider { WAVE MANUAL }
-enum SubscriptionStatus { TRIALING ACTIVE PAST_DUE CANCELLED EXPIRED }
-enum FulfillmentType { DELIVERY PICKUP }
+enum StoreStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+}
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+enum PaymentProvider {
+  WAVE
+  MANUAL
+}
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+enum FulfillmentType {
+  DELIVERY
+  PICKUP
+}
 
 model User {
   id        String   @id @default(cuid())
