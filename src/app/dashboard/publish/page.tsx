@@ -55,7 +55,8 @@ export default function PublishPage() {
       <button disabled={!store || busy || store.status === "published"} onClick={publish} className="mt-6 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-40">
         {busy ? "Publishing…" : store?.status === "published" ? "Already published" : "Publish webshop"}
       </button>
-      {store?.status === "published" && <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-4 block text-sm font-bold text-emerald-700 underline">Open live webshop ↗</a>}\n      {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
+      {store?.status === "published" && <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-4 block text-sm font-bold text-emerald-700 underline">Open live webshop ↗</a>}
+      {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
       {error && <p role="alert" className="mt-4 text-sm text-rose-700">{error}</p>}
     </div>
   </main>;
