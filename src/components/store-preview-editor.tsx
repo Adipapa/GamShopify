@@ -42,7 +42,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     finally { setBusy(false); }
   }
 
-  return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  const previewStore = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor } };\n\n  return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
     <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
         <div><p className="text-sm font-bold">Live storefront preview</p><p className="text-xs text-slate-500">Select an area in the preview or use the section list.</p></div>
@@ -50,7 +50,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       </div>
       <div className="bg-slate-100 p-2 sm:p-4">
         <div className="mx-auto max-w-5xl overflow-hidden rounded-xl bg-white shadow">
-          <Storefront store={store} products={products} editorMode selectedSection={selected} onSelectSection={setSelected} />
+          <Storefront store={previewStore} products={products} editorMode selectedSection={selected} onSelectSection={setSelected} />
         </div>
       </div>
     </section>
