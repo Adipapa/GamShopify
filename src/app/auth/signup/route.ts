@@ -13,17 +13,21 @@ export async function POST(request: Request) {
     const password = String(form.get("password") ?? "");
 
     if (!name || !email || password.length < 10) {
-      return NextResponse.redirect(new URL("/signup?error=invalid", request.url));
+      return NextResponse.redirect(new URL("/signup?error=invalid", request.url), 303);
     }
 
     stage = "initialize_auth_client";
     const supabase = await createClient();
 
     stage = "create_auth_user";
+    const emailRedirectTo = new URL("/auth/callback?next=%2Fdashboard", request.url).toString();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name } }
+      options: {
+        data: { full_name: name },
+        emailRedirectTo
+      }
     });
 
     if (error || !data.user) {
@@ -32,7 +36,7 @@ export async function POST(request: Request) {
         status: error?.status ?? null,
         code: error?.code ?? null
       });
-      return NextResponse.redirect(new URL("/signup?error=signup", request.url));
+      return NextResponse.redirect(new URL("/signup?error=signup", request.url), 303);
     }
 
     stage = "initialize_admin_client";
@@ -53,7 +57,7 @@ export async function POST(request: Request) {
         details: merchantError.details,
         hint: merchantError.hint
       });
-      return NextResponse.redirect(new URL("/signup?error=profile", request.url));
+      return NextResponse.redirect(new URL("/signup?error=profile", request.url), 303);
     }
 
     stage = "create_store";
@@ -72,7 +76,7 @@ export async function POST(request: Request) {
         details: storeError.details,
         hint: storeError.hint
       });
-      return NextResponse.redirect(new URL("/signup?error=store", request.url));
+      return NextResponse.redirect(new URL("/signup?error=store", request.url), 303);
     }
 
     stage = "create_trial_subscription";
@@ -96,7 +100,7 @@ export async function POST(request: Request) {
     return NextResponse.redirect(new URL(
       data.session ? "/dashboard" : "/login?message=check-email",
       request.url
-    ));
+    ), 303);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const errorName = error instanceof Error ? error.name : "UnknownError";
@@ -108,6 +112,6 @@ export async function POST(request: Request) {
     return NextResponse.redirect(new URL(
       `/signup?error=setup&stage=${encodeURIComponent(stage)}`,
       request.url
-    ));
+    ), 303);
   }
 }
