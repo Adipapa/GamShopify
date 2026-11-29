@@ -1,9 +1,5 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, Globe2, LayoutDashboard, Menu, Package, Sparkles, Store, WandSparkles, X } from "lucide-react";
-
-const examples = ["A fashion boutique in Banjul selling dresses, shoes and handbags", "A cosmetics shop with skincare, makeup and beauty accessories", "An electronics store selling phones and accessories"];
 
 export default function HomePage() {
   const [prompt, setPrompt] = useState("");
@@ -25,7 +21,7 @@ export default function HomePage() {
 
   return <main className="min-h-screen overflow-hidden">
     <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-      <a href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-xl"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white"><Store size={19}/></span>gam<span className="text-blue-600">shopify</span></a>
+      <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-xl"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white"><Store size={19}/></span>gam<span className="text-blue-600">shopify</span></Link>
       <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav>
       <div className="hidden items-center gap-3 md:flex"><a className="px-4 py-2 text-sm font-semibold text-slate-700" href="/login">Log in</a><a className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" href="/signup">Start your store <ArrowRight className="ml-1 inline" size={15}/></a></div>
       <button className="md:hidden" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
