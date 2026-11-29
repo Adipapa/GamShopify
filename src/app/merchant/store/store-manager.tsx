@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+import { ExternalLink, Globe2, Rocket } from "lucide-react";
+type StoreData={id:string;name:string;slug:string;status:string;config:unknown};
+export default function StoreManager({store}:{store:StoreData}){
+ const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const config=store.config&&typeof store.config==="object"?store.config as Record<string,unknown>:{};
+ const root=process.env.NEXT_PUBLIC_ROOT_DOMAIN??"gamshopify.com";
+ const href=typeof window==="undefined"?`https://${store.slug}.${root}`:`https://${store.slug}.${root}`;
+ async function publish(){setBusy(true);setMessage("");try{const r=await fetch(`/api/merchant/store/${store.slug}/publish`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({storeName:store.name,config})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not publish store.");setMessage("Your store is published.");window.location.reload();}catch(e){setMessage(e instanceof Error?e.message:"Could not publish.");}finally{setBusy(false);}}
+ return <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex items-center gap-2"><Globe2 className="text-blue-600"/><h2 className="text-lg font-bold">{store.name}</h2></div><p className="mt-2 text-sm text-slate-500">{store.slug}.{root}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${store.status==="ACTIVE"?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-700"}`}>{store.status==="ACTIVE"?"Published":"Draft"}</span></div><p className="mt-5 text-sm leading-6 text-slate-600">Review your store content and product catalogue before publishing. Only active products are visible to customers.</p><div className="mt-6 flex flex-wrap gap-3">{store.status!=="ACTIVE"&&<button onClick={publish} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Rocket size={16}/>{busy?"Publishing…":"Publish store"}</button>}{store.status==="ACTIVE"&&<a href={`/s/${store.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold"><ExternalLink size={16}/>Preview store</a>}</div>{message&&<p className="mt-4 text-sm text-blue-700">{message}</p>}</div>;
+}
