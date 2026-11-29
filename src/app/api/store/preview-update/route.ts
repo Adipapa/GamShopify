@@ -17,8 +17,8 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Check your store details and colours." }, { status: 400 });
-  const { storeId, name, description, primaryColor, accentColor, backgroundColor } = parsed.data;
-  const { data: current } = await supabase.from("stores").select("theme").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
+  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections } = parsed.data;
+  const { data: current } = await supabase.from("stores").select("theme,content").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const previous = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
   const theme = { ...previous, primaryColor, accentColor, backgroundColor };
