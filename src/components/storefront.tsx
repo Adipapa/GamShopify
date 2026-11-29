@@ -58,7 +58,7 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
         <a href="#products" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
       </div>
     </section>
-    {extraSections.map((section, index) => <section key={index} onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`mx-auto max-w-6xl px-5 py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
+    {extraSections.map((section, index) => <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("content-" + index)}`}>
       {section.type === "categories" ? <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-3"><h2 className="text-2xl font-black">{section.heading ?? "Explore our collections"}</h2><p className="mt-2 text-slate-500">{section.subheading ?? ""}</p></div>
         {["Collection one", "Collection two", "Collection three"].map((label, i) => <div key={label} className="rounded-2xl p-6 text-lg font-bold text-white" style={{ backgroundColor: i === 1 ? accent : primary }}>{label}</div>)}
