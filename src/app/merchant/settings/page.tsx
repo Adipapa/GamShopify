@@ -1,1 +1,10 @@
-export default function SettingsPage(){return <div><h1 className="text-3xl font-bold">Settings</h1><p className="mt-2 text-slate-500">Manage business details, payments, delivery and subscription.</p><div className="mt-7 grid gap-4 md:grid-cols-2">{[{t:"Business profile",d:"Business name, country, currency and contact details."},{t:"Payments",d:"Connect a Wave Business account after provider approval."},{t:"Delivery and pickup",d:"Set delivery zones, delivery fees and pickup availability."},{t:"Subscription",d:"Monthly plans with a 14-day trial."}].map(x=><div key={x.t} className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{x.t}</h2><p className="mt-2 text-sm leading-6 text-slate-500">{x.d}</p><span className="mt-4 inline-block text-xs font-semibold text-amber-700">Setup pending</span></div>)}</div></div>;}
+import { getAuthenticatedMerchant } from "@/lib/auth/merchant";
+import { prisma } from "@/lib/prisma";
+import Link from "next/link";
+import SettingsManager from "./settings-manager";
+export default async function SettingsPage(){
+ const session=await getAuthenticatedMerchant();const store=session?.memberships.flatMap(m=>m.merchant.stores)[0];
+ if(!store)return <div><h1 className="text-3xl font-bold">Settings</h1><p className="mt-3 text-slate-600">Create a store before configuring payment and delivery.</p><Link href="/merchant/onboarding" className="mt-5 inline-block rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Create store</Link></div>;
+ const connections=await prisma.paymentConnection.findMany({where:{storeId:store.id,provider:"WAVE",enabled:true},select:{id:true}});
+ return <div><h1 className="text-3xl font-bold">Settings</h1><p className="mt-2 text-slate-500">Manage your Wave payment connection and delivery options.</p><SettingsManager storeId={store.id} waveConnected={connections.length>0}/></div>;
+}
