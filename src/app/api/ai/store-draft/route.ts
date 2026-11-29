@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -48,13 +49,15 @@ export async function POST(request: Request) {
 
   try {
     const backgroundUrl = new URL("/.netlify/functions/store-draft-background", request.url);
+    const jobPayload = JSON.stringify({ jobId: job.id, storeId, ownerId: user.id, prompt });
+    const signature = createHmac("sha256", env.SUPABASE_SERVICE_ROLE_KEY).update(jobPayload).digest("hex");
     const dispatch = await fetch(backgroundUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-gamshopify-job-secret": env.SUPABASE_SERVICE_ROLE_KEY
+        "x-gamshopify-job-signature": signature
       },
-      body: JSON.stringify({ jobId: job.id, storeId, ownerId: user.id, prompt }),
+      body: jobPayload,
       cache: "no-store"
     });
 
