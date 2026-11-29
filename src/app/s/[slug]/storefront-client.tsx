@@ -1,6 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
-import { ShoppingBag, Minus, Plus, CheckCircle2 } from "lucide-react";
+import { ShoppingBag, Minus, Plus } from "lucide-react";
 
 type Item={id:string;name:string;description:string|null;price:number|null;currency:string;imageUrl:string|null};
 type Zone={id:string;name:string;fee:number;currency:string};
