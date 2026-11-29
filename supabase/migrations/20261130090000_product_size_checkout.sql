@@ -48,9 +48,13 @@ begin
       where id = (v_item->>'productId')::uuid and store_id = v_store.id and is_active = true
       for update;
     if not found then raise exception 'A product is no longer available'; end if;
-    if jsonb_typeof(v_product.attributes->'sizes') = 'array' and jsonb_array_length(v_product.attributes->'sizes') > 0 then
-      if v_size is null or not (v_product.attributes->'sizes' @> to_jsonb(v_size)) then
-        raise exception 'Please select a valid size for %', v_product.name;
+    if jsonb_typeof(v_product.attributes->'sizes') = 'array' then
+      if jsonb_array_length(v_product.attributes->'sizes') > 0 then
+        if v_size is null or not (v_product.attributes->'sizes' @> to_jsonb(v_size)) then
+          raise exception 'Please select a valid size for %', v_product.name;
+        end if;
+      elsif v_size is not null then
+        raise exception 'This product does not have size options';
       end if;
     elsif v_size is not null then
       raise exception 'This product does not have size options';
