@@ -10,7 +10,13 @@ const schema = z.object({
   slug: z.string().trim().min(2).max(50).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   country: z.string().length(2).default("GM"),
   currency: z.string().length(3).default("GMD"),
-  config: z.record(z.string(), z.unknown()).optional()
+  config: z.record(z.string(), z.unknown()).optional(),
+  products: z.array(z.object({
+    name: z.string().trim().min(1).max(120),
+    description: z.string().max(500).default(""),
+    price: z.number().nonnegative().nullable(),
+    currency: z.string().length(3).default("GMD")
+  })).max(30).optional()
 });
 
 export async function POST(request: Request) {
@@ -34,7 +40,18 @@ export async function POST(request: Request) {
         data: {
           name: input.businessName, country: input.country,
           members: { create: { userId: dbUser.id, role: "OWNER" } },
-          stores: { create: { name: input.storeName, slug: input.slug, country: input.country, currency: input.currency, config: (input.config ?? {}) as Prisma.InputJsonValue, status: "DRAFT" } },
+          stores: { create: {
+            name: input.storeName, slug: input.slug, country: input.country, currency: input.currency,
+            config: (input.config ?? {}) as Prisma.InputJsonValue, status: "DRAFT",
+            products: { create: (input.products ?? []).map((product, index) => ({
+              name: product.name,
+              slug: `${product.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "product"}-${index + 1}`,
+              description: product.description,
+              price: product.price,
+              currency: product.currency,
+              status: "DRAFT" as const
+            })) }
+          } },
           subscription: { create: { planCode: "trial", status: "TRIALING", trialStartsAt: new Date(), trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) } }
         },
         include: { stores: true }
