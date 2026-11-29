@@ -70,12 +70,12 @@ export default async function AdminPage() {
   const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
-    { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published", icon: "S" },
-    { label: "Orders", value: ordersCount.count, note: `${pendingOrdersCount.count ?? 0} awaiting action", icon: "O" },
+    { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published`, icon: "S" },
+    { label: "Orders", value: ordersCount.count, note: `${pendingOrdersCount.count ?? 0} awaiting action`, icon: "O" },
     { label: "Products", value: productsCount.count, note: "Across all merchant stores", icon: "P" },
     { label: "Customers", value: customersCount.count, note: "Store customer records", icon: "C" },
-    { label: "Subscriptions", value: subscriptionsCount.count, note: `${activeSubscriptionsCount.count ?? 0} active or trialing", icon: "↻" },
-    { label: "Payments", value: paymentsCount.count, note: `${paidPaymentsCount.count ?? 0} marked paid", icon: "₳" },
+    { label: "Subscriptions", value: subscriptionsCount.count, note: `${activeSubscriptionsCount.count ?? 0} active or trialing`, icon: "↻" },
+    { label: "Payments", value: paymentsCount.count, note: `${paidPaymentsCount.count ?? 0} marked paid`, icon: "₳" },
     { label: "AI generations", value: generationsCount.count, note: "Store creation and updates", icon: "AI" }
   ];
 
