@@ -11,8 +11,9 @@ export async function POST(request:Request,{params}:{params:Promise<{slug:string
   const supabase=await createSupabaseServerClient();const {data:{user}}=await supabase.auth.getUser();
   if(!user) return NextResponse.json({error:"Authentication required."},{status:401});
   const dbUser=await prisma.user.findUnique({where:{authId:user.id},include:{memberships:{include:{merchant:{include:{stores:true}}}}}});
-  const store=dbUser?.memberships.flatMap(m=>m.merchant.stores).find(s=>s.slug===slug);
-  if(!store) return NextResponse.json({error:"Store not found or access denied."},{status:404});
+  const membership=dbUser?.memberships.find(m=>m.merchant.stores.some(s=>s.slug===slug));
+  const store=membership?.merchant.stores.find(s=>s.slug===slug);
+  if(!store||!membership||!["OWNER","ADMIN"].includes(membership.role)) return NextResponse.json({error:"Store not found or access denied."},{status:404});
   const nextVersion=await prisma.storeVersion.count({where:{storeId:store.id}})+1;
   const updated=await prisma.$transaction(async tx=>{
     const saved=await tx.store.update({where:{id:store.id},data:{name:parsed.data.storeName,config:parsed.data.config as Prisma.InputJsonValue,status:"ACTIVE"}});
