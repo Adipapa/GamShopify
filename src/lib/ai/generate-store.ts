@@ -29,7 +29,7 @@ async function generateContentWithRetry(
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const result = await Promise.race([
-        model.generateContent(contents),
+        model.generateContent(contents, { timeout: remainingMs }),
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => reject(new Error("AI_GENERATION_TIMEOUT")), remainingMs);
         })
@@ -37,7 +37,9 @@ async function generateContentWithRetry(
       return result;
     } catch (error) {
       const delay = RETRY_DELAYS_MS[attempt];
-      if (error instanceof Error && error.message === "AI_GENERATION_TIMEOUT") throw error;
+      if ((error instanceof Error && error.message === "AI_GENERATION_TIMEOUT") || Date.now() >= deadline - 250) {
+        throw new Error("AI_GENERATION_TIMEOUT");
+      }
       if (delay === undefined || !isRetryableProviderError(error) || Date.now() + delay >= deadline) {
         throw error;
       }
