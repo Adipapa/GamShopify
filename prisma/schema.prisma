@@ -221,13 +221,15 @@ model Subscription {
 
 model AiGeneration {
   id          String @id @default(cuid())
-  merchantId  String
+  merchantId  String?
+  userId      String?
   storeId     String?
   prompt      String
   output      Json?
   status      String @default("COMPLETED")
   createdAt   DateTime @default(now())
   @@index([merchantId, createdAt])
+  @@index([userId, createdAt])
 }
 
 model AuditLog {
