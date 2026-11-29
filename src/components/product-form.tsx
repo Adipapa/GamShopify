@@ -3,7 +3,7 @@ import {useEffect,useMemo,useState} from "react";
 
 type ProductData={id:string;name:string;description:string|null;price:number;stock_quantity:number;is_active:boolean;images:string[]|null;attributes:unknown};
 export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:ProductData;onSaved?:()=>void}) {
- const attrs=product?.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{};
+ const attrs=product?.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{sizes:undefined};
  const [name,setName]=useState(product?.name??"");
  const [description,setDescription]=useState(product?.description??"");
  const [price,setPrice]=useState(String(product?.price??""));
