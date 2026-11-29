@@ -3,7 +3,7 @@ import {useState} from "react";
 type Product={id:string;name:string;description:string|null;price:number;images:string[]|null;stock_quantity:number;attributes:unknown};
 type Store={id:string;name:string;slug:string;currency:string};
 export function ProductDetail({store,product}:{store:Store;product:Product}){
- const attrs=product.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{};
+ const attrs=product.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{sizes:undefined};
  const sizes=Array.isArray(attrs.sizes)?attrs.sizes.filter((size):size is string=>typeof size==="string"):[];
  const [size,setSize]=useState("");const [quantity,setQuantity]=useState(1);const [photo,setPhoto]=useState(0);const [fullscreen,setFullscreen]=useState(false);
  const [customerName,setCustomerName]=useState("");const [phone,setPhone]=useState("");const [address,setAddress]=useState("");const [method,setMethod]=useState<"delivery"|"pickup">("delivery");
