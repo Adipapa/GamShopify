@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Storefront } from "@/components/storefront";
+
+type Product = { id: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number };
+type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
+
+const sections = [
+  { id: "header", label: "Header & navigation", detail: "Store name and brand identity" },
+  { id: "hero", label: "Hero section", detail: "Main headline and store introduction" },
+  { id: "products", label: "Product collection", detail: "Manage the products customers see" },
+  { id: "footer", label: "Footer", detail: "Store footer and closing details" }
+] as const;
+
+export function StorePreviewEditor({ initialStore, products }: { initialStore: Store; products: Product[] }) {
+  const theme = (initialStore.theme && typeof initialStore.theme === "object" ? initialStore.theme : {}) as Record<string, string>;
+  const [store, setStore] = useState(initialStore);
+  const [name, setName] = useState(initialStore.name);
+  const [description, setDescription] = useState(initialStore.description ?? "");
+  const [primaryColor, setPrimaryColor] = useState(theme.primaryColor ?? "#047857");
+  const [accentColor, setAccentColor] = useState(theme.accentColor ?? "#F59E0B");
+  const [backgroundColor, setBackgroundColor] = useState(theme.backgroundColor ?? "#FFFFFF");
+  const [selected, setSelected] = useState<(typeof sections)[number]["id"]>("hero");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function save() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/store/preview-update", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Could not save changes.");
+      const updated = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor } };
+      setStore(updated); setMessage("Changes saved. Your preview is up to date.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+        <div><p className="text-sm font-bold">Live storefront preview</p><p className="text-xs text-slate-500">Select an area in the preview or use the section list.</p></div>
+        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Unpublished changes</span>
+      </div>
+      <div className="bg-slate-100 p-2 sm:p-4">
+        <div className="mx-auto max-w-5xl overflow-hidden rounded-xl bg-white shadow">
+          <Storefront store={store} products={products} editorMode selectedSection={selected} onSelectSection={setSelected} />
+        </div>
+      </div>
+    </section>
+    <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
+      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Store editor</p>
+      <h2 className="mt-1 text-xl font-black">Choose what to edit</h2>
+      <div className="mt-4 space-y-2">{sections.map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} className={`w-full rounded-xl border p-3 text-left ${selected === section.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-sm font-bold">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
+      {selected === "header" || selected === "hero" ? <div className="mt-5 space-y-4">
+        <label className="block text-sm font-semibold">Store name<input value={name} onChange={e => setName(e.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
+        <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
+      </div> : null}
+      {selected === "products" ? <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">Product collection</p><p className="mt-1 text-slate-600">{products.length} products currently appear in this preview.</p><Link href="/dashboard/products" className="mt-3 inline-block font-bold text-emerald-700 underline">Manage products</Link></div> : null}
+      {selected === "footer" ? <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">The footer currently shows your store name and the GamShopify platform credit.</p> : null}
+      <div className="mt-5 border-t pt-5"><p className="text-sm font-bold">Brand colours</p><div className="mt-3 grid grid-cols-3 gap-2">{[{label:"Primary",value:primaryColor,set:setPrimaryColor},{label:"Accent",value:accentColor,set:setAccentColor},{label:"Background",value:backgroundColor,set:setBackgroundColor}].map(c => <label key={c.label} className="text-xs text-slate-500">{c.label}<input aria-label={c.label+" colour"} type="color" value={c.value} onChange={e => c.set(e.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border p-1" /></label>)}</div></div>
+      <button type="button" disabled={busy} onClick={save} className="mt-6 w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
+      {message && <p role="status" className="mt-3 text-sm text-emerald-700">{message}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
+      <Link href="/dashboard/publish" className="mt-4 block text-center text-sm font-bold text-emerald-700 underline">Review publishing options</Link>
+    </aside>
+  </div>;
+}
