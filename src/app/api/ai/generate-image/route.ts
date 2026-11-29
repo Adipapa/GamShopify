@@ -46,6 +46,7 @@ export async function POST(request:Request){
   const uploaded=await admin.storage.from(bucket).upload(path,bytes,{contentType:mime,upsert:false});
   if(uploaded.error)throw uploaded.error;
   const {data}=admin.storage.from(bucket).getPublicUrl(path);
+  await prisma.aiGeneration.create({data:{merchantId:access.merchant.id,userId:access.user.authId,storeId:access.store.id,prompt:parsed.data.prompt,output:{imageUrl:data.publicUrl} as Prisma.InputJsonValue,status:"IMAGE_COMPLETED"}});
   return NextResponse.json({imageUrl:data.publicUrl,description:parts.find(p=>p.text)?.text??""},{status:201});
  }catch{
   return NextResponse.json({error:"Image generation failed. Check Gemini quota and Supabase Storage configuration."},{status:502});
