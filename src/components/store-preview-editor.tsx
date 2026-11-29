@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Storefront } from "@/components/storefront";
 
 type Product = { id: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number };
-type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; [key: string]: unknown };\ntype Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 
 const sections = [
   { id: "header", label: "Header & navigation", detail: "Store name and brand identity" },
@@ -16,7 +16,7 @@ const sections = [
 
 export function StorePreviewEditor({ initialStore, products }: { initialStore: Store; products: Product[] }) {
   const theme = (initialStore.theme && typeof initialStore.theme === "object" ? initialStore.theme : {}) as Record<string, string>;
-  const [store, setStore] = useState(initialStore);
+  const [store, setStore] = useState(initialStore);\n  const initialContent = (initialStore.content && typeof initialStore.content === "object" ? initialStore.content : {}) as { sections?: ContentSection[] };\n  const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);
   const [name, setName] = useState(initialStore.name);
   const [description, setDescription] = useState(initialStore.description ?? "");
   const [primaryColor, setPrimaryColor] = useState(theme.primaryColor ?? "#047857");
@@ -32,17 +32,17 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     try {
       const response = await fetch("/api/store/preview-update", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor })
+        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor, contentSections })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save changes.");
-      const updated = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor } };
+      const previousContent = store.content && typeof store.content === "object" ? store.content as Record<string, unknown> : {};\n      const updated = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor }, content: { ...previousContent, sections: contentSections } };
       setStore(updated); setMessage("Changes saved. Your preview is up to date.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); }
     finally { setBusy(false); }
   }
 
-  const previewStore = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor } };\n\n  return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+  const previewStore = { ...store, name, description, theme: { ...theme, primaryColor, accentColor, backgroundColor }, content: { ...(store.content && typeof store.content === "object" ? store.content as Record<string, unknown> : {}), sections: contentSections } };\n\n  return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
     <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
         <div><p className="text-sm font-bold">Live storefront preview</p><p className="text-xs text-slate-500">Select an area in the preview or use the section list.</p></div>
@@ -62,7 +62,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <label className="block text-sm font-semibold">Store name<input value={name} onChange={e => setName(e.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
       </div> : null}
-      {selected === "products" ? <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">Product collection</p><p className="mt-1 text-slate-600">{products.length} products currently appear in this preview.</p><Link href="/dashboard/products" className="mt-3 inline-block font-bold text-emerald-700 underline">Manage products</Link></div> : null}
+      {selected.startsWith("content-") ? <div className="mt-5 space-y-4">{(() => { const index = Number(selected.slice(8)); const section = contentSections[index]; if (!section) return null; return <><p className="text-sm font-bold">Edit selected section</p><label className="block text-sm font-semibold">Heading<input value={section.heading ?? ""} onChange={e => setContentSections(current => current.map((item, i) => i === index ? { ...item, heading: e.target.value } : item))} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label><label className="block text-sm font-semibold">Subheading<input value={section.subheading ?? ""} onChange={e => setContentSections(current => current.map((item, i) => i === index ? { ...item, subheading: e.target.value } : item))} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label><label className="block text-sm font-semibold">Text<textarea rows={4} value={section.body ?? ""} onChange={e => setContentSections(current => current.map((item, i) => i === index ? { ...item, body: e.target.value } : item))} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label></>; })()}</div> : null}\n      {selected === "products" ? <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">Product collection</p><p className="mt-1 text-slate-600">{products.length} products currently appear in this preview.</p><Link href="/dashboard/products" className="mt-3 inline-block font-bold text-emerald-700 underline">Manage products</Link></div> : null}
       {selected === "footer" ? <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">The footer currently shows your store name and the GamShopify platform credit.</p> : null}
       <div className="mt-5 border-t pt-5"><p className="text-sm font-bold">Brand colours</p><div className="mt-3 grid grid-cols-3 gap-2">{[{label:"Primary",value:primaryColor,set:setPrimaryColor},{label:"Accent",value:accentColor,set:setAccentColor},{label:"Background",value:backgroundColor,set:setBackgroundColor}].map(c => <label key={c.label} className="text-xs text-slate-500">{c.label}<input aria-label={c.label+" colour"} type="color" value={c.value} onChange={e => c.set(e.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border p-1" /></label>)}</div></div>
       <button type="button" disabled={busy} onClick={save} className="mt-6 w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
