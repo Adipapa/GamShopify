@@ -1,20 +1,15 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
-const schema=z.object({storeId:z.string().uuid(),customerName:z.string().trim().min(2).max(100),customerPhone:z.string().trim().min(6).max(30),address:z.string().max(500).optional().default(""),fulfillmentMethod:z.enum(["delivery","pickup"]),items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30)})).min(1).max(30)});
+const schema=z.object({storeId:z.string().uuid(),customerName:z.string().trim().min(2).max(100),customerPhone:z.string().trim().min(6).max(30),address:z.string().max(500).optional().default(""),fulfillmentMethod:z.enum(["delivery","pickup"]),items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30),size:z.string().trim().min(1).max(40).optional()})).min(1).max(30)});
 export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json().catch(()=>null));
- if(!parsed.success)return NextResponse.json({error:"Check your contact details and cart."},{status:400});
+ if(!parsed.success)return NextResponse.json({error:"Check your contact details and order."},{status:400});
  try{
-  const input=parsed.data;
-  if(input.fulfillmentMethod==="delivery"&&!input.address.trim())return NextResponse.json({error:"Enter your delivery address."},{status:400});
-  if(new Set(input.items.map(i=>i.productId)).size!==input.items.length)return NextResponse.json({error:"Invalid cart items."},{status:400});
-  const db=createAdminClient();
-  const {data,error}=await db.rpc("create_public_order",{
-   p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,
-   p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items
-  });
-  if(error||!data?.length)return NextResponse.json({error:error?.message??"Could not create order."},{status:400});
-  return NextResponse.json({ok:true,orderNumber:data[0].order_number},{status:201});
+  const input=parsed.data;if(input.fulfillmentMethod==="delivery"&&!input.address.trim())return NextResponse.json({error:"Enter your delivery address."},{status:400});
+  if(new Set(input.items.map(item=>item.productId)).size!==input.items.length)return NextResponse.json({error:"Invalid order items."},{status:400});
+  const db=createAdminClient();const {data:result,error}=await db.rpc("create_public_order",{p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items});
+  if(error||!result?.length)return NextResponse.json({error:error?.message??"Could not create order."},{status:400});
+  return NextResponse.json({ok:true,orderNumber:result[0].order_number},{status:201});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Order could not be placed."},{status:400});}
 }

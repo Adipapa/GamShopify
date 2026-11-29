@@ -3,20 +3,22 @@ import {z} from "zod";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {slugify} from "@/lib/utils";
-const schema=z.object({storeId:z.string().uuid(),name:z.string().trim().min(1).max(120),price:z.coerce.number().finite().min(0).max(999999999),stockQuantity:z.coerce.number().int().min(0).max(10000000)});
+const schema=z.object({storeId:z.string().uuid(),name:z.string().trim().min(1).max(120),description:z.string().max(5000).optional().default(""),price:z.coerce.number().finite().min(0).max(999999999),stockQuantity:z.coerce.number().int().min(0).max(10000000),sizes:z.array(z.string().trim().min(1).max(40)).max(30)});
 const allowed=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"],["image/avif","avif"]]);
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required"},{status:401});
- const form=await request.formData();const input=schema.safeParse({storeId:form.get("storeId"),name:form.get("name"),price:form.get("price"),stockQuantity:form.get("stockQuantity")});
- if(!input.success)return NextResponse.json({error:"Check the product name, price and stock."},{status:400});
- const {storeId,name,price,stockQuantity}=input.data;const {data:store}=await supabase.from("stores").select("id").eq("id",storeId).eq("owner_id",user.id).maybeSingle();if(!store)return NextResponse.json({error:"Store not found"},{status:404});
- const files=form.getAll("images").filter((f):f is File=>f instanceof File&&f.size>0);
+ const form=await request.formData();let sizes:unknown=[];try{sizes=JSON.parse(String(form.get("sizes")??"[]"));}catch{return NextResponse.json({error:"Invalid sizes list."},{status:400});}
+ const input=schema.safeParse({storeId:form.get("storeId"),name:form.get("name"),description:form.get("description")??"",price:form.get("price"),stockQuantity:form.get("stockQuantity"),sizes});
+ if(!input.success)return NextResponse.json({error:"Check the product details."},{status:400});
+ const {storeId,name,description,price,stockQuantity}=input.data;const cleanSizes=[...new Set(input.data.sizes.map(size=>size.trim()).filter(Boolean))];
+ const {data:store}=await supabase.from("stores").select("id").eq("id",storeId).eq("owner_id",user.id).maybeSingle();if(!store)return NextResponse.json({error:"Store not found"},{status:404});
+ const files=form.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
  if(files.length>5)return NextResponse.json({error:"Upload up to five product images."},{status:400});
- if(files.some(f=>!allowed.has(f.type)||f.size>5*1024*1024))return NextResponse.json({error:"Use JPG, PNG, WebP or AVIF images up to 5 MB each."},{status:400});
+ if(files.some(file=>!allowed.has(file.type)||file.size>5*1024*1024))return NextResponse.json({error:"Use JPG, PNG, WebP or AVIF images up to 5 MB each."},{status:400});
  const admin=createAdminClient();const urls:string[]=[];const paths:string[]=[];
  for(const file of files){const ext=allowed.get(file.type)!;const path=user.id+"/"+storeId+"/"+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("store-media").upload(path,Buffer.from(await file.arrayBuffer()),{contentType:file.type,upsert:false});if(error){if(paths.length)await admin.storage.from("store-media").remove(paths);return NextResponse.json({error:"Could not upload product image."},{status:500});}paths.push(path);urls.push(admin.storage.from("store-media").getPublicUrl(path).data.publicUrl);}
  const slug=(slugify(name)||"product")+"-"+crypto.randomUUID().slice(0,6);
- const {error}=await supabase.from("products").insert({owner_id:user.id,store_id:storeId,name,slug,price,stock_quantity:stockQuantity,images:urls});
+ const {error}=await supabase.from("products").insert({owner_id:user.id,store_id:storeId,name,slug,description:description||null,price,stock_quantity:stockQuantity,images:urls,attributes:{sizes:cleanSizes}});
  if(error){if(paths.length)await admin.storage.from("store-media").remove(paths);return NextResponse.json({error:"Could not save product."},{status:500});}
  return NextResponse.json({ok:true},{status:201});
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Storefront } from "@/components/storefront";
 
-type Product = { id: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number };
+type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; [key: string]: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 const baseSections = [
