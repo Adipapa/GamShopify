@@ -1,0 +1,12 @@
+export const dynamic="force-dynamic";
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import {StoreBrandingForm} from "@/components/store-branding-form";
+export default async function AppearancePage(){
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const {data:store}=await supabase.from("stores").select("id,name,logo_url,theme").eq("owner_id",user.id).maybeSingle();
+ if(!store)redirect("/dashboard/setup");
+ const theme=store.theme as {template?:string}|null;
+ return <main className="mx-auto max-w-4xl px-6 py-10"><Link href="/dashboard" className="text-sm font-bold text-emerald-700">← Dashboard</Link><h1 className="mt-6 text-3xl font-black">Store appearance</h1><p className="mt-2 text-slate-500">Brand {store.name} with your logo and preferred style.</p><StoreBrandingForm storeId={store.id} initialTemplate={theme?.template??"modern"} initialLogo={store.logo_url}/></main>;
+}
