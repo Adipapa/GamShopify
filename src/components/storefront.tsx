@@ -15,14 +15,12 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
   store: Store; products: Product[]; editorMode?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [method, setMethod] = useState<"delivery" | "pickup">("delivery");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string}[]>([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
+  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("gamshopify-cart-" + store.id) || "[]"); if (Array.isArray(saved)) { const mapped: Record<string,number> = {}; const sized = []; for (const line of saved) if (line && typeof line.productId === "string") { if (line.size) sized.push(line); else mapped[line.productId] = Math.min(30, Math.max(0, Number(line.quantity) || 0)); } setCart(mapped); setSizedCart(sized); } } catch {} setCartLoaded(true); }, [store.id]);
+  useEffect(() => { if (cartLoaded) localStorage.setItem("gamshopify-cart-" + store.id, JSON.stringify([...Object.entries(cart).filter(([,q]) => q > 0).map(([productId,quantity]) => ({productId,quantity})), ...sizedCart])); }, [cart,sizedCart,cartLoaded,store.id]);
   const selected = products.filter(product => !hasProductSizes(product.attributes) && (cart[product.id] ?? 0) > 0);
-  const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0);
+  const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0) + sizedCart.reduce((sum,line) => { const product=products.find(p=>p.id===line.productId); return sum+(product?Number(product.price)*line.quantity:0); },0);
   const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { primaryColor?: string; accentColor?: string; backgroundColor?: string };
   const primary = theme.primaryColor || "#047857"; const accent = theme.accentColor || "#F59E0B"; const background = theme.backgroundColor || "#FFFFFF";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
@@ -40,18 +38,6 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
-  async function checkout(event: React.FormEvent) {
-    event.preventDefault(); if (editorMode) return;
-    setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/public/orders", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storeId: store.id, customerName: name, customerPhone: phone, address, fulfillmentMethod: method, items: selected.map(product => ({ productId: product.id, quantity: cart[product.id] })) }) });
-      const body = await response.json(); if (!response.ok) throw new Error(body.error ?? "Could not place order");
-      setMessage("Order " + body.orderNumber + " received. The shop will contact you to confirm.");
-      setCart({}); setName(""); setPhone(""); setAddress("");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not place order."); }
-    finally { setBusy(false); }
-  }
   const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
   return <main className="min-h-screen" style={{ backgroundColor: background }}>
     <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>Welcome to {store.name}</div>
@@ -107,19 +93,7 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
         </div>
       </article>)}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">Products will appear here soon.</p>}
     </section>
-    <section id="cart" className="px-5 py-14" style={{ backgroundColor: background }}><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[.8fr_1.2fr]">
-      <div><h2 className="text-2xl font-black">Your order</h2>{selected.length ? selected.map(product => <div key={product.id} className="mt-4 flex justify-between gap-4 text-sm"><span>{product.name} × {cart[product.id]}</span><b>{money(Number(product.price) * cart[product.id])}</b></div>) : <p className="mt-3 text-sm text-slate-500">Your cart is empty. Products with sizes must be ordered from their product page.</p>}
-        <div className="mt-6 flex justify-between border-t pt-4 font-black"><span>Subtotal</span><span>{money(total)}</span></div><p className="mt-3 text-xs leading-5 text-slate-500">Delivery fees and final availability will be confirmed by the merchant.</p>
-      </div>
-      <form onSubmit={checkout} className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-black">Checkout</h2>
-        {editorMode && <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Checkout is disabled in preview mode.</p>}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold">Your name<input required disabled={editorMode} value={name} onChange={event => setName(event.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label><label className="text-sm font-bold">Phone number<input required disabled={editorMode} value={phone} onChange={event => setPhone(event.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label></div>
-        <label className="mt-4 block text-sm font-bold">Fulfilment<select disabled={editorMode} value={method} onChange={event => setMethod(event.target.value as "delivery" | "pickup")} className="mt-2 w-full rounded-xl border p-3 font-normal"><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></label>
-        {method === "delivery" && <label className="mt-4 block text-sm font-bold">Delivery address<textarea required disabled={editorMode} value={address} onChange={event => setAddress(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>}
-        <button disabled={editorMode || busy || !selected.length} className="mt-6 w-full rounded-xl py-3.5 font-bold text-white disabled:opacity-40" style={{ backgroundColor: primary }}>{busy ? "Placing order…" : "Place order"}</button>
-        {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{message}</p>}
-      </form>
-    </div></section>
+    <section id="cart" className="px-5 py-14" style={{ backgroundColor: background }}><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><h2 className="text-2xl font-black">Your cart</h2><span className="text-sm text-slate-500">{selected.reduce((sum,product)=>sum+cart[product.id],0)+sizedCart.reduce((sum,line)=>sum+line.quantity,0)} items</span></div>{(selected.length||sizedCart.length)?<>{selected.map(product=><div key={product.id} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} × {cart[product.id]}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*cart[product.id])}</b><button type="button" onClick={()=>setCart(current=>({...current,[product.id]:0}))} className="text-xs font-bold text-rose-600">Remove</button></div></div>)}{sizedCart.map((line,index)=>{const product=products.find(p=>p.id===line.productId);return product?<div key={product.id+"-"+line.size+"-"+index} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} · Size {line.size} × {line.quantity}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*line.quantity)}</b><button type="button" onClick={()=>setSizedCart(current=>current.filter((_,i)=>i!==index))} className="text-xs font-bold text-rose-600">Remove</button></div></div>:null;})}</>:<p className="mt-4 text-sm text-slate-500">Your cart is empty. Add products to get started.</p>}<div className="mt-5 flex justify-between border-t pt-4 font-black"><span>Subtotal</span><span>{money(total)}</span></div><a href={"/shop/"+store.slug+"/checkout"} aria-disabled={!selected.length&&!sizedCart.length} onClick={event=>{if(!selected.length&&!sizedCart.length)event.preventDefault();}} className={`mt-5 block rounded-xl py-3 text-center font-bold text-white ${selected.length||sizedCart.length?"":"pointer-events-none opacity-40"}`} style={{backgroundColor:primary}}>Proceed to checkout</a></div></section>
     <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={`border-t px-5 py-8 text-center text-xs text-slate-400 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("footer")}`}>{store.name} · Powered by GamShopify</footer>
   </main>;
 }
