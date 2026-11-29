@@ -28,9 +28,7 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
     const timer = window.setInterval(() => setActiveHeroSlide(current => (current + 1) % heroSlides.length), 5000);
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
-  useEffect(() => {
-    if (activeHeroSlide >= heroSlides.length) setActiveHeroSlide(0);
-  }, [activeHeroSlide, heroSlides.length]);
+  const heroSlideIndex = heroSlides.length ? activeHeroSlide % heroSlides.length : 0;
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
@@ -62,18 +60,18 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
       </div>
     </header>
     <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate min-h-[420px] overflow-hidden bg-slate-900 px-5 py-16 text-white sm:min-h-[520px] sm:py-24 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
-      {heroSlides.length > 0 && <img key={heroSlides[activeHeroSlide]?.image} src={heroSlides[activeHeroSlide]?.image} alt={heroSlides[activeHeroSlide]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
+      {heroSlides.length > 0 && <img key={heroSlides[heroSlideIndex]?.image} src={heroSlides[activeHeroSlide]?.image} alt={heroSlides[heroSlideIndex]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
       <div className="absolute inset-0 -z-10" style={{ background: heroSlides.length ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />
       <div className="mx-auto flex min-h-[300px] max-w-6xl flex-col justify-center sm:min-h-[360px]">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-white/80">{heroSlides.length ? "Featured product" : "Welcome to"}</p>
         <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{heroSlides[activeHeroSlide]?.name ?? store.name}</h1>
         <p className="mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest text-white/80">{content.tagline ?? "Discover something you will love"}</p>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{heroSlides[activeHeroSlide]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
         <a href="#products" onClick={event => event.stopPropagation()} className="mt-8 inline-flex w-fit rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
       </div>
       {heroSlides.length > 1 && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
         <button type="button" aria-label="Previous featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">‹</button>
-        <span className="text-xs font-bold text-white">{activeHeroSlide + 1} / {heroSlides.length}</span>
+        <span className="text-xs font-bold text-white">{heroSlideIndex + 1} / {heroSlides.length}</span>
         <button type="button" aria-label="Next featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current + 1) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">›</button>
       </div>}
     </section>
