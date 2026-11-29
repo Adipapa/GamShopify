@@ -27,7 +27,7 @@ export async function POST(request:Request){
  try{
   const ai=new GoogleGenAI({apiKey});
   const response=await ai.models.generateContent({
-   model:process.env.GEMINI_IMAGE_MODEL??"gemini-2.5-flash-image",
+   model:process.env.GEMINI_IMAGE_MODEL??"gemini-nano-banana-2.1",
    contents:"Create a clean, professional e-commerce product photograph. Product concept: "+prompt+". Use a neutral studio background, accurate realistic materials, no text, no logos, no watermarks, and a square composition suitable for a product listing.",
    config:{responseModalities:["TEXT","IMAGE"]}
   });
