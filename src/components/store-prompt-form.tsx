@@ -22,7 +22,7 @@ async function readJson(response: Response) {
 }
 function wait(ms: number) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
-export function StorePromptForm({ storeId }: { storeId: string }) {
+export function StorePromptForm({ storeId, isExisting = false }: { storeId: string; isExisting?: boolean }) {
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -97,7 +97,7 @@ export function StorePromptForm({ storeId }: { storeId: string }) {
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className="text-xs text-slate-400">{prompt.length}/3000 characters</span>
           <button disabled={busy || prompt.trim().length < 20} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">
-            {busy ? <><LoaderCircle className="mr-2 inline animate-spin" size={16} />Building your store…</> : <><Sparkles className="mr-2 inline" size={16} />Generate my store</>}
+            {busy ? <><LoaderCircle className="mr-2 inline animate-spin" size={16} />{isExisting?"Updating your site…":"Building your store…"}</> : <><Sparkles className="mr-2 inline" size={16} />{isExisting?"Generate site update":"Generate my store"}</>}
           </button>
         </div>
       </form>
@@ -105,7 +105,7 @@ export function StorePromptForm({ storeId }: { storeId: string }) {
       {busy && (
         <section role="status" aria-live="polite" className="mt-5 rounded-2xl border border-emerald-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-bold">Creating your store</div>
+            <div className="font-bold">{isExisting?"Preparing your site update":"Creating your store"}</div>
             <div className="text-sm tabular-nums text-slate-500">{elapsedLabel} elapsed · 10:00 limit</div>
           </div>
           <p className="mt-2 text-sm text-slate-600">{progressMessage}</p>
