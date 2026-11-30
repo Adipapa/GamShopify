@@ -1,7 +1,11 @@
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 import { slugify } from "@/lib/utils";
+
+type SessionCookie = { name: string; value: string; options?: Record<string, unknown> };
 
 export async function POST(request: Request) {
   let stage = "read_form";
@@ -19,8 +23,6 @@ export async function POST(request: Request) {
     stage = "initialize_admin_client";
     const admin = createAdminClient();
 
-    // Create and confirm the account server-side, then establish the user's session.
-    // This avoids sending newly registered merchants through a separate login step.
     stage = "create_auth_user";
     const { data, error } = await admin.auth.admin.createUser({
       email,
@@ -90,17 +92,34 @@ export async function POST(request: Request) {
       });
     }
 
+    // Capture Supabase's session cookies and attach them to the redirect response.
+    // This ensures middleware sees the newly created user on the first setup request.
     stage = "establish_user_session";
-    const supabase = await createClient();
+    if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      throw new Error("Supabase public URL or anon key is not configured.");
+    }
+    const cookieStore = await cookies();
+    let sessionCookies: SessionCookie[] = [];
+    const supabase = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll: (cookiesToSet) => { sessionCookies = cookiesToSet; }
+      }
+    });
+
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError) {
       console.error("[auth/signup] Account created but session could not be established", {
         message: signInError.message, code: signInError.code ?? null
       });
-      return NextResponse.redirect(new URL("/login?message=account-created", request.url), 303);
+      return NextResponse.redirect(new URL("/signup?error=session", request.url), 303);
     }
 
-    return NextResponse.redirect(new URL("/dashboard/setup", request.url), 303);
+    const response = NextResponse.redirect(new URL("/dashboard/setup", request.url), 303);
+    sessionCookies.forEach(({ name: cookieName, value, options }) => {
+      response.cookies.set(cookieName, value, options as never);
+    });
+    return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const errorName = error instanceof Error ? error.name : "UnknownError";
