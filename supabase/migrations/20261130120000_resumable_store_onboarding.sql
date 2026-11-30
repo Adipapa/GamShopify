@@ -1,4 +1,4 @@
--- Persist the merchant onboarding checkpoint so interrupted setup can resume.
+-- Persist merchant onboarding progress for the template-first setup flow.
 alter table public.stores
   add column if not exists onboarding_step text not null default 'store_details';
 
@@ -7,12 +7,12 @@ alter table public.stores
 
 alter table public.stores
   add constraint stores_onboarding_step_check
-  check (onboarding_step in ('store_details','ai_studio','publish','completed'));
+  check (onboarding_step in ('store_details','template_selection','manage_products','publish','completed'));
 
 update public.stores
 set onboarding_step = case
   when status = 'published' then 'completed'
-  when content <> '{}'::jsonb then 'publish'
+  when theme is not null then 'manage_products'
   else 'store_details'
 end;
 
