@@ -9,8 +9,6 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
-  // Netlify's default domain does not provide wildcard merchant subdomains.
-  // Use a path-based public URL and rewrite it internally to the existing shop route.
   const storePath = pathname.match(/^\/store\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/.*)?$/i);
   if (storePath) {
     const target = request.nextUrl.clone();
@@ -21,8 +19,6 @@ export async function middleware(request: NextRequest) {
   const host = request.headers.get("host")?.toLowerCase().split(":")[0] ?? "";
   const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "").toLowerCase().split(":")[0];
   const reserved = new Set(["www", "app", "admin", "api"]);
-
-  // Keep custom-domain subdomain routing available for a future domain setup.
   if (rootDomain && host.endsWith("." + rootDomain)) {
     const subdomain = host.slice(0, -(rootDomain.length + 1));
     if (subdomain && !subdomain.includes(".") && !reserved.has(subdomain)) {
@@ -59,6 +55,23 @@ export async function middleware(request: NextRequest) {
     loginUrl.search = "";
     loginUrl.searchParams.set("next", currentPath + search);
     return copyCookies(response, NextResponse.redirect(loginUrl));
+  }
+
+  // The dashboard is the return point. Send merchants to their saved onboarding step.
+  if (user && currentPath === "/dashboard") {
+    const { data: store } = await supabase.from("stores").select("onboarding_step")
+      .eq("owner_id", user.id).maybeSingle();
+    const step = store?.onboarding_step;
+    const nextPath = step === "store_details" ? "/dashboard/setup"
+      : step === "ai_studio" ? "/dashboard/ai"
+      : step === "publish" ? "/dashboard/publish"
+      : null;
+    if (nextPath) {
+      const target = request.nextUrl.clone();
+      target.pathname = nextPath;
+      target.search = "";
+      return copyCookies(response, NextResponse.redirect(target));
+    }
   }
 
   if (isAuthPage && user) {
