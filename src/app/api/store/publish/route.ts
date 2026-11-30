@@ -13,12 +13,16 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid store." }, { status: 400 });
 
   const { data: store } = await supabase.from("stores")
-    .select("id,slug,name,status")
+    .select("id,slug,name,status,theme")
     .eq("id", parsed.data.storeId).eq("owner_id", user.id).maybeSingle();
 
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (!store.name?.trim() || !store.slug?.trim()) {
     return NextResponse.json({ error: "Complete your store name and web address before publishing." }, { status: 400 });
+  }
+  const selectedTheme = store.theme as { template?: string } | null;
+  if (!selectedTheme?.template || !["modern","minimal","classic","bold"].includes(selectedTheme.template)) {
+    return NextResponse.json({ error: "Choose a store template before publishing." }, { status: 400 });
   }
 
   const { error } = await supabase.from("stores")
