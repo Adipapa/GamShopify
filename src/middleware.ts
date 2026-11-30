@@ -8,7 +8,6 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-
   const storePath = pathname.match(/^\/store\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/.*)?$/i);
   if (storePath) {
     const target = request.nextUrl.clone();
@@ -57,13 +56,14 @@ export async function middleware(request: NextRequest) {
     return copyCookies(response, NextResponse.redirect(loginUrl));
   }
 
-  // The dashboard is the return point. Send merchants to their saved onboarding step.
+  // Keep the merchant moving through a template-first setup, then product management.
   if (user && currentPath === "/dashboard") {
     const { data: store } = await supabase.from("stores").select("onboarding_step")
       .eq("owner_id", user.id).maybeSingle();
     const step = store?.onboarding_step;
     const nextPath = step === "store_details" ? "/dashboard/setup"
-      : step === "ai_studio" ? "/dashboard/ai"
+      : step === "template_selection" ? "/dashboard/appearance"
+      : step === "manage_products" ? "/dashboard/products"
       : step === "publish" ? "/dashboard/publish"
       : null;
     if (nextPath) {
