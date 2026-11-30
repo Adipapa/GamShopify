@@ -13,15 +13,22 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid store." }, { status: 400 });
 
   const { data: store } = await supabase.from("stores")
-    .select("id,slug,name,status")
+    .select("id,slug,name,status,setup_completed_at,category,delivery_enabled,pickup_enabled,contact_email,contact_phone,business_address")
     .eq("id", parsed.data.storeId)
     .eq("owner_id", user.id)
     .maybeSingle();
 
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
-  if (!store.name?.trim() || !store.slug?.trim()) {
+  if (!store.setup_completed_at) return NextResponse.json({ error: "Complete your guided store setup before publishing." }, { status: 400 });
+  if (!store.name?.trim() || !store.slug?.trim() || !store.category?.trim()) {
     return NextResponse.json({ error: "Complete your store name and web address before publishing." }, { status: 400 });
   }
+
+  if (!store.delivery_enabled && !store.pickup_enabled) return NextResponse.json({ error: "Enable delivery or customer pickup before publishing." }, { status: 400 });
+  if (!store.contact_email && !store.contact_phone) return NextResponse.json({ error: "Add a customer contact method before publishing." }, { status: 400 });
+  if (store.delivery_enabled && !store.business_address) return NextResponse.json({ error: "Add a delivery or dispatch address before publishing." }, { status: 400 });
+  const { count: productCount } = await supabase.from("products").select("*", { count: "exact", head: true }).eq("owner_id", user.id).eq("is_active", true);
+  if (!productCount || productCount < 1) return NextResponse.json({ error: "Add at least one active product before publishing." }, { status: 400 });
 
   if (store.status !== "published") {
     const { error } = await supabase.from("stores")
