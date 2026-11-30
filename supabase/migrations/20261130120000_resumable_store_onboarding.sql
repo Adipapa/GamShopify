@@ -16,4 +16,3 @@ set onboarding_step = case
   else 'store_details'
 end;
 
-alter table public.stores add column if not exists onboarding_prompt text;
