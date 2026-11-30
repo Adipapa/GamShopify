@@ -1,9 +1,77 @@
 "use client";
-import {useState} from "react";
-type Store={id:string;name:string;slug:string;description:string|null}|null;
+
+import { useEffect, useState } from "react";
+
+type Store = { id: string; name: string; slug: string; description: string | null } | null;
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "earnest-sherbet-5479e1.netlify.app";
-export function StoreSetupForm({initial}:{initial:Store}){
- const [name,setName]=useState(initial?.name??"");const [slug,setSlug]=useState(initial?.slug??"");const [description,setDescription]=useState(initial?.description??"");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await fetch("/api/store/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,slug,description})});const b=await r.json();if(!r.ok)throw new Error(b.error??"Could not save store");window.location.href="/dashboard";}catch(e){setError(e instanceof Error?e.message:"Could not save store");}finally{setBusy(false);}}
- return <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-6"><label className="block text-sm font-bold">Store name<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal"/></label><label className="block text-sm font-bold">Store web address<div className="mt-2 flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center"><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={e=>setSlug(e.target.value.toLowerCase())} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 font-normal"/><span className="break-all bg-slate-50 px-3 py-2 text-xs text-slate-600">https://{rootDomain}/store/{slug || "your-store"}</span></div><p className="mt-2 text-xs font-normal text-slate-500">Your customers will visit this address to shop.</p></label><label className="block text-sm font-bold">What do you sell?<textarea rows={4} maxLength={500} value={description} onChange={e=>setDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal"/></label><button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy?"Saving…":"Save store details"}</button>{error&&<p role="alert" className="text-sm text-rose-700">{error}</p>}</form>;
+
+export function StoreSetupForm({ initial }: { initial: Store }) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [slug, setSlug] = useState(initial?.slug ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(true);
+
+  async function save(continueSetup = false) {
+    const cleanName = name.trim();
+    const cleanSlug = slug.trim().toLowerCase();
+    if (cleanName.length < 2 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(cleanSlug) || cleanSlug.length < 3) return false;
+    const response = await fetch("/api/store/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: cleanName, slug: cleanSlug, description, continueSetup })
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error ?? "Could not save store");
+    setSaved(true);
+    return true;
+  }
+
+  // Save each edit to the merchant's database record, not just this browser.
+  useEffect(() => {
+    setSaved(false);
+    const timer = window.setTimeout(() => {
+      save(false).catch((e) => setError(e instanceof Error ? e.message : "Autosave failed."));
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [name, slug, description]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const ok = await save(true);
+      if (!ok) throw new Error("Enter a valid store name and web address.");
+      window.location.href = "/dashboard/ai";
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save store details");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+      <label className="block text-sm font-bold">Store name
+        <input required minLength={2} maxLength={80} value={name} onChange={e => setName(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" />
+      </label>
+      <label className="block text-sm font-bold">Store web address
+        <div className="mt-2 flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center">
+          <input required minLength={3} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={e => setSlug(e.target.value.toLowerCase())} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 font-normal" />
+          <span className="break-all bg-slate-50 px-3 py-2 text-xs text-slate-600">https://{rootDomain}/store/{slug || "your-store"}</span>
+        </div>
+        <p className="mt-2 text-xs font-normal text-slate-500">Your customers will visit this address to shop.</p>
+      </label>
+      <label className="block text-sm font-bold">What do you sell?
+        <textarea rows={4} maxLength={500} value={description} onChange={e => setDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Continue to AI store builder"}</button>
+        <span role="status" className="text-xs text-slate-500">{saved ? "All changes saved" : "Saving changes…"}</span>
+      </div>
+      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+    </form>
+  );
 }
