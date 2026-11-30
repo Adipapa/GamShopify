@@ -14,22 +14,21 @@ export async function POST(request: Request) {
 
   const { data: store } = await supabase.from("stores")
     .select("id,slug,name,status")
-    .eq("id", parsed.data.storeId)
-    .eq("owner_id", user.id)
-    .maybeSingle();
+    .eq("id", parsed.data.storeId).eq("owner_id", user.id).maybeSingle();
 
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (!store.name?.trim() || !store.slug?.trim()) {
     return NextResponse.json({ error: "Complete your store name and web address before publishing." }, { status: 400 });
   }
 
-  if (store.status !== "published") {
-    const { error } = await supabase.from("stores")
-      .update({ status: "published", published_at: new Date().toISOString() })
-      .eq("id", store.id)
-      .eq("owner_id", user.id);
-    if (error) return NextResponse.json({ error: "Could not publish your store." }, { status: 500 });
-  }
+  const { error } = await supabase.from("stores")
+    .update({
+      status: "published",
+      published_at: store.status === "published" ? undefined : new Date().toISOString(),
+      onboarding_step: "completed"
+    })
+    .eq("id", store.id).eq("owner_id", user.id);
+  if (error) return NextResponse.json({ error: "Could not publish your store." }, { status: 500 });
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "earnest-sherbet-5479e1.netlify.app";
   return NextResponse.json({ ok: true, url: `https://${rootDomain}/store/${store.slug}` });
