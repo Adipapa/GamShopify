@@ -15,3 +15,5 @@ set onboarding_step = case
   when content <> '{}'::jsonb then 'publish'
   else 'store_details'
 end;
+
+alter table public.stores add column if not exists onboarding_prompt text;
