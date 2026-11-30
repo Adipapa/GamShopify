@@ -68,6 +68,7 @@ export async function POST(request: Request) {
   if (input.complete) {
     updates.setup_step = 7;
     updates.setup_completed_at = new Date().toISOString();
+    updates.onboarding_step = "template_selection";
   }
 
   const result = store
