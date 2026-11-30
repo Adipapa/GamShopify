@@ -11,9 +11,13 @@ export default async function SetupPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  let { data: store } = await supabase.from("stores")
+  const storeLookup = await supabase.from("stores")
     .select("id,name,slug,description,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled,return_policy,terms,logo_url,theme,setup_step,setup_completed_at")
     .eq("owner_id", user.id).maybeSingle();
+  let { data: store } = storeLookup;
+  if (storeLookup.error) console.error("[onboarding] Store lookup failed", {
+    code: storeLookup.error.code, message: storeLookup.error.message, details: storeLookup.error.details, hint: storeLookup.error.hint
+  });
 
   if (!store) {
     const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "My";
@@ -21,7 +25,12 @@ export default async function SetupPage() {
     const { data: created, error } = await supabase.from("stores").insert({
       owner_id: user.id, name: fullName + "'s Store", slug, currency: "GMD", status: "draft", setup_step: 0
     }).select("id,name,slug,description,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled,return_policy,terms,logo_url,theme,setup_step,setup_completed_at").single();
-    if (error || !created) throw new Error("Could not prepare your store. Please refresh and try again.");
+    if (error || !created) {
+      console.error("[onboarding] Store creation failed", {
+        code: error?.code, message: error?.message, details: error?.details, hint: error?.hint, userId: user.id
+      });
+      throw new Error("Could not prepare your store. Please refresh and try again.");
+    }
     store = created;
   }
 
