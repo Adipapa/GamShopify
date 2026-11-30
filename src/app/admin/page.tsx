@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { platformAdminEmails } from "@/lib/env";
+import { AdminUserManagement } from "@/components/admin-user-management";
 
 const dateTime = (value?: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -57,7 +58,7 @@ export default async function AdminPage() {
     admin.from("payments").select("*", { count: "exact", head: true }),
     admin.from("payments").select("*", { count: "exact", head: true }).eq("status", "paid"),
     admin.from("ai_generations").select("*", { count: "exact", head: true }),
-    admin.from("merchants").select("id,owner_id,business_name,phone,country_code,created_at").order("created_at", { ascending: false }).limit(8),
+    admin.from("merchants").select("id,owner_id,business_name,phone,country_code,created_at").order("created_at", { ascending: false }).limit(1000),
     admin.from("stores").select("id,owner_id,name,slug,status,currency,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,total,currency,status,payment_status,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_ends_at,current_period_end,created_at").order("created_at", { ascending: false }).limit(8),
@@ -68,6 +69,21 @@ export default async function AdminPage() {
 
   const userEmails = new Map<string, string>((usersResult.data?.users ?? []).map(account => [account.id, account.email ?? "No email"] as const));
   const merchantEmail = (ownerId: string) => userEmails.get(ownerId) ?? shortId(ownerId);
+  const merchantByOwner = new Map((merchantsResult.data ?? []).map(merchant => [merchant.owner_id, merchant] as const));
+  const adminUsers = (usersResult.data?.users ?? []).map(account => {
+    const merchant = merchantByOwner.get(account.id);
+    return {
+      id: account.id,
+      email: account.email ?? "",
+      fullName: typeof account.user_metadata?.full_name === "string" ? account.user_metadata.full_name : "",
+      businessName: merchant?.business_name ?? "",
+      phone: merchant?.phone ?? "",
+      emailConfirmedAt: account.email_confirmed_at ?? null,
+      bannedUntil: account.banned_until ?? null,
+      createdAt: account.created_at
+    };
+  });
+
   const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
@@ -89,7 +105,9 @@ export default async function AdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black">Platform overview</h2><p className="mt-1 text-sm text-slate-500">Live totals and recent activity across all merchant accounts.</p></div><p className="text-xs text-slate-400">Updated {dateTime(new Date().toISOString())}</p></div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(card => <article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{card.label}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{card.icon}</span></div><p className="mt-3 text-3xl font-black tabular-nums">{card.value ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.note}</p></article>)}</div>
       {errors.length > 0 && <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some platform data could not be loaded. Check that all database migrations have been applied and that the related tables exist.</div>}
-      <nav className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-sm font-semibold">{[["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
+      <nav className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-sm font-semibold">{[["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
+
+      <AdminUserManagement initialUsers={adminUsers}/>
 
       <section id="merchants" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle eyebrow="Accounts" title="Merchants" count={merchantsCount.count}/>
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Business</th><th className="px-4 py-3">Account email</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Country</th><th className="px-4 py-3">Joined</th></tr></thead><tbody className="divide-y divide-slate-100">{(merchantsResult.data ?? []).map(m => <tr key={m.id}><td className="px-4 py-3 font-semibold text-slate-900">{m.business_name}</td><td className="px-4 py-3 text-slate-600">{merchantEmail(m.owner_id)}</td><td className="px-4 py-3 text-slate-600">{m.phone || "—"}</td><td className="px-4 py-3 text-slate-600">{m.country_code || "—"}</td><td className="px-4 py-3 text-slate-500">{dateTime(m.created_at)}</td></tr>)}</tbody></Table>
