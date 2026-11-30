@@ -59,6 +59,7 @@ export function StorePromptForm({
   useEffect(() => {
     if (!initialJob || ["completed", "failed"].includes(initialJob.status)) return;
     let active = true;
+    const jobId = initialJob.id;
     const startedAt = Date.now();
     async function resume() {
       setBusy(true);
@@ -68,7 +69,7 @@ export function StorePromptForm({
           await wait(2500);
           if (!active) return;
           setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
-          const response = await fetch(`/api/ai/store-draft?jobId=${encodeURIComponent(initialJob.id)}`, { cache: "no-store" });
+          const response = await fetch(`/api/ai/store-draft?jobId=${encodeURIComponent(jobId)}`, { cache: "no-store" });
           const body = await readJson(response);
           if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : "Could not resume store generation.");
           if (typeof body.progressStage === "string") setProgressStage(body.progressStage);
