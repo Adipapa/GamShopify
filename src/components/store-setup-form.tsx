@@ -44,7 +44,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
     try {
       const ok = await save(true);
       if (!ok) throw new Error("Enter a valid store name and web address.");
-      window.location.href = "/dashboard/ai";
+      window.location.href = "/dashboard/appearance";
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save store details");
     } finally {
@@ -68,7 +68,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
         <textarea rows={4} maxLength={500} value={description} onChange={e => setDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Continue to AI store builder"}</button>
+        <button disabled={busy} className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Continue to choose a template"}</button>
         <span role="status" className="text-xs text-slate-500">{saved ? "All changes saved" : "Saving changes…"}</span>
       </div>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
