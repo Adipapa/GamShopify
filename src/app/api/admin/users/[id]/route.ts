@@ -29,6 +29,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (actor.id === id && parsed.data.accountStatus === "suspended") {
     return NextResponse.json({ error: "You cannot suspend your own Super Admin account." }, { status: 400 });
   }
+  // Preserve the configured Super Admin identity to avoid accidental lockout.
   if (actor.id === id && parsed.data.email.toLowerCase() !== actor.email?.toLowerCase()) {
     return NextResponse.json({ error: "You cannot change your own Super Admin email here because platform access is controlled by PLATFORM_ADMIN_EMAILS." }, { status: 400 });
   }
