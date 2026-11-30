@@ -1,0 +1,54 @@
+export const dynamic = "force-dynamic";
+
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { slugify } from "@/lib/utils";
+import { MerchantOnboardingWizard } from "@/components/merchant-onboarding-wizard";
+
+export default async function SetupPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  let { data: store } = await supabase.from("stores")
+    .select("id,name,slug,description,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled,return_policy,terms,logo_url,theme,setup_step,setup_completed_at")
+    .eq("owner_id", user.id).maybeSingle();
+
+  if (!store) {
+    const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "My";
+    const slug = (slugify(fullName) || "my-shop") + "-" + user.id.slice(0, 6);
+    const { data: created, error } = await supabase.from("stores").insert({
+      owner_id: user.id, name: fullName + "'s Store", slug, currency: "GMD", status: "draft", setup_step: 0
+    }).select("id,name,slug,description,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled,return_policy,terms,logo_url,theme,setup_step,setup_completed_at").single();
+    if (error || !created) throw new Error("Could not prepare your store. Please refresh and try again.");
+    store = created;
+  }
+
+  if (store.setup_completed_at) redirect("/dashboard");
+
+  let { data: merchant } = await supabase.from("merchants")
+    .select("business_name,phone").eq("owner_id", user.id).maybeSingle();
+  if (!merchant) {
+    const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "My Business";
+    const { data: createdMerchant } = await supabase.from("merchants")
+      .insert({ owner_id: user.id, business_name: fullName, country_code: "GM" })
+      .select("business_name,phone").single();
+    merchant = createdMerchant;
+  }
+
+  const { count: productCount } = await supabase.from("products")
+    .select("*", { count: "exact", head: true }).eq("owner_id", user.id);
+
+  return <main className="min-h-screen bg-slate-50">
+    <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <Link href="/" className="text-xl font-black">gam<span className="text-emerald-700">shopify</span></Link>
+        <span className="text-xs text-slate-500">{user.email}</span>
+      </div>
+    </header>
+    <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
+      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0}/>
+    </div>
+  </main>;
+}
