@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Store = { id: string; name: string; slug: string; description: string | null } | null;
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "earnest-sherbet-5479e1.netlify.app";
@@ -13,7 +13,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(true);
 
-  async function save(continueSetup = false) {
+  const save = useCallback(async (continueSetup = false) => {
     const cleanName = name.trim();
     const cleanSlug = slug.trim().toLowerCase();
     if (cleanName.length < 2 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(cleanSlug) || cleanSlug.length < 3) return false;
@@ -26,7 +26,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
     if (!response.ok) throw new Error(body.error ?? "Could not save store");
     setSaved(true);
     return true;
-  }
+  }, [name, slug, description]);
 
   // Save each edit to the merchant's database record, not just this browser.
   useEffect(() => {
@@ -35,7 +35,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
       save(false).catch((e) => setError(e instanceof Error ? e.message : "Autosave failed."));
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [name, slug, description]);
+  }, [save]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
