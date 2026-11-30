@@ -22,11 +22,11 @@ export async function POST(request: Request) {
     .eq("owner_id", user.id).maybeSingle();
 
   const values: Record<string, string> = { name, slug, description };
-  if (continueSetup) values.onboarding_step = "ai_studio";
+  if (continueSetup) values.onboarding_step = "template_selection";
 
   const result = existing
     ? await supabase.from("stores").update(values).eq("id", existing.id).eq("owner_id", user.id)
-    : await supabase.from("stores").insert({ owner_id: user.id, ...values, currency: "GMD", status: "draft" });
+    : await supabase.from("stores").insert({ owner_id: user.id, ...values, currency: "GMD", status: "draft", ...(continueSetup ? { onboarding_step: "template_selection" } : {}) });
 
   if (result.error) {
     return NextResponse.json({
