@@ -21,8 +21,10 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
   useEffect(() => { if (cartLoaded) localStorage.setItem("gamshopify-cart-" + store.id, JSON.stringify([...Object.entries(cart).filter(([,q]) => q > 0).map(([productId,quantity]) => ({productId,quantity})), ...sizedCart])); }, [cart,sizedCart,cartLoaded,store.id]);
   const selected = products.filter(product => !hasProductSizes(product.attributes) && (cart[product.id] ?? 0) > 0);
   const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0) + sizedCart.reduce((sum,line) => { const product=products.find(p=>p.id===line.productId); return sum+(product?Number(product.price)*line.quantity:0); },0);
-  const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { primaryColor?: string; accentColor?: string; backgroundColor?: string };
+  const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { template?: string; primaryColor?: string; accentColor?: string; backgroundColor?: string };
+  const template = ["modern", "minimal", "classic", "bold"].includes(theme.template ?? "") ? theme.template! : "modern";
   const primary = theme.primaryColor || "#047857"; const accent = theme.accentColor || "#F59E0B"; const background = theme.backgroundColor || "#FFFFFF";
+  const isMinimal = template === "minimal"; const isClassic = template === "classic"; const isBold = template === "bold";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
   const extraSections = (content.sections ?? []).filter(section => !["hero", "featured_products"].includes(section.type));
   const heroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
@@ -40,23 +42,23 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
 
   const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
   return <main className="min-h-screen" style={{ backgroundColor: background }}>
-    <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>Welcome to {store.name}</div>
-    <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`border-b border-slate-100 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
-        <div className="flex min-w-0 items-center gap-3 text-xl font-black">{store.logo_url && <img src={store.logo_url} alt={store.name + " logo"} className="h-10 max-w-36 object-contain" />}<span className="truncate">{store.name}</span></div>
-        <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
-        <a href="#cart" className="shrink-0 rounded-full px-4 py-2 text-sm font-bold text-white" style={{ backgroundColor: primary }}>Cart ({selected.reduce((sum, product) => sum + cart[product.id], 0)})</a>
+    {!isMinimal && !isClassic && <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>{isBold ? "THE OFFICIAL STORE" : "Welcome to " + store.name}</div>}
+    <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b-2 border-double" : "border-b border-slate-100"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:accent} : undefined}>
+      <div className={`mx-auto flex max-w-6xl items-center gap-4 px-5 ${isClassic ? "flex-col py-7" : isMinimal ? "justify-between py-8" : "justify-between py-5"}`}>
+        <div className={`flex min-w-0 items-center gap-3 ${isClassic ? "text-2xl font-serif tracking-wide" : isBold ? "text-2xl font-black uppercase tracking-tight" : "text-xl font-black"}`}>{store.logo_url && <img src={store.logo_url} alt={store.name + " logo"} className="h-10 max-w-36 object-contain" />}<span className="truncate">{store.name}</span></div>
+        <nav className={`hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
+        <a href="#cart" className={`shrink-0 px-4 py-2 text-sm font-bold text-white ${isClassic ? "rounded-none" : isBold ? "rounded-md uppercase tracking-wider" : "rounded-full"}`} style={{ backgroundColor: primary }}>Cart ({selected.reduce((sum, product) => sum + cart[product.id], 0)})</a>
       </div>
     </header>
-    <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate min-h-[420px] overflow-hidden bg-slate-900 px-5 py-16 text-white sm:min-h-[520px] sm:py-24 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
+    <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate overflow-hidden px-5 text-white ${isMinimal ? "min-h-[360px] py-14 sm:min-h-[430px] sm:py-16" : isClassic ? "min-h-[390px] py-16 sm:min-h-[460px]" : isBold ? "min-h-[480px] py-20 sm:min-h-[600px]" : "min-h-[420px] py-16 sm:min-h-[520px] sm:py-24"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
       {heroSlides.length > 0 && <img key={heroSlides[heroSlideIndex]?.image} src={heroSlides[heroSlideIndex]?.image} alt={heroSlides[heroSlideIndex]?.name ?? store.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
-      <div className="absolute inset-0 -z-10" style={{ background: heroSlides.length ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />
-      <div className="mx-auto flex min-h-[300px] max-w-6xl flex-col justify-center sm:min-h-[360px]">
+      <div className="absolute inset-0 -z-10" style={{ background: heroSlides.length ? (isMinimal ? "linear-gradient(90deg, rgba(2,6,23,.78), rgba(2,6,23,.12))" : "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))") : primary }} />
+      <div className={`mx-auto flex max-w-6xl flex-col justify-center ${isClassic ? "min-h-[260px] items-center text-center sm:min-h-[320px]" : isMinimal ? "min-h-[260px] max-w-4xl sm:min-h-[300px]" : isBold ? "min-h-[340px] max-w-6xl sm:min-h-[420px]" : "min-h-[300px] sm:min-h-[360px]"}`}>
         <p className="text-xs font-bold uppercase tracking-[.2em] text-white/80">{heroSlides.length ? "Featured product" : "Welcome to"}</p>
-        <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
+        <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isClassic ? "font-serif font-medium" : isBold ? "font-black uppercase leading-[.95] tracking-tighter sm:text-7xl" : "font-black"}`}>{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
         <p className="mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest text-white/80">{content.tagline ?? "Discover something you will love"}</p>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-white/90">{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
-        <a href="#products" onClick={event => event.stopPropagation()} className="mt-8 inline-flex w-fit rounded-full bg-white px-6 py-3 text-sm font-bold" style={{ color: primary }}>Shop collection</a>
+        <p className={`mt-5 max-w-2xl text-lg leading-8 text-white/90 ${isClassic ? "mx-auto" : ""}`}>{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
+        <a href="#products" onClick={event => event.stopPropagation()} className={`mt-8 inline-flex w-fit bg-white px-6 py-3 text-sm font-bold ${isClassic ? "mx-auto rounded-none border" : isBold ? "rounded-md uppercase tracking-widest" : "rounded-full"}`} style={{ color: primary, borderColor: isClassic ? accent : undefined }}>Shop collection</a>
       </div>
       {heroSlides.length > 1 && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
         <button type="button" aria-label="Previous featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">‹</button>
@@ -76,9 +78,9 @@ export function Storefront({ store, products, editorMode = false, selectedSectio
     </section>)}
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-3 py-9 sm:px-5 sm:py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
       <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The collection</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Shop our products</h2><p className="mt-1 text-sm text-slate-500 sm:mt-2 sm:text-base">Choose what you would like to order.</p></div><span className="text-xs text-slate-500 sm:text-sm">{products.length} products</span></div>
-      {products.length ? <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">{products.map(product => <article key={product.id} className="min-w-0 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm sm:rounded-2xl sm:border-slate-200">
+      {products.length ? <div className={`mt-5 grid gap-3 sm:mt-8 sm:gap-5 ${isMinimal ? "grid-cols-1 sm:grid-cols-2" : isClassic ? "grid-cols-2 lg:grid-cols-3" : isBold ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 lg:grid-cols-3"}`}>{products.map(product => <article key={product.id} className={`min-w-0 overflow-hidden border bg-white ${isMinimal ? "rounded-none border-0 shadow-none" : isClassic ? "rounded-none border-slate-200 shadow-none" : isBold ? "rounded-md border-transparent shadow-xl" : "rounded-xl border-slate-100 shadow-sm sm:rounded-2xl sm:border-slate-200"}`}>
         <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="block bg-slate-50">
-          {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover" /> : <div className="grid aspect-square place-items-center bg-slate-100 text-xs text-slate-400 sm:text-sm">Product photo</div>}
+          {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className={`w-full object-cover ${isMinimal ? "aspect-[4/5]" : isBold ? "aspect-[3/4]" : "aspect-square"}`} /> : <div className="grid aspect-square place-items-center bg-slate-100 text-xs text-slate-400 sm:text-sm">Product photo</div>}
         </a>
         <div className="p-2.5 sm:p-5">
           <a href={"/shop/"+store.slug+"/"+product.slug} className="line-clamp-2 min-h-10 text-sm font-bold leading-5 hover:text-emerald-700 sm:min-h-0 sm:text-base sm:font-extrabold">{product.name}</a>
