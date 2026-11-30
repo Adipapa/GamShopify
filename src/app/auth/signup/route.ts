@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     const supabase = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => { sessionCookies = cookiesToSet; }
+        setAll: (cookiesToSet: SessionCookie[]) => { sessionCookies = cookiesToSet; }
       }
     });
 
