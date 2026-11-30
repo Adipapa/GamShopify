@@ -24,7 +24,7 @@ export async function POST(request:Request){
   if(uploadError)return NextResponse.json({error:"Logo upload failed. Please try again."},{status:500});
   logoUrl=admin.storage.from("store-logos").getPublicUrl(path).data.publicUrl;
  }
- const {error}=await supabase.from("stores").update({theme:templates[template as keyof typeof templates],logo_url:logoUrl}).eq("id",storeId).eq("owner_id",user.id);
+ const {error}=await supabase.from("stores").update({theme:templates[template as keyof typeof templates],logo_url:logoUrl,onboarding_step:"manage_products"}).eq("id",storeId).eq("owner_id",user.id);
  if(error)return NextResponse.json({error:"Could not save store branding."},{status:500});
  return NextResponse.json({ok:true,logoUrl});
 }
