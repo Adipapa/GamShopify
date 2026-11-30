@@ -47,7 +47,7 @@ export default function PublishPage() {
   return <main className="mx-auto max-w-2xl px-6 py-12">
     <Link href="/dashboard/preview" className="text-sm font-bold text-emerald-700">← Back to preview</Link>
     <h1 className="mt-7 text-3xl font-black">Publish your webshop</h1>
-    <p className="mt-3 leading-7 text-slate-600">Your preview is ready. Publish when you are happy with the design. You can continue editing your shop after it goes live.</p>
+    <p className="mt-3 leading-7 text-slate-600">Your template and products are ready. Publish your store when you are happy with how it looks. You can continue editing after it goes live.</p>
     <div className="mt-8 rounded-2xl border bg-white p-6">
       <div className="font-bold">Your customer-facing store address</div>
       {store ? <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-2 block break-all text-sm font-semibold text-emerald-700 underline">{storefrontUrl}</a> : <p className="mt-2 text-sm text-slate-500">Loading store details…</p>}
