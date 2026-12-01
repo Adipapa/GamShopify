@@ -42,7 +42,7 @@ export default function PublishPage() {
     }
   }
 
-  const storefrontUrl = store ? `https://${rootDomain}/store/${store.slug}` : "";
+  const storefrontUrl = store ? `https://${rootDomain}/shop/${store.slug}` : "";
 
   return <main className="mx-auto max-w-2xl px-6 py-12">
     <Link href="/dashboard/preview" className="text-sm font-bold text-emerald-700">← Back to preview</Link>
