@@ -61,7 +61,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount 
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save your progress.");
       if (complete) {
-        window.location.href = "/dashboard";
+        window.location.href = "/dashboard/preview";
         return;
       }
       setStep(nextStep);
