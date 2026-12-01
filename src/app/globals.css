@@ -1,9 +1,4 @@
 @import "tailwindcss";
-
-:root { color-scheme: light; --ink: #12213a; --muted: #64748b; --brand: #0b6b55; --line: #e7edf2; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: #f7f9fb; color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
-button, input, textarea, select { font: inherit; }
-button { cursor: pointer; }
-::selection { background: #c8f0e3; color: #123d33; }
+:root{color-scheme:light;--ink:#071746;--muted:#64748b;--brand:#0755e8;--brand-dark:#061746;--accent:#ff9f1c;--line:#e5eaf3}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7f9ff;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}::selection{background:#dbeafe;color:#071746}
