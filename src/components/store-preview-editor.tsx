@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Storefront } from "@/components/storefront";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
-type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; [key: string]: unknown };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; [key: string]: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 const baseSections = [
   { id: "header", label: "Header & navigation", detail: "Store name and brand identity" },
@@ -75,6 +75,36 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   function updateSection(field: "heading" | "subheading" | "body", value: string) {
     setContentSections(current => current.map((section, index) => index === currentContentIndex ? { ...section, [field]: value } : section));
   }
+  function addSection(type: string) {
+    const defaults: Record<string, ContentSection> = {
+      collections: { type, heading: "Shop by collection", subheading: "Explore our popular collections.", items: ["New arrivals", "Best sellers", "Everyday essentials"] },
+      hot_sales: { type, heading: "Hot sales", subheading: "Popular picks customers are loving." },
+      featured_products: { type, heading: "Featured products", subheading: "A hand-picked selection from our store." },
+      categories: { type, heading: "Browse categories", subheading: "Find what you are looking for.", items: ["Fashion", "Accessories", "New arrivals"] },
+      promo: { type, heading: "Special offers", subheading: "Discover something special.", body: "Explore our latest products and offers." },
+      image_banner: { type, heading: "Discover more", subheading: "Find your next favourite.", body: "Explore the collection and shop with us." },
+      text: { type, heading: "About our store", subheading: "A little more about us.", body: "Tell customers what makes your store special." }
+    };
+    const next = [...contentSections, defaults[type] ?? { type, heading: "New section" }];
+    setContentSections(next);
+    setSelected("content-" + (next.length - 1));
+  }
+  function removeSection() {
+    if (currentContentIndex < 0) return;
+    setContentSections(current => current.filter((_, index) => index !== currentContentIndex));
+    setSelected("hero");
+  }
+  function moveSection(direction: -1 | 1) {
+    const target = currentContentIndex + direction;
+    if (currentContentIndex < 0 || target < 0 || target >= contentSections.length) return;
+    const next = [...contentSections];
+    [next[currentContentIndex], next[target]] = [next[target], next[currentContentIndex]];
+    setContentSections(next);
+    setSelected("content-" + target);
+  }
+  function updateItems(value: string) {
+    setContentSections(current => current.map((section, index) => index === currentContentIndex ? { ...section, items: value.split(",").map(item => item.trim()).filter(Boolean).slice(0, 6) } : section));
+  }
 
   return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
     <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -89,7 +119,13 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
       <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Store editor</p>
       <h2 className="mt-1 text-xl font-black">Choose what to edit</h2>
-      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} className={`w-full rounded-xl border p-3 text-left ${selected === section.id ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
+      <div className="mt-4 rounded-xl border border-dashed border-blue-200 bg-blue-50/50 p-3">
+        <p className="text-xs font-black uppercase tracking-wider text-blue-800">Add a storefront section</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[["collections","Collections"],["hot_sales","Hot sales"],["featured_products","Featured products"],["categories","Categories"],["promo","Promotion banner"],["image_banner","Image banner"],["text","Text / About"]].map(([type,label])=><button key={type} type="button" onClick={()=>addSection(type)} className="rounded-lg border border-blue-100 bg-white px-2 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-400 hover:text-blue-700">+ {label}</button>)}
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} aria-pressed={selected === section.id} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300"><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
       {(selected === "header" || selected === "hero") && <div className="mt-5 space-y-4">
         <label className="block text-sm font-semibold">Store name<input value={name} onChange={event => setName(event.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
@@ -109,6 +145,8 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <label className="block text-sm font-semibold">Heading<input value={currentContentSection.heading ?? ""} onChange={event => updateSection("heading", event.target.value)} maxLength={120} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Subheading<input value={currentContentSection.subheading ?? ""} onChange={event => updateSection("subheading", event.target.value)} maxLength={240} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Text<textarea rows={4} value={currentContentSection.body ?? ""} onChange={event => updateSection("body", event.target.value)} maxLength={1200} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
+        {Array.isArray(currentContentSection.items) && <label className="block text-sm font-semibold">Collection / category names<textarea rows={3} value={currentContentSection.items.join(", ")} onChange={event=>updateItems(event.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal" /><span className="mt-1 block text-xs font-normal text-slate-500">Separate names with commas (up to 6).</span></label>}
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>moveSection(-1)} disabled={currentContentIndex===0} className="rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30">Move up</button><button type="button" onClick={()=>moveSection(1)} disabled={currentContentIndex===contentSections.length-1} className="rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30">Move down</button><button type="button" onClick={removeSection} className="ml-auto rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600">Remove section</button></div>
       </div>}
       {selected === "products" && <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">Product collection</p><p className="mt-1 text-slate-600">{products.length} products currently appear in this preview.</p><Link href="/dashboard/products" className="mt-3 inline-block font-bold text-emerald-700 underline">Manage products</Link></div>}
       {selected === "footer" && <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">The footer currently shows your store name and the GamShopify platform credit.</p>}

@@ -13,7 +13,7 @@ export default async function AppearancePage(){
   <p className="mt-7 text-sm font-bold uppercase tracking-widest text-emerald-700">Step 2 of 3</p>
   <h1 className="mt-2 text-3xl font-black">Choose your store template</h1>
   <p className="mt-2 max-w-2xl leading-7 text-slate-500">Pick a professionally designed layout for your business, add your logo and colours, then manage your products. You can change your template later.</p>
-  <StoreBrandingForm storeId={store.id} initialTemplate={theme?.template??"modern"} initialLogo={store.logo_url}/>
+  <StoreBrandingForm storeId={store.id} initialTemplate={theme?.template??"modern"} initialLogo={store.logo_url} redirectTo="/dashboard/preview"/>
   <Link href="/dashboard/preview" className="mt-6 inline-block rounded-xl border border-emerald-700 px-5 py-3 text-sm font-bold text-emerald-700">Preview storefront</Link>
  </main>;
 }
