@@ -46,5 +46,5 @@ export async function POST(request: Request) {
   }
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "earnest-sherbet-5479e1.netlify.app";
-  return NextResponse.json({ ok: true, url: `https://${rootDomain}/store/${store.slug}` });
+  return NextResponse.json({ ok: true, url: `https://${rootDomain}/shop/${store.slug}` });
 }

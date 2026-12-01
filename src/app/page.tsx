@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Check, Globe2, Package, Palette, ShoppingBag, Truck, Wallet, Zap } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Check, Globe2, Package, Palette, Truck, Wallet, Zap } from "lucide-react";
 
 const features = [
   { icon: Palette, title: "Beautiful store designs", text: "Choose a storefront style and make it yours with your logo, colours and products." },
@@ -9,9 +10,8 @@ const features = [
 ];
 
 function Brand() {
-  return <Link href="/" aria-label="Vendora home" className="inline-flex items-center gap-2.5">
-    <span className="relative grid h-11 w-11 place-items-center rounded-[15px] bg-gradient-to-br from-blue-500 to-blue-800 text-white shadow-lg shadow-blue-900/20"><ShoppingBag size={25} strokeWidth={2.2}/><span className="absolute text-[15px] font-black">V</span></span>
-    <span className="text-[25px] font-black tracking-[-.07em] text-[#071746]">vendora<span className="ml-1 rounded-lg bg-[#0755e8] px-2 py-1 text-[17px] tracking-tight text-white">.gm</span></span>
+  return <Link href="/" aria-label="Vendora home" className="inline-flex items-center">
+    <Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-12 w-auto object-contain" />
   </Link>;
 }
 

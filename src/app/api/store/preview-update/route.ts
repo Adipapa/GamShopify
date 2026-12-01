@@ -16,7 +16,8 @@ const schema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  contentSections: z.array(contentSectionSchema).max(12).optional()
+  contentSections: z.array(contentSectionSchema).max(12).optional(),
+  heroImage: z.string().url().max(2048).nullable().optional()
 });
 
 export async function POST(request: Request) {
@@ -26,16 +27,20 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Check your store details and colours." }, { status: 400 });
 
-  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections } = parsed.data;
+  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage } = parsed.data;
   const { data: current } = await supabase.from("stores").select("theme,content").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
 
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
   const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
   const update: Record<string, unknown> = { name, description, theme };
-  if (contentSections && contentSections.length > 0) {
+  if (contentSections !== undefined || heroImage !== undefined) {
     const previousContent = current.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};
-    update.content = { ...previousContent, sections: contentSections };
+    update.content = {
+      ...previousContent,
+      ...(contentSections !== undefined ? { sections: contentSections } : {}),
+      ...(heroImage !== undefined ? { heroImage } : {})
+    };
   }
 
   const { error } = await supabase.from("stores").update(update).eq("id", storeId).eq("owner_id", user.id);
