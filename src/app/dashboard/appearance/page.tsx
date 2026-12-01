@@ -10,7 +10,7 @@ export default async function AppearancePage(){
  const theme=store.theme as {template?:string}|null;
  return <main className="mx-auto max-w-4xl px-6 py-10">
   <Link href="/dashboard" className="text-sm font-bold text-emerald-700">← Dashboard</Link>
-  <p className="mt-7 text-sm font-bold uppercase tracking-widest text-emerald-700">Step 2 of 3</p>
+  <p className="mt-7 text-sm font-bold uppercase tracking-widest text-emerald-700">STORE DESIGN</p>
   <h1 className="mt-2 text-3xl font-black">Choose your store template</h1>
   <p className="mt-2 max-w-2xl leading-7 text-slate-500">Pick a professionally designed layout for your business, add your logo and colours, then manage your products. You can change your template later.</p>
   <StoreBrandingForm storeId={store.id} initialTemplate={theme?.template??"modern"} initialLogo={store.logo_url} redirectTo="/dashboard/preview"/>
