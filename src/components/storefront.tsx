@@ -4,7 +4,7 @@ import Link from "next/link";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
-type ContentSection = { type: string; heading?: string; subheading?: string; body?: string };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
 function hasProductSizes(attributes: unknown) {
   if (!attributes || typeof attributes !== "object") return false;
@@ -25,7 +25,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { template?: string; primaryColor?: string; accentColor?: string; backgroundColor?: string };
   const template = ["modern", "minimal", "classic", "bold"].includes(theme.template ?? "") ? theme.template! : "modern";
   const primary = theme.primaryColor || "#0755e8"; const accent = theme.accentColor || "#ff9f1c"; const background = theme.backgroundColor || "#FFFFFF";
-  const isMinimal = template === "minimal"; const isClassic = template === "classic"; const isBold = template === "bold";
+  const isMinimal = template === "minimal"; const isClassic = template === "classic"; const isBold = template === "bold"; const isModern = template === "modern";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
   const extraSections = (content.sections ?? []).filter(section => section.type !== "hero");
   const productHeroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
@@ -60,9 +60,9 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
       </div>
     </header>
     <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate overflow-hidden px-5 ${isMinimal ? "min-h-0 bg-white py-16 text-slate-900 sm:py-24" : isClassic ? "min-h-[390px] border-b-4 bg-[#f8fafc] py-16 text-slate-900 sm:min-h-[460px]" : isBold ? "min-h-[480px] py-20 text-white sm:min-h-[600px]" : "min-h-[420px] py-16 text-white sm:min-h-[520px] sm:py-24"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
-      {currentHero && !failedHeroImages.includes(currentHero.image) && <img key={currentHero.image} src={currentHero.image} alt={currentHero.name ?? store.name} onError={() => setFailedHeroImages(current => current.includes(currentHero.image) ? current : [...current, currentHero.image])} className={`absolute z-0 ${isMinimal ? "right-4 top-8 h-[75%] w-[36%] rounded-2xl object-cover sm:right-8 sm:w-[38%]" : isClassic ? "inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)] rounded-sm object-cover opacity-25" : "inset-0 h-full w-full object-cover"}`} />}
-      {!isMinimal && <div className="absolute inset-0 z-[1]" style={{ background: isClassic ? "linear-gradient(90deg, rgba(248,250,252,.94), rgba(248,250,252,.68))" : hasVisibleHeroImage ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />}
-      <div className={`relative z-10 mx-auto flex max-w-6xl flex-col justify-center ${isClassic ? "min-h-[260px] items-center text-center sm:min-h-[320px]" : isMinimal ? `min-h-[300px] max-w-6xl sm:min-h-[340px] ${hasVisibleHeroImage ? "pr-[40%]" : ""}` : isBold ? "min-h-[340px] max-w-6xl sm:min-h-[420px]" : "min-h-[300px] sm:min-h-[360px]"}`}>
+      {currentHero && !failedHeroImages.includes(currentHero.image) && <img key={currentHero.image} src={currentHero.image} alt={currentHero.name ?? store.name} onError={() => setFailedHeroImages(current => current.includes(currentHero.image) ? current : [...current, currentHero.image])} className={`absolute z-0 ${isMinimal ? "right-4 top-8 h-[75%] w-[36%] rounded-2xl object-cover sm:right-8 sm:w-[38%]" : isClassic ? "inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)] rounded-sm object-cover opacity-25" : isModern ? "right-0 top-0 h-full w-[58%] object-cover" : "inset-0 h-full w-full object-cover"}`} />}
+      {!isMinimal && <div className="absolute inset-0 z-[1]" style={{ background: isClassic ? "linear-gradient(90deg, rgba(248,250,252,.94), rgba(248,250,252,.68))" : isModern ? `linear-gradient(90deg, ${primary} 0%, ${primary} 42%, rgba(2,6,23,.08) 100%)` : hasVisibleHeroImage ? "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))" : primary }} />}
+      <div className={`relative z-10 mx-auto flex max-w-6xl flex-col justify-center ${isClassic ? "min-h-[260px] items-center text-center sm:min-h-[320px]" : isMinimal ? `min-h-[300px] max-w-6xl sm:min-h-[340px] ${hasVisibleHeroImage ? "pr-[40%]" : ""}` : isBold ? "min-h-[340px] max-w-6xl sm:min-h-[420px]" : "min-h-[300px] max-w-xl sm:min-h-[360px]"}`}>
         <p className={`text-xs font-bold uppercase tracking-[.2em] ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{heroSlides.length && !isMinimal && !isClassic ? "Featured collection" : "Welcome to"}</p>
         <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : "font-black"}`}>{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
         <p className={`mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{content.tagline ?? "Discover something you will love"}</p>
