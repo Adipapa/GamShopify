@@ -23,7 +23,9 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const [primaryColor, setPrimaryColor] = useState(initialTheme.primaryColor ?? "#0755e8");
   const [accentColor, setAccentColor] = useState(initialTheme.accentColor ?? "#ff9f1c");
   const [backgroundColor, setBackgroundColor] = useState(initialTheme.backgroundColor ?? "#FFFFFF");
-  const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);\n  const [heroImage, setHeroImage] = useState(initialContent.heroImage ?? "");\n  const [uploadingHero, setUploadingHero] = useState(false);
+  const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);
+  const [heroImage, setHeroImage] = useState(initialContent.heroImage ?? "");
+  const [uploadingHero, setUploadingHero] = useState(false);
   const [selected, setSelected] = useState("hero");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
