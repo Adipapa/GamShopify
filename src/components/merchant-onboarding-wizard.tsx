@@ -24,10 +24,10 @@ const categories = [
   "Sports & Outdoors", "Other"
 ];
 
-export function MerchantOnboardingWizard({ store, merchant, initialProductCount }: {
-  store: Store; merchant: Merchant; initialProductCount: number;
+export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
+  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number;
 }) {
-  const [step, setStep] = useState(Math.min(6, Math.max(0, store.setup_step ?? 0)));
+  const [step, setStep] = useState(Math.min(6, Math.max(0, initialStep ?? store.setup_step ?? 0)));
   const [productCount, setProductCount] = useState(initialProductCount);
   const [name, setName] = useState(store.name ?? merchant?.business_name ?? "");
   const [slug, setSlug] = useState(store.slug ?? "");
@@ -146,7 +146,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount 
         </div>}
 
         {step === 1 && <div className="mt-4">
-          <StoreBrandingForm storeId={store.id} initialTemplate={store.theme?.template ?? "modern"} initialLogo={store.logo_url} />
+          <StoreBrandingForm storeId={store.id} initialTemplate={store.theme?.template ?? "modern"} initialLogo={store.logo_url} redirectTo="/dashboard/setup?step=2" />
         </div>}
 
         {step === 2 && <div className="mt-5">
@@ -200,7 +200,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount 
           <div className="rounded-xl border border-slate-200 p-4">
             <h2 className="font-bold">Store details</h2>
             <p className="mt-2 text-sm text-slate-600">{name} · {category}</p>
-            <p className="mt-1 break-all text-xs text-slate-500">{rootDomain}/store/{slug}</p>
+            <p className="mt-1 break-all text-xs text-slate-500">{rootDomain}/shop/{slug}</p>
             <p className="mt-2 text-sm text-slate-600">{description || "No description added."}</p>
           </div>
           <div className="rounded-xl border border-slate-200 p-4">
