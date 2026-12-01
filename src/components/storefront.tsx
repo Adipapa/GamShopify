@@ -42,7 +42,8 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
     const timer = window.setInterval(() => setActiveHeroSlide(current => (current + 1) % heroSlides.length), 5000);
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
-  const heroSlideIndex = heroSlides.length ? activeHeroSlide % heroSlides.length : 0;\n  const currentHero = heroSlides[heroSlideIndex];
+  const heroSlideIndex = heroSlides.length ? activeHeroSlide % heroSlides.length : 0;
+  const currentHero = heroSlides[heroSlideIndex];
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
