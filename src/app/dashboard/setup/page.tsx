@@ -6,7 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { MerchantOnboardingWizard } from "@/components/merchant-onboarding-wizard";
 
-export default async function SetupPage() {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
+  const params = await searchParams;
+  const requestedStep = params.step === undefined ? undefined : Number(params.step);
+  const initialStep = Number.isInteger(requestedStep) && requestedStep! >= 0 && requestedStep! <= 6 ? requestedStep : undefined;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -57,7 +60,7 @@ export default async function SetupPage() {
       </div>
     </header>
     <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
-      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0}/>
+      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0} initialStep={initialStep}/>
     </div>
   </main>;
 }
