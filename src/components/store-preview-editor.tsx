@@ -119,7 +119,13 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
       <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Store editor</p>
       <h2 className="mt-1 text-xl font-black">Choose what to edit</h2>
-      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} className={`w-full rounded-xl border p-3 text-left ${selected === section.id ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
+      <div className="mt-4 rounded-xl border border-dashed border-blue-200 bg-blue-50/50 p-3">
+        <p className="text-xs font-black uppercase tracking-wider text-blue-800">Add a storefront section</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {[["collections","Collections"],["hot_sales","Hot sales"],["featured_products","Featured products"],["categories","Categories"],["promo","Promotion banner"],["image_banner","Image banner"],["text","Text / About"]].map(([type,label])=><button key={type} type="button" onClick={()=>addSection(type)} className="rounded-lg border border-blue-100 bg-white px-2 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-400 hover:text-blue-700">+ {label}</button>)}
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} aria-pressed={selected === section.id} className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-blue-300"><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
       {(selected === "header" || selected === "hero") && <div className="mt-5 space-y-4">
         <label className="block text-sm font-semibold">Store name<input value={name} onChange={event => setName(event.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
