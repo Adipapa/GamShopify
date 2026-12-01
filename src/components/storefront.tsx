@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
-type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
+type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
 function hasProductSizes(attributes: unknown) {
@@ -15,6 +15,8 @@ function hasProductSizes(attributes: unknown) {
 export function Storefront({ store, products, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
   store: Store; products: Product[]; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string}[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
@@ -45,6 +47,30 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const heroSlideIndex = heroSlides.length ? activeHeroSlide % heroSlides.length : 0;
   const currentHero = heroSlides[heroSlideIndex];
   const hasVisibleHeroImage = heroSlides.some(slide => !failedHeroImages.includes(slide.image));
+  const productCategory = (product: Product) => {
+    const attrs = product.attributes && typeof product.attributes === "object" ? product.attributes as { category?: unknown } : {};
+    return typeof attrs.category === "string" ? attrs.category.trim() : "";
+  };
+  const storeType = (store.category || "").toLowerCase();
+  const categorySuggestions = storeType.includes("fashion") || storeType.includes("cloth") || storeType.includes("shoe")
+    ? ["Men", "Women", "Shoes", "Kids", "Bags", "Accessories"]
+    : storeType.includes("elect") || storeType.includes("computer") || storeType.includes("phone")
+      ? ["Phones", "Laptops", "Computers", "Accessories", "Audio", "Gaming"]
+      : storeType.includes("beauty") || storeType.includes("cosmetic")
+        ? ["Skincare", "Makeup", "Haircare", "Fragrance", "Personal care"]
+        : storeType.includes("home") || storeType.includes("furniture")
+          ? ["Furniture", "Home decor", "Kitchen", "Bedding", "Lighting"]
+          : [];
+  const availableCategories = [...new Set([...categorySuggestions, ...products.map(productCategory).filter(Boolean)])]
+    .filter(category => products.some(product => productCategory(product).toLowerCase() === category.toLowerCase()));
+  const filteredProducts = products.filter(product => {
+    const matchesSearch = !searchTerm.trim() || [product.name, product.description || "", productCategory(product)].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase());
+    const matchesCategory = selectedCategory === "All" || productCategory(product).toLowerCase() === selectedCategory.toLowerCase();
+    return matchesSearch && matchesCategory;
+  });
+  const whatsappNumber = (store.contact_phone || "").replace(/[^0-9]/g, "");
+  const whatsappUrl = whatsappNumber ? "https://wa.me/" + (whatsappNumber.length === 7 ? "220" : "") + whatsappNumber : "";
+  const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
@@ -95,8 +121,10 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
       </section>;
     })}
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-3 py-9 sm:px-5 sm:py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
-      <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The collection</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Shop our products</h2><p className="mt-1 text-sm text-slate-500 sm:mt-2 sm:text-base">Choose what you would like to order.</p></div><span className="text-xs text-slate-500 sm:text-sm">{products.length} products</span></div>
-      {products.length ? <div className={`mt-5 grid gap-3 sm:mt-8 sm:gap-5 ${isMinimal ? "grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4" : isClassic ? "grid-cols-2 gap-5 lg:grid-cols-3" : isBold ? "grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6" : "grid-cols-2 lg:grid-cols-3"}`}>{products.map(product => <article key={product.id} className={`group min-w-0 overflow-hidden border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${isMinimal ? "rounded-none border-0 shadow-none" : isClassic ? "rounded-sm border-slate-200 shadow-sm" : isBold ? "rounded-md border-transparent shadow-xl" : "rounded-2xl border-slate-100 shadow-sm sm:rounded-3xl sm:border-slate-200"}`}>
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The collection</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Discover something</h2><p className="mt-1 text-sm text-slate-500 sm:mt-2 sm:text-base">Search the store or explore its categories.</p></div><span className="text-xs text-slate-500 sm:text-sm">{filteredProducts.length} of {products.length} products</span></div>
+      <div className="mt-5"><label htmlFor="store-product-search" className="sr-only">Search products</label><input id="store-product-search" type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products, brands or categories…" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"/></div>
+      {availableCategories.length > 0 && <div className="mt-4 flex gap-2 overflow-x-auto pb-2">{["All", ...availableCategories].map(category => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition ${selectedCategory===category?"border-transparent text-white":"border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`} style={selectedCategory===category?{backgroundColor:primary}:undefined}>{category}</button>)}</div>}
+      {filteredProducts.length ? <div className={`mt-5 grid gap-3 sm:mt-8 sm:gap-5 ${isMinimal ? "grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4" : isClassic ? "grid-cols-2 gap-5 lg:grid-cols-3" : isBold ? "grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6" : "grid-cols-2 lg:grid-cols-3"}`}>{filteredProducts.map(product => <article key={product.id} className={`group min-w-0 overflow-hidden border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${isMinimal ? "rounded-none border-0 shadow-none" : isClassic ? "rounded-sm border-slate-200 shadow-sm" : isBold ? "rounded-md border-transparent shadow-xl" : "rounded-2xl border-slate-100 shadow-sm sm:rounded-3xl sm:border-slate-200"}`}>
         <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="group/image relative block overflow-hidden bg-slate-50">
           {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className={`w-full object-cover transition duration-500 group-hover/image:scale-105 ${isMinimal ? "aspect-[4/5]" : isBold ? "aspect-[3/4]" : "aspect-square"}`} /> : <div className="grid aspect-square place-items-center bg-slate-100 text-xs text-slate-400 sm:text-sm">Product photo</div>}
         </a>
@@ -112,9 +140,11 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
           </div>
           {product.stock_quantity <= 0 && <p className="mt-2 text-xs text-rose-600">Out of stock</p>}
         </div>
-      </article>)}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">Products will appear here soon.</p>}
+      </article>)}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">{products.length ? "No products match your search or category." : "Products will appear here soon."}</p>}
     </section>
-    <section id="cart" className="px-5 py-14" style={{ backgroundColor: background }}><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><h2 className="text-2xl font-black">Your cart</h2><span className="text-sm text-slate-500">{selected.reduce((sum,product)=>sum+cart[product.id],0)+sizedCart.reduce((sum,line)=>sum+line.quantity,0)} items</span></div>{(selected.length||sizedCart.length)?<>{selected.map(product=><div key={product.id} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} × {cart[product.id]}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*cart[product.id])}</b><button type="button" onClick={()=>setCart(current=>({...current,[product.id]:0}))} className="text-xs font-bold text-rose-600">Remove</button></div></div>)}{sizedCart.map((line,index)=>{const product=products.find(p=>p.id===line.productId);return product?<div key={product.id+"-"+line.size+"-"+index} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} · Size {line.size} × {line.quantity}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*line.quantity)}</b><button type="button" onClick={()=>setSizedCart(current=>current.filter((_,i)=>i!==index))} className="text-xs font-bold text-rose-600">Remove</button></div></div>:null;})}</>:<p className="mt-4 text-sm text-slate-500">Your cart is empty. Add products to get started.</p>}<div className="mt-5 flex justify-between border-t pt-4 font-black"><span>Subtotal</span><span>{money(total)}</span></div><a href={"/shop/"+store.slug+"/checkout"} aria-disabled={!selected.length&&!sizedCart.length} onClick={event=>{if(!selected.length&&!sizedCart.length)event.preventDefault();}} className={`mt-5 block rounded-xl py-3 text-center font-bold text-white ${selected.length||sizedCart.length?"":"pointer-events-none opacity-40"}`} style={{backgroundColor:primary}}>Proceed to checkout</a></div></section>
+    <section id="cart" className="px-5 py-14" style={{ backgroundColor: background }}><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><h2 className="text-2xl font-black">Your cart</h2><span className="text-sm text-slate-500">{selected.reduce((sum,product)=>sum+cart[product.id],0)+sizedCart.reduce((sum,line)=>sum+line.quantity,0)} items</span></div>{(selected.length||sizedCart.length)?<>{selected.map(product=><div key={product.id} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} × {cart[product.id]}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*cart[product.id])}</b><button type="button" onClick={()=>setCart(current=>({...current,[product.id]:0}))} className="text-xs font-bold text-rose-600">Remove</button></div></div>)}{sizedCart.map((line,index)=>{const product=products.find(p=>p.id===line.productId);return product?<div key={product.id+"-"+line.size+"-"+index} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} · Size {line.size} × {line.quantity}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*line.quantity)}</b><button type="button" onClick={()=>setSizedCart(current=>current.filter((_,i)=>i!==index))} className="text-xs font-bold text-rose-600">Remove</button></div></div>:null;})}</>:<p className="mt-4 text-sm text-slate-500">Your cart is empty. Add products to get started.</p>}<div className="mt-5 flex justify-between border-t pt-4 font-black"><span>Subtotal</span><span>{money(total)}</span></div><a href={"/shop/"+store.slug+"/checkout"} aria-disabled={!selected.length&&!sizedCart.length} onClick={event=>{if(!selected.length&&!sizedCart.length)event.preventDefault();}} className={`mt-5 block rounded-xl py-3 text-center font-bold text-white ${selected.length||sizedCart.length?"":"pointer-events-none opacity-40"}`} style={{backgroundColor:primary}}>Proceed to checkout</a>
+    {whatsappUrl && <a href={whatsappUrl+"?text="+encodeURIComponent(cartWhatsappMessage)} target="_blank" rel="noreferrer" className="mt-3 block rounded-xl border-2 border-green-600 py-3 text-center font-bold text-green-700 hover:bg-green-50">Order via WhatsApp</a>}</div></section>
+    {whatsappUrl && !editorMode && <a href={whatsappUrl+"?text="+encodeURIComponent("Hello "+store.name+", I need help with a product or order.")} target="_blank" rel="noreferrer" className="fixed bottom-5 right-4 z-40 rounded-full bg-green-600 px-5 py-3 text-sm font-black text-white shadow-xl hover:bg-green-700">WhatsApp support</a>}
     <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={`border-t px-5 py-8 text-center text-xs text-slate-400 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("footer")}`}>{store.name} · Powered by Vendora</footer>
   </main>;
 }
