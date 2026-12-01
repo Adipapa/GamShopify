@@ -16,14 +16,14 @@ const baseSections = [
 
 export function StorePreviewEditor({ initialStore, products }: { initialStore: Store; products: Product[] }) {
   const initialTheme = (initialStore.theme && typeof initialStore.theme === "object" ? initialStore.theme : {}) as Record<string, string>;
-  const initialContent = (initialStore.content && typeof initialStore.content === "object" ? initialStore.content : {}) as { sections?: ContentSection[] };
+  const initialContent = (initialStore.content && typeof initialStore.content === "object" ? initialStore.content : {}) as { sections?: ContentSection[]; heroImage?: string };
   const [store, setStore] = useState(initialStore);
   const [name, setName] = useState(initialStore.name);
   const [description, setDescription] = useState(initialStore.description ?? "");
   const [primaryColor, setPrimaryColor] = useState(initialTheme.primaryColor ?? "#047857");
   const [accentColor, setAccentColor] = useState(initialTheme.accentColor ?? "#F59E0B");
   const [backgroundColor, setBackgroundColor] = useState(initialTheme.backgroundColor ?? "#FFFFFF");
-  const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);
+  const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);\n  const [heroImage, setHeroImage] = useState(initialContent.heroImage ?? "");\n  const [uploadingHero, setUploadingHero] = useState(false);
   const [selected, setSelected] = useState("hero");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,7 +34,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const previewStore = {
     ...store, name, description,
     theme: { ...initialTheme, primaryColor, accentColor, backgroundColor },
-    content: { ...previewContent, sections: contentSections }
+    content: { ...previewContent, sections: contentSections, heroImage }
   };
 
   async function save() {
@@ -42,14 +42,30 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     try {
       const response = await fetch("/api/store/preview-update", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor, contentSections })
+        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage: heroImage || null })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save changes.");
-      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor }, content: contentSections.length ? { ...previewContent, sections: contentSections } : store.content });
+      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor }, content: { ...previewContent, sections: contentSections, heroImage: heroImage || null } });
       setMessage("Changes saved. Your storefront is updated.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); }
     finally { setBusy(false); }
+  }
+
+  async function uploadHero(file?: File) {
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Use JPG, PNG, WebP or AVIF images up to 5 MB."); return;
+    }
+    setUploadingHero(true); setError(""); setMessage("");
+    try {
+      const form = new FormData(); form.set("storeId", store.id); form.set("image", file);
+      const response = await fetch("/api/store/hero-image", { method: "POST", body: form });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error ?? "Could not upload hero image.");
+      setHeroImage(body.url); setMessage("Hero image uploaded. Save changes to publish it to your storefront.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not upload hero image."); }
+    finally { setUploadingHero(false); }
   }
 
   const currentContentIndex = selected.startsWith("content-") ? Number(selected.slice(8)) : -1;
@@ -69,13 +85,22 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       </div></div>
     </section>
     <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
-      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Store editor</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Store editor</p>
       <h2 className="mt-1 text-xl font-black">Choose what to edit</h2>
-      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} className={`w-full rounded-xl border p-3 text-left ${selected === section.id ? "border-emerald-600 bg-emerald-50" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
+      <div className="mt-4 space-y-2">{[...baseSections, ...dynamicSections].map(section => <button key={section.id} type="button" onClick={() => setSelected(section.id)} className={`w-full rounded-xl border p-3 text-left ${selected === section.id ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-sm font-bold capitalize">{section.label}</span><span className="mt-1 block text-xs text-slate-500">{section.detail}</span></button>)}</div>
       {(selected === "header" || selected === "hero") && <div className="mt-5 space-y-4">
         <label className="block text-sm font-semibold">Store name<input value={name} onChange={event => setName(event.target.value)} maxLength={80} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <Link href="/dashboard/appearance" className="inline-block text-sm font-bold text-emerald-700 underline">Change logo or template</Link>
+      </div>}
+      {selected === "hero" && <div className="mt-5 space-y-3">
+        <p className="text-sm font-bold">Hero image</p>
+        <div className="overflow-hidden rounded-xl border bg-slate-50">
+          {heroImage ? <img src={heroImage} alt="Store hero preview" className="h-36 w-full object-cover" /> : <div className="grid h-28 place-items-center text-xs text-slate-400">No hero image selected</div>}
+        </div>
+        <label className="block cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-bold">{uploadingHero ? "Uploading…" : "Upload hero image"}<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="sr-only" disabled={uploadingHero} onChange={event => uploadHero(event.target.files?.[0])} /></label>
+        {heroImage && <button type="button" onClick={() => setHeroImage("")} className="text-sm font-semibold text-rose-600">Remove hero image</button>}
+        <p className="text-xs leading-5 text-slate-500">Use a wide, high-quality image. Maximum 5 MB. The selected template controls how it is displayed.</p>
       </div>}
       {currentContentSection && <div className="mt-5 space-y-4">
         <p className="text-sm font-bold">Edit selected section</p>
@@ -88,7 +113,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       <div className="mt-5 border-t pt-5"><p className="text-sm font-bold">Brand colours</p><div className="mt-3 grid grid-cols-3 gap-2">
         {[{ label: "Primary", value: primaryColor, set: setPrimaryColor }, { label: "Accent", value: accentColor, set: setAccentColor }, { label: "Background", value: backgroundColor, set: setBackgroundColor }].map(colour => <label key={colour.label} className="text-xs text-slate-500">{colour.label}<input aria-label={colour.label + " colour"} type="color" value={colour.value} onChange={event => colour.set(event.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border p-1" /></label>)}
       </div></div>
-      <button type="button" disabled={busy} onClick={save} className="mt-6 w-full rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
+      <button type="button" disabled={busy} onClick={save} className="mt-6 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save changes"}</button>
       {message && <p role="status" className="mt-3 text-sm text-emerald-700">{message}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
       <Link href="/dashboard/publish" className="mt-4 block text-center text-sm font-bold text-emerald-700 underline">Review publishing options</Link>
