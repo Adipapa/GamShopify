@@ -56,7 +56,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
       <div className={`mx-auto flex max-w-6xl items-center gap-4 px-5 ${isClassic ? "flex-col py-8" : isMinimal ? "justify-between py-7" : isBold ? "justify-between py-6" : "justify-between py-5"}`}>
         <div className={`flex min-w-0 items-center gap-3 ${isClassic ? "text-2xl font-serif tracking-wide" : isBold ? "text-2xl font-black uppercase tracking-tight" : "text-xl font-black"}`}>{store.logo_url && <img src={store.logo_url} alt={store.name + " logo"} className="h-10 max-w-36 object-contain" />}<span className="truncate">{store.name}</span></div>
         <nav className={`hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2"><Link href="/dashboard" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 sm:text-sm">Dashboard</Link><a href="#cart" className={`px-3 py-2 text-xs font-bold text-white sm:px-4 sm:text-sm ${isClassic ? "rounded-none" : isBold ? "rounded-md uppercase tracking-wider" : "rounded-full"}`} style={{ backgroundColor: primary }}>Cart ({selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0)})</a></div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">{isOwner && <Link href="/dashboard" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 sm:text-sm">Dashboard</Link>}<a href="#cart" className={`px-3 py-2 text-xs font-bold text-white sm:px-4 sm:text-sm ${isClassic ? "rounded-none" : isBold ? "rounded-md uppercase tracking-wider" : "rounded-full"}`} style={{ backgroundColor: primary }}>Cart ({selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0)})</a></div>
       </div>
     </header>
     <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate overflow-hidden px-5 ${isMinimal ? "min-h-0 bg-white py-16 text-slate-900 sm:py-24" : isClassic ? "min-h-[390px] border-b-4 bg-[#f8fafc] py-16 text-slate-900 sm:min-h-[460px]" : isBold ? "min-h-[480px] py-20 text-white sm:min-h-[600px]" : "min-h-[420px] py-16 text-white sm:min-h-[520px] sm:py-24"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
@@ -76,7 +76,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
       </div>}
     </section>
     {extraSections.map((section, index) => {
-      const sectionProducts = section.type === "hot_sales" ? [...products].sort((a,b) => Number(a.price)-Number(b.price)).slice(0,4) : products.slice(0,4);
+      const sectionProducts = products.slice(0,4);
       const isBanner = section.type === "image_banner" || section.type === "promo";
       return <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-8 sm:py-10 \${editorMode ? "cursor-pointer" : ""} \${selectedClass("content-" + index)}`}>
         {["collections","categories"].includes(section.type) ? <div className="rounded-3xl bg-slate-50 p-5 sm:p-8">
