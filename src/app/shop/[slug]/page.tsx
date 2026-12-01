@@ -4,7 +4,7 @@ import {createClient} from "@/lib/supabase/server";
 import {Storefront} from "@/components/storefront";
 export default async function PublicStore({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;const supabase=await createClient();
- const {data:store}=await supabase.from("stores").select("id,owner_id,name,slug,description,currency,theme,content,logo_url").eq("slug",slug).eq("status","published").maybeSingle();
+ const {data:store}=await supabase.from("stores").select("id,owner_id,name,slug,description,category,contact_phone,delivery_enabled,pickup_enabled,business_address,currency,theme,content,logo_url").eq("slug",slug).eq("status","published").maybeSingle();
  if(!store)notFound();
  const {data:{user}}=await supabase.auth.getUser();
  const isOwner=user?.id===store.owner_id;
