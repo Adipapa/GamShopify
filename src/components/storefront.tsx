@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";\nimport Link from "next/link";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
@@ -12,7 +13,7 @@ function hasProductSizes(attributes: unknown) {
 }
 
 export function Storefront({ store, products, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
-  store: Store; products: Product[]; editorMode?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
+  store: Store; products: Product[]; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string}[]>([]);
@@ -48,7 +49,8 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
   return <main data-store-template={template} className={`min-h-screen ${isClassic ? "font-serif" : "font-sans"}`} style={{ backgroundColor: background }}>
     {!isMinimal && !isClassic && <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>{isBold ? "THE OFFICIAL STORE" : "Welcome to " + store.name}</div>}
-    {isOwner && !editorMode && <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 bg-[#071746] px-4 py-2.5 text-sm text-white shadow-lg"><span className="font-semibold">You’re viewing your store</span><div className="flex items-center gap-2"><Link href="/dashboard" className="rounded-lg border border-white/25 px-3 py-1.5 font-bold hover:bg-white/10">Dashboard</Link><Link href="/dashboard/preview" className="rounded-lg bg-[#0755e8] px-3 py-1.5 font-bold hover:bg-blue-600">Edit store</Link></div></div>}\n    <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b-2 border-double bg-[#f8fafc]" : isMinimal ? "border-b border-slate-100 bg-white" : isBold ? "border-b-4 bg-white" : "border-b border-slate-100 bg-white"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:accent} : isBold ? {borderColor:primary} : undefined}>
+    {isOwner && !editorMode && <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 bg-[#071746] px-4 py-2.5 text-sm text-white shadow-lg"><span className="font-semibold">You’re viewing your store</span><div className="flex items-center gap-2"><Link href="/dashboard" className="rounded-lg border border-white/25 px-3 py-1.5 font-bold hover:bg-white/10">Dashboard</Link><Link href="/dashboard/preview" className="rounded-lg bg-[#0755e8] px-3 py-1.5 font-bold hover:bg-blue-600">Edit store</Link></div></div>}
+    <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b-2 border-double bg-[#f8fafc]" : isMinimal ? "border-b border-slate-100 bg-white" : isBold ? "border-b-4 bg-white" : "border-b border-slate-100 bg-white"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:accent} : isBold ? {borderColor:primary} : undefined}>
       <div className={`mx-auto flex max-w-6xl items-center gap-4 px-5 ${isClassic ? "flex-col py-8" : isMinimal ? "justify-between py-7" : isBold ? "justify-between py-6" : "justify-between py-5"}`}>
         <div className={`flex min-w-0 items-center gap-3 ${isClassic ? "text-2xl font-serif tracking-wide" : isBold ? "text-2xl font-black uppercase tracking-tight" : "text-xl font-black"}`}>{store.logo_url && <img src={store.logo_url} alt={store.name + " logo"} className="h-10 max-w-36 object-contain" />}<span className="truncate">{store.name}</span></div>
         <nav className={`hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
