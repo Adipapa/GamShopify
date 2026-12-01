@@ -70,8 +70,8 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   });
   const whatsappNumber = (store.contact_phone || "").replace(/[^0-9]/g, "");
   const whatsappUrl = whatsappNumber ? "https://wa.me/" + (whatsappNumber.length === 7 ? "220" : "") + whatsappNumber : "";
-  const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
+  const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
   const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
