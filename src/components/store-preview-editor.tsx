@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Storefront } from "@/components/storefront";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
-type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; [key: string]: unknown };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; [key: string]: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 const baseSections = [
   { id: "header", label: "Header & navigation", detail: "Store name and brand identity" },
@@ -74,6 +74,36 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const currentContentSection = currentContentIndex >= 0 ? contentSections[currentContentIndex] : undefined;
   function updateSection(field: "heading" | "subheading" | "body", value: string) {
     setContentSections(current => current.map((section, index) => index === currentContentIndex ? { ...section, [field]: value } : section));
+  }
+  function addSection(type: string) {
+    const defaults: Record<string, ContentSection> = {
+      collections: { type, heading: "Shop by collection", subheading: "Explore our popular collections.", items: ["New arrivals", "Best sellers", "Everyday essentials"] },
+      hot_sales: { type, heading: "Hot sales", subheading: "Popular picks customers are loving." },
+      featured_products: { type, heading: "Featured products", subheading: "A hand-picked selection from our store." },
+      categories: { type, heading: "Browse categories", subheading: "Find what you are looking for.", items: ["Fashion", "Accessories", "New arrivals"] },
+      promo: { type, heading: "Special offers", subheading: "Discover something special.", body: "Explore our latest products and offers." },
+      image_banner: { type, heading: "Discover more", subheading: "Find your next favourite.", body: "Explore the collection and shop with us." },
+      text: { type, heading: "About our store", subheading: "A little more about us.", body: "Tell customers what makes your store special." }
+    };
+    const next = [...contentSections, defaults[type] ?? { type, heading: "New section" }];
+    setContentSections(next);
+    setSelected("content-" + (next.length - 1));
+  }
+  function removeSection() {
+    if (currentContentIndex < 0) return;
+    setContentSections(current => current.filter((_, index) => index !== currentContentIndex));
+    setSelected("hero");
+  }
+  function moveSection(direction: -1 | 1) {
+    const target = currentContentIndex + direction;
+    if (currentContentIndex < 0 || target < 0 || target >= contentSections.length) return;
+    const next = [...contentSections];
+    [next[currentContentIndex], next[target]] = [next[target], next[currentContentIndex]];
+    setContentSections(next);
+    setSelected("content-" + target);
+  }
+  function updateItems(value: string) {
+    setContentSections(current => current.map((section, index) => index === currentContentIndex ? { ...section, items: value.split(",").map(item => item.trim()).filter(Boolean).slice(0, 6) } : section));
   }
 
   return <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
