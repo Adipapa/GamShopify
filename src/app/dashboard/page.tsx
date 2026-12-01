@@ -21,9 +21,10 @@ export default async function DashboardPage() {
   if (!store || !store.setup_completed_at) redirect("/dashboard/setup");
 
   const actions = [
-    {href:"/dashboard/products",icon:Package,title:"Manage products",desc:"Add, edit and organise your catalogue"},
-    {href:"/dashboard/appearance",icon:Palette,title:"Store appearance",desc:"Choose a template and upload your logo"},
-    {href:"/dashboard/preview",icon:Store,title:"Preview & edit webshop",desc:"Customise your storefront"},
+    {href:"/dashboard/appearance",icon:Palette,title:"1. Store appearance",desc:"Choose your template and upload your logo"},
+    {href:"/dashboard/products",icon:Package,title:"2. Manage products",desc:"Add, edit and organise your catalogue"},
+    {href:"/dashboard/preview",icon:Store,title:"3. Preview & edit webshop",desc:"Review your storefront before publishing"},
+    {href:"/dashboard/publish",icon:ExternalLink,title:"4. Publish webshop",desc:"Make your store available to customers"},
     {href:"/dashboard/orders",icon:ShoppingBag,title:"Manage orders",desc:"View and update customer orders"},
     {href:"/dashboard/settings/payments",icon:Wallet,title:"Set up payments",desc:"Connect Wave when approved"},
     {href:"/dashboard/settings/delivery",icon:Truck,title:"Delivery settings",desc:"Choose areas and charges"},
