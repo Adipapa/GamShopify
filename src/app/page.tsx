@@ -11,7 +11,7 @@ const features = [
 
 function Brand() {
   return <Link href="/" aria-label="Vendora home" className="inline-flex items-center">
-    <Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-12 w-auto object-contain" />
+    <Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-16 w-auto object-contain" />
   </Link>;
 }
 
