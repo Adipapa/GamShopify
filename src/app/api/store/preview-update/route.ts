@@ -34,9 +34,13 @@ export async function POST(request: Request) {
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
   const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
   const update: Record<string, unknown> = { name, description, theme };
-  if (contentSections && contentSections.length > 0) {
+  if (contentSections !== undefined || heroImage !== undefined) {
     const previousContent = current.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};
-    update.content = { ...previousContent, sections: contentSections };
+    update.content = {
+      ...previousContent,
+      ...(contentSections !== undefined ? { sections: contentSections } : {}),
+      ...(heroImage !== undefined ? { heroImage } : {})
+    };
   }
 
   const { error } = await supabase.from("stores").update(update).eq("id", storeId).eq("owner_id", user.id);
