@@ -27,7 +27,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const primary = theme.primaryColor || "#0755e8"; const accent = theme.accentColor || "#ff9f1c"; const background = theme.backgroundColor || "#FFFFFF";
   const isMinimal = template === "minimal"; const isClassic = template === "classic"; const isBold = template === "bold";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
-  const extraSections = (content.sections ?? []).filter(section => !["hero", "featured_products"].includes(section.type));
+  const extraSections = (content.sections ?? []).filter(section => section.type !== "hero");
   const productHeroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
     image, name: product.name, description: product.description || "Explore this product in our collection."
   })));
@@ -75,16 +75,25 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
         <button type="button" aria-label="Next featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current + 1) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">›</button>
       </div>}
     </section>
-    {extraSections.map((section, index) => <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("content-" + index)}`}>
-      {section.type === "categories" ? <div className="grid gap-4 sm:grid-cols-3">
-        <div className="sm:col-span-3"><h2 className="text-2xl font-black">{section.heading ?? "Explore our collections"}</h2><p className="mt-2 text-slate-500">{section.subheading ?? ""}</p></div>
-        {["Collection one", "Collection two", "Collection three"].map((label, i) => <div key={label} className="rounded-2xl p-6 text-lg font-bold text-white" style={{ backgroundColor: i === 1 ? accent : primary }}>{label}</div>)}
-      </div> : <div className="rounded-3xl p-8 sm:p-12" style={{ backgroundColor: section.type === "image_banner" ? primary : "#F8FAFC", color: section.type === "image_banner" ? "white" : "#0F172A" }}>
-        <h2 className="text-2xl font-black sm:text-3xl">{section.heading ?? "More from " + store.name}</h2>
-        {section.subheading && <p className="mt-3 text-lg">{section.subheading}</p>}
-        {section.body && <p className="mt-4 max-w-3xl leading-7 opacity-80">{section.body}</p>}
-      </div>}
-    </section>)}
+    {extraSections.map((section, index) => {
+      const sectionProducts = section.type === "hot_sales" ? [...products].sort((a,b) => Number(a.price)-Number(b.price)).slice(0,4) : products.slice(0,4);
+      const isBanner = section.type === "image_banner" || section.type === "promo";
+      return <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={\`mx-auto max-w-6xl px-5 py-8 sm:py-10 \${editorMode ? "cursor-pointer" : ""} \${selectedClass("content-" + index)}\`}>
+        {["collections","categories"].includes(section.type) ? <div className="rounded-3xl bg-slate-50 p-5 sm:p-8">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>Explore</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{section.heading ?? "Shop by collection"}</h2><p className="mt-2 text-sm text-slate-500">{section.subheading ?? "Find the right picks for you."}</p></div><a href="#products" className="text-sm font-bold" style={{color:primary}}>View all →</a></div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{(section.items && Array.isArray(section.items) ? section.items as string[] : ["New arrivals","Best sellers","Everyday essentials"]).slice(0,6).map((label,i)=><a key={label} href="#products" className="flex min-h-28 items-end rounded-2xl p-4 text-base font-black text-white shadow-sm transition hover:-translate-y-1 sm:min-h-36 sm:p-5 sm:text-lg" style={{background:"linear-gradient(135deg, "+(i%2?accent:primary)+", #0f172a)"}}>{label}</a>)}</div>
+        </div> : ["hot_sales","featured_products"].includes(section.type) ? <div>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>{section.type === "hot_sales" ? "Trending now" : "Hand-picked for you"}</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{section.heading ?? (section.type === "hot_sales" ? "Hot sales" : "Featured products")}</h2><p className="mt-2 text-sm text-slate-500">{section.subheading ?? section.body ?? "Discover products from our store."}</p></div><a href="#products" className="text-sm font-bold" style={{color:primary}}>Shop all →</a></div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">{sectionProducts.map(product=><a key={product.id} href={"/shop/"+store.slug+"/"+product.slug} className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">{product.images?.[0]?<img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover transition group-hover:scale-105"/>:<div className="grid aspect-square place-items-center bg-slate-100 text-xs text-slate-400">Product photo</div>}<div className="p-3"><p className="line-clamp-2 text-sm font-bold">{product.name}</p><p className="mt-2 font-black" style={{color:accent}}>{money(Number(product.price))}</p></div></a>)}</div>
+        </div> : <div className={\`rounded-3xl p-7 sm:p-12 \${isBanner ? "text-white" : "bg-slate-50 text-slate-900"}\`} style={isBanner ? {background:"linear-gradient(120deg, "+primary+", #071746)"} : undefined}>
+          <p className="text-xs font-black uppercase tracking-[.2em]" style={isBanner?{color:accent}:{color:primary}}>{section.type === "promo" ? "Special offer" : section.type === "text" ? "About us" : "Discover more"}</p>
+          <h2 className="mt-3 text-2xl font-black sm:text-3xl">{section.heading ?? (section.type === "promo" ? "A little something for you" : "More from " + store.name)}</h2>
+          {section.subheading && <p className="mt-3 text-lg">{section.subheading}</p>}
+          {section.body && <p className="mt-4 max-w-3xl leading-7 opacity-80">{section.body}</p>}
+          {isBanner && <a href="#products" className="mt-6 inline-flex rounded-full bg-white px-5 py-3 text-sm font-black" style={{color:primary}}>Explore products</a>}
+        </div>}
+      </section>;
+    })}
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-3 py-9 sm:px-5 sm:py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
       <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>The collection</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">Shop our products</h2><p className="mt-1 text-sm text-slate-500 sm:mt-2 sm:text-base">Choose what you would like to order.</p></div><span className="text-xs text-slate-500 sm:text-sm">{products.length} products</span></div>
       {products.length ? <div className={`mt-5 grid gap-3 sm:mt-8 sm:gap-5 ${isMinimal ? "grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4" : isClassic ? "grid-cols-2 gap-5 lg:grid-cols-3" : isBold ? "grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6" : "grid-cols-2 lg:grid-cols-3"}`}>{products.map(product => <article key={product.id} className={`group min-w-0 overflow-hidden border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${isMinimal ? "rounded-none border-0 shadow-none" : isClassic ? "rounded-sm border-slate-200 shadow-sm" : isBold ? "rounded-md border-transparent shadow-xl" : "rounded-2xl border-slate-100 shadow-sm sm:rounded-3xl sm:border-slate-200"}`}>
