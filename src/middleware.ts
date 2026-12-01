@@ -56,23 +56,8 @@ export async function middleware(request: NextRequest) {
     return copyCookies(response, NextResponse.redirect(loginUrl));
   }
 
-  // Keep the merchant moving through a template-first setup, then product management.
-  if (user && currentPath === "/dashboard") {
-    const { data: store } = await supabase.from("stores").select("onboarding_step")
-      .eq("owner_id", user.id).maybeSingle();
-    const step = store?.onboarding_step;
-    const nextPath = step === "store_details" ? "/dashboard/setup"
-      : step === "template_selection" ? "/dashboard/appearance"
-      : step === "manage_products" ? "/dashboard/products"
-      : step === "publish" ? "/dashboard/publish"
-      : null;
-    if (nextPath) {
-      const target = request.nextUrl.clone();
-      target.pathname = nextPath;
-      target.search = "";
-      return copyCookies(response, NextResponse.redirect(target));
-    }
-  }
+  // Do not force completed merchants back into onboarding when they open /dashboard.
+  // The dashboard page itself handles genuinely incomplete store setup.
 
   if (isAuthPage && user) {
     const dashboardUrl = request.nextUrl.clone();
