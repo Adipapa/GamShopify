@@ -16,7 +16,8 @@ const schema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-  contentSections: z.array(contentSectionSchema).max(12).optional()
+  contentSections: z.array(contentSectionSchema).max(12).optional(),
+  heroImage: z.string().url().max(2048).nullable().optional()
 });
 
 export async function POST(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Check your store details and colours." }, { status: 400 });
 
-  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections } = parsed.data;
+  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage } = parsed.data;
   const { data: current } = await supabase.from("stores").select("theme,content").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
 
