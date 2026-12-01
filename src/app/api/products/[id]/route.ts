@@ -9,7 +9,7 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
  const {data:product}=await supabase.from("products").select("id,store_id,images,attributes").eq("id",id).eq("owner_id",user.id).maybeSingle();if(!product)return NextResponse.json({error:"Product not found"},{status:404});
  const form=await request.formData();let sizes:unknown=[];let existingImages:unknown=[];
  try{sizes=JSON.parse(String(form.get("sizes")??"[]"));existingImages=JSON.parse(String(form.get("existingImages")??"[]"));}catch{return NextResponse.json({error:"Invalid sizes or photo selection."},{status:400});}
- const input=schema.safeParse({storeId:form.get("storeId"),name:form.get("name"),description:form.get("description")??"",category:form.get("category")??"",price:form.get("price"),stockQuantity:form.get("stockQuantity"),sizes,existingImages,category:form.get("category")??""});
+ const input=schema.safeParse({storeId:form.get("storeId"),name:form.get("name"),description:form.get("description")??"",category:form.get("category")??"",price:form.get("price"),stockQuantity:form.get("stockQuantity"),sizes,existingImages});
  if(!input.success||input.data.storeId!==product.store_id)return NextResponse.json({error:"Check the product details."},{status:400});
  const files=form.getAll("images").filter((file):file is File=>file instanceof File&&file.size>0);
  if(input.data.existingImages.length+files.length>5)return NextResponse.json({error:"Keep the product gallery to five photos or fewer."},{status:400});
@@ -17,7 +17,7 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
  const admin=createAdminClient();const newUrls:string[]=[];const uploadedPaths:string[]=[];
  for(const file of files){const ext=allowed.get(file.type)!;const path=user.id+"/"+product.store_id+"/"+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("store-media").upload(path,Buffer.from(await file.arrayBuffer()),{contentType:file.type,upsert:false});if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not upload product image."},{status:500});}uploadedPaths.push(path);newUrls.push(admin.storage.from("store-media").getPublicUrl(path).data.publicUrl);}
  const images=[...input.data.existingImages,...newUrls];
- const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,is_active:input.data.isActive,images,attributes:{...(product.attributes&&typeof product.attributes==="object"?product.attributes as Record<string,unknown>:{}),sizes:input.data.sizes,...(input.data.category?{category:input.data.category}:{})}}).eq("id",id).eq("owner_id",user.id);
+ const {error}=await supabase.from("products").update({name:input.data.name,description:input.data.description||null,price:input.data.price,stock_quantity:input.data.stockQuantity,is_active:input.data.isActive,images,attributes:{...(product.attributes&&typeof product.attributes==="object"?product.attributes as Record<string,unknown>:{}),sizes:input.data.sizes,category:input.data.category||null}}).eq("id",id).eq("owner_id",user.id);
  if(error){if(uploadedPaths.length)await admin.storage.from("store-media").remove(uploadedPaths);return NextResponse.json({error:"Could not update product."},{status:500});}
  return NextResponse.json({ok:true});
 }
