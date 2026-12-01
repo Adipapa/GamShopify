@@ -18,7 +18,7 @@ export async function POST(request:Request){
  const admin=createAdminClient();const urls:string[]=[];const paths:string[]=[];
  for(const file of files){const ext=allowed.get(file.type)!;const path=user.id+"/"+storeId+"/"+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("store-media").upload(path,Buffer.from(await file.arrayBuffer()),{contentType:file.type,upsert:false});if(error){if(paths.length)await admin.storage.from("store-media").remove(paths);return NextResponse.json({error:"Could not upload product image."},{status:500});}paths.push(path);urls.push(admin.storage.from("store-media").getPublicUrl(path).data.publicUrl);}
  const slug=(slugify(name)||"product")+"-"+crypto.randomUUID().slice(0,6);
- const {error}=await supabase.from("products").insert({owner_id:user.id,store_id:storeId,name,slug,description:description||null,price,stock_quantity:stockQuantity,images:urls,attributes:{sizes:cleanSizes,...(category?{category}:{})}});
+ const {error}=await supabase.from("products").insert({owner_id:user.id,store_id:storeId,name,slug,description:description||null,price,stock_quantity:stockQuantity,images:urls,attributes:{sizes:cleanSizes,category:category||null}});
  if(error){if(paths.length)await admin.storage.from("store-media").remove(paths);return NextResponse.json({error:"Could not save product."},{status:500});}
  return NextResponse.json({ok:true},{status:201});
 }
