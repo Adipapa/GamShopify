@@ -6,6 +6,7 @@ export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:P
  const attrs=product?.attributes&&typeof product.attributes==="object"?product.attributes as {sizes?:unknown}:{sizes:undefined};
  const [name,setName]=useState(product?.name??"");
  const [description,setDescription]=useState(product?.description??"");
+ const [category,setCategory]=useState(typeof (product?.attributes as {category?:unknown}|null)?.category==="string"?(product?.attributes as {category:string}).category:"");
  const [price,setPrice]=useState(String(product?.price??""));
  const [stock,setStock]=useState(String(product?.stock_quantity??"0"));
  const [active,setActive]=useState(product?.is_active??true);
@@ -18,7 +19,7 @@ export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:P
  async function submit(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setError("");setSuccess("");
   try{
-   const data=new FormData();data.set("storeId",storeId);data.set("name",name);data.set("description",description);data.set("price",price);data.set("stockQuantity",stock);data.set("isActive",String(active));
+   const data=new FormData();data.set("storeId",storeId);data.set("name",name);data.set("description",description);data.set("category",category.trim());data.set("price",price);data.set("stockQuantity",stock);data.set("isActive",String(active));
    data.set("sizes",JSON.stringify(sizes.split(",").map(value=>value.trim()).filter(Boolean)));
    data.set("existingImages",JSON.stringify(retainedImages));files.forEach(file=>data.append("images",file));
    const response=await fetch(product?"/api/products/"+product.id:"/api/products",{method:product?"PUT":"POST",body:data});
@@ -29,6 +30,7 @@ export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:P
  }
  return <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
   <label className="text-xs font-bold text-slate-600 sm:col-span-2">Product name<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)} placeholder="Product name" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
+  <label className="text-xs font-bold text-slate-600">Category (optional)<input maxLength={80} value={category} onChange={e=>setCategory(e.target.value)} placeholder="e.g. Clothing, Electronics, Home & Living" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/><span className="mt-1 block font-normal text-slate-500">Enter your own category, or leave this blank.</span></label>
   <label className="text-xs font-bold text-slate-600 sm:col-span-2">Description (optional)<textarea maxLength={5000} rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Describe the product, material, features, care instructions..." className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
   <label className="text-xs font-bold text-slate-600">Price (D)<input required min="0" step="0.01" type="number" value={price} onChange={e=>setPrice(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
   <label className="text-xs font-bold text-slate-600">Stock quantity<input min="0" step="1" type="number" value={stock} onChange={e=>setStock(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
