@@ -2,10 +2,10 @@
 import {useState} from "react";
 type Template={id:string;name:string;description:string;primary:string;accent:string;background:string};
 const templates:Template[]=[
- {id:"modern",name:"Editorial Fashion",description:"A premium fashion storefront with bold imagery, spacious editorial layouts and refined product grids.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFFFFF"},
- {id:"minimal",name:"Luxury Minimal",description:"A calm, premium beauty and skincare experience with clean typography and generous whitespace.",primary:"#071746",accent:"#0755E8",background:"#FFFFFF"},
- {id:"classic",name:"Beauty Boutique",description:"A polished beauty-store layout focused on product discovery, details and elegant presentation.",primary:"#0B2B66",accent:"#FF9F1C",background:"#F8FAFC"},
- {id:"bold",name:"Fashion Mobile",description:"A vibrant, mobile-first shopping experience with strong promotions and quick product actions.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFF7ED"}
+ {id:"modern",name:"Editorial Fashion",description:"A premium fashion storefront with bold imagery, spacious editorial layouts and refined product grids.",primary:"#22201E",accent:"#B89A70",background:"#F7F5F0"},
+ {id:"minimal",name:"Luxury Minimal",description:"A calm, premium beauty and skincare experience with clean typography and generous whitespace.",primary:"#252522",accent:"#B79A75",background:"#FBFAF7"},
+ {id:"classic",name:"Beauty Boutique",description:"A polished beauty-store layout focused on product discovery, details and elegant presentation.",primary:"#482C38",accent:"#C59A72",background:"#FCF7F3"},
+ {id:"bold",name:"Fashion Mobile",description:"A vibrant, mobile-first shopping experience with strong promotions and quick product actions.",primary:"#242424",accent:"#F06A4D",background:"#FFF7F2"}
 ];
 export function StoreBrandingForm({storeId,initialTemplate,initialLogo,redirectTo="/dashboard/setup"}:{storeId:string;initialTemplate:string;initialLogo:string|null;redirectTo?:string}){
  const [template,setTemplate]=useState(templates.some(t=>t.id===initialTemplate)?initialTemplate:"modern");const [logo,setLogo]=useState<File|null>(null);const [preview,setPreview]=useState(initialLogo??"");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
