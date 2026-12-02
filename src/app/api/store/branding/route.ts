@@ -2,10 +2,10 @@ import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 const templates = {
- modern:{template:"modern",primaryColor:"#0755E8",accentColor:"#FF9F1C",backgroundColor:"#FFFFFF",fontStyle:"modern"},
- minimal:{template:"minimal",primaryColor:"#071746",accentColor:"#0755E8",backgroundColor:"#FFFFFF",fontStyle:"minimal"},
- classic:{template:"classic",primaryColor:"#0B2B66",accentColor:"#FF9F1C",backgroundColor:"#F8FAFC",fontStyle:"classic"},
- bold:{template:"bold",primaryColor:"#0755E8",accentColor:"#FF9F1C",backgroundColor:"#FFF7ED",fontStyle:"playful"}
+ modern:{template:"modern",primaryColor:"#22201E",accentColor:"#B89A70",backgroundColor:"#F7F5F0",fontStyle:"modern"},
+ minimal:{template:"minimal",primaryColor:"#252522",accentColor:"#B79A75",backgroundColor:"#FBFAF7",fontStyle:"minimal"},
+ classic:{template:"classic",primaryColor:"#482C38",accentColor:"#C59A72",backgroundColor:"#FCF7F3",fontStyle:"classic"},
+ bold:{template:"bold",primaryColor:"#242424",accentColor:"#F06A4D",backgroundColor:"#FFF7F2",fontStyle:"playful"}
 } as const;
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
