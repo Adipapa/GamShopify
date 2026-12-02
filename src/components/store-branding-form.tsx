@@ -2,10 +2,10 @@
 import {useState} from "react";
 type Template={id:string;name:string;description:string;primary:string;accent:string;background:string};
 const templates:Template[]=[
- {id:"modern",name:"Modern",description:"Fresh, professional and versatile.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFFFFF"},
- {id:"minimal",name:"Minimal",description:"Simple layouts with quiet typography.",primary:"#071746",accent:"#0755E8",background:"#FFFFFF"},
- {id:"classic",name:"Classic",description:"Elegant, trusted and timeless.",primary:"#0B2B66",accent:"#FF9F1C",background:"#F8FAFC"},
- {id:"bold",name:"Bold",description:"Strong colours and expressive layouts.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFF7ED"}
+ {id:"modern",name:"Editorial Fashion",description:"A premium fashion storefront with bold imagery, spacious editorial layouts and refined product grids.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFFFFF"},
+ {id:"minimal",name:"Luxury Minimal",description:"A calm, premium beauty and skincare experience with clean typography and generous whitespace.",primary:"#071746",accent:"#0755E8",background:"#FFFFFF"},
+ {id:"classic",name:"Beauty Boutique",description:"A polished beauty-store layout focused on product discovery, details and elegant presentation.",primary:"#0B2B66",accent:"#FF9F1C",background:"#F8FAFC"},
+ {id:"bold",name:"Fashion Mobile",description:"A vibrant, mobile-first shopping experience with strong promotions and quick product actions.",primary:"#0755E8",accent:"#FF9F1C",background:"#FFF7ED"}
 ];
 export function StoreBrandingForm({storeId,initialTemplate,initialLogo,redirectTo="/dashboard/setup"}:{storeId:string;initialTemplate:string;initialLogo:string|null;redirectTo?:string}){
  const [template,setTemplate]=useState(templates.some(t=>t.id===initialTemplate)?initialTemplate:"modern");const [logo,setLogo]=useState<File|null>(null);const [preview,setPreview]=useState(initialLogo??"");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
