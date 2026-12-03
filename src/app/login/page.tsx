@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type LoginPageProps = { searchParams: Promise<{ error?: string; message?: string; next?: string }> };
@@ -16,7 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="grid min-h-screen place-items-center px-5 py-12">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link href="/" className="text-xl font-black">gam<span className="text-emerald-700">shopify</span></Link>
+        <Link href="/" aria-label="Vendora home" className="inline-flex"><Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-14 w-auto object-contain" /></Link>
         <h1 className="mt-8 text-2xl font-black">Welcome back</h1>
         <p className="mt-2 text-sm text-slate-500">Log in to continue managing your online store.</p>
         {params.message === "account-created" && <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">Your account is ready. Log in to continue your saved store setup.</div>}
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <label className="block text-sm font-semibold">Password<input name="password" type="password" required autoComplete="current-password" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-600"/></label>
           <button className="w-full rounded-xl bg-emerald-700 py-3.5 font-bold text-white">Log in</button>
         </form>
-        <p className="mt-6 text-center text-sm text-slate-500">New to GamShopify? <Link href="/signup" className="font-bold text-emerald-700">Create an account</Link></p>
+        <p className="mt-6 text-center text-sm text-slate-500">New to Vendora? <Link href="/signup" className="font-bold text-emerald-700">Create an account</Link></p>
       </section>
     </main>
   );
