@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type SignupPageProps = { searchParams: Promise<{ error?: string; stage?: string }> };
@@ -16,7 +17,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   return (
     <main className="grid min-h-screen place-items-center px-5 py-12">
       <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link href="/" className="text-xl font-black">gam<span className="text-emerald-700">shopify</span></Link>
+        <Link href="/" aria-label="Vendora home" className="inline-flex"><Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-14 w-auto object-contain" /></Link>
         <div className="mt-6 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">14-day free trial</div>
         <h1 className="mt-4 text-2xl font-black">Create your account</h1>
         <p className="mt-2 text-sm text-slate-500">Create your account and start building your webshop immediately. No separate login step.</p>
