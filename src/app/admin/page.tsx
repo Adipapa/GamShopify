@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
@@ -98,7 +99,7 @@ export default async function AdminPage() {
 
   return <main className="min-h-screen bg-slate-50">
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-      <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Platform control</p><h1 className="text-2xl font-black">GamShopify Admin</h1></div>
+      <div className="flex items-center gap-4"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} priority className="h-12 w-auto object-contain" /><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Platform control</p><h1 className="text-2xl font-black">Vendora Admin</h1></div></div>
       <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:block">{user.email}</span><Link href="/dashboard" className="rounded-xl border border-slate-200 px-4 py-2 font-semibold hover:bg-slate-50">Merchant dashboard</Link><form action="/auth/logout" method="post"><button className="font-semibold text-slate-600 hover:text-slate-900">Log out</button></form></div>
     </div></header>
     <div className="mx-auto max-w-7xl px-6 py-8">
@@ -138,7 +139,7 @@ export default async function AdminPage() {
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Merchant</th><th className="px-4 py-3">Prompt</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th></tr></thead><tbody className="divide-y divide-slate-100">{(generationsResult.data ?? []).map(g => <tr key={g.id}><td className="px-4 py-3 text-slate-600">{merchantEmail(g.owner_id)}</td><td className="max-w-md px-4 py-3 text-slate-700"><span className="line-clamp-2">{g.prompt}</span></td><td className="px-4 py-3"><Status value={g.status}/></td><td className="px-4 py-3 text-slate-500">{dateTime(g.created_at)}</td></tr>)}</tbody></Table>
         {(generationsResult.data ?? []).length === 0 && <Empty>No AI generation records found.</Empty>}
       </section>
-      <footer className="py-8 text-center text-xs text-slate-400">GamShopify platform administration · Restricted access</footer>
+      <footer className="py-8 text-center text-xs text-slate-400">Vendora platform administration · Restricted access</footer>
     </div>
   </main>;
 }
