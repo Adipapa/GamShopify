@@ -162,7 +162,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
             <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-xl">W</div>
             <div><h2 className="font-bold">Wave Business payments</h2><p className="text-xs text-slate-500">Receive customer payments into your business account.</p></div>
           </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">The live Wave connection is being prepared while merchant API eligibility is confirmed. You can complete your store setup now and connect Wave later. Never enter your Wave PIN or password into GamShopify.</p>
+          <p className="mt-4 text-sm leading-6 text-slate-600">The live Wave connection is being prepared while merchant API eligibility is confirmed. You can complete your store setup now and connect Wave later. Never enter your Wave PIN or password into Vendora.</p>
           <Link href="/dashboard/settings/payments" className="mt-4 inline-flex rounded-xl border border-emerald-700 px-4 py-2.5 text-sm font-bold text-emerald-700">View payment settings ↗</Link>
         </div>}
 
