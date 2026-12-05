@@ -1,4 +1,4 @@
-# GamShopify — Product Requirements Document
+# Vendora — Product Requirements Document
 
 **Status:** Initial draft  
 **Initial market:** The Gambia  
@@ -28,7 +28,7 @@ People who discover a merchant's store, browse products, place orders, choose de
 
 ### Platform operator
 
-The GamShopify administrator responsible for merchant support, platform configuration, plans, integrations, moderation, and system health.
+The Vendora administrator responsible for merchant support, platform configuration, plans, integrations, moderation, and system health.
 
 ## 3. Core user promise
 
@@ -176,7 +176,7 @@ If direct merchant settlement is not supported, do not represent the integration
 
 Initial option: a platform subdomain for each store, for example:
 
-`merchant.gamshopify.com`
+`merchant.Vendora.com`
 
 Custom domains may be offered later as an optional feature.
 
