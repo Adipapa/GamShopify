@@ -1,12 +1,16 @@
 import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
+
 const templates = {
- modern:{template:"modern",primaryColor:"#22201E",accentColor:"#B89A70",backgroundColor:"#F7F5F0",fontStyle:"modern"},
- minimal:{template:"minimal",primaryColor:"#252522",accentColor:"#B79A75",backgroundColor:"#FBFAF7",fontStyle:"minimal"},
- classic:{template:"classic",primaryColor:"#482C38",accentColor:"#C59A72",backgroundColor:"#FCF7F3",fontStyle:"classic"},
- bold:{template:"bold",primaryColor:"#242424",accentColor:"#F06A4D",backgroundColor:"#FFF7F2",fontStyle:"playful"}
+ impact:{template:"impact",primaryColor:"#111111",accentColor:"#E8FF3B",backgroundColor:"#F5F5F2",fontStyle:"display"},
+ "clean-commerce":{template:"clean-commerce",primaryColor:"#193A35",accentColor:"#B6D9C8",backgroundColor:"#F7FAF8",fontStyle:"clean"},
+ lifestyle:{template:"lifestyle",primaryColor:"#263B32",accentColor:"#D7A76D",backgroundColor:"#F3F0E8",fontStyle:"editorial"},
+ electric:{template:"electric",primaryColor:"#3513A6",accentColor:"#FF6B35",backgroundColor:"#F7F3FF",fontStyle:"display"},
+ mosaic:{template:"mosaic",primaryColor:"#24344A",accentColor:"#E6A84A",backgroundColor:"#F4F5F7",fontStyle:"modern"},
+ atelier:{template:"atelier",primaryColor:"#49313A",accentColor:"#C6A27E",backgroundColor:"#FBF6F0",fontStyle:"serif"}
 } as const;
+
 export async function POST(request:Request){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
@@ -26,5 +30,5 @@ export async function POST(request:Request){
  }
  const {error}=await supabase.from("stores").update({theme:templates[template as keyof typeof templates],logo_url:logoUrl,setup_step:2,onboarding_step:"manage_products"}).eq("id",storeId).eq("owner_id",user.id);
  if(error)return NextResponse.json({error:"Could not save store branding."},{status:500});
- return NextResponse.json({ok:true,logoUrl});
+ return NextResponse.json({ok:true,logoUrl,template});
 }
