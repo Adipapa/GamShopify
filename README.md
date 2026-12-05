@@ -1,8 +1,8 @@
-# GamShopify
+# Vendora
 
 AI-assisted, multi-tenant e-commerce SaaS for small businesses. Launch market: The Gambia. Architecture: international-ready.
 
-A merchant describes their business, generates a store draft, adds products, reviews the storefront, configures fulfilment and publishes to a GamShopify subdomain. Shoppers browse and submit orders. Merchants manage products and orders in one dashboard.
+A merchant describes their business, generates a store draft, adds products, reviews the storefront, configures fulfilment and publishes to a Vendora subdomain. Shoppers browse and submit orders. Merchants manage products and orders in one dashboard.
 
 ## Confirmed product decisions
 
@@ -60,7 +60,7 @@ Do not expose SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, or Wave credentials to 
 The initial code foundation passes the repository's GitHub Actions typecheck, lint and production build workflow. This does not mean it has been security-reviewed, deployed, or tested against a live Supabase project.
 
 Not yet production-ready:
-- Wave checkout is a guarded placeholder. Production integration needs Wave's written SaaS approval, merchant connection model, API credentials, webhook contract, settlement confirmation and acceptance of GamShopify subdomains.
+- Wave checkout is a guarded placeholder. Production integration needs Wave's written SaaS approval, merchant connection model, API credentials, webhook contract, settlement confirmation and acceptance of the configured Vendora store domain.
 - Subscription billing checkout/renewal is not active. Monthly plan display and the 14-day trial record are implemented; a supported monthly billing route must be confirmed.
 - AI image generation and conversational post-generation editing are not implemented.
 - The storefront renderer is a basic initial theme; generated section layouts, advanced themes and SEO controls need further work.
