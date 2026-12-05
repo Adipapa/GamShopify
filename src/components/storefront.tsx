@@ -25,10 +25,12 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const selected = products.filter(product => !hasProductSizes(product.attributes) && (cart[product.id] ?? 0) > 0);
   const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0) + sizedCart.reduce((sum,line) => { const product=products.find(p=>p.id===line.productId); return sum+(product?Number(product.price)*line.quantity:0); },0);
   const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { template?: string; primaryColor?: string; accentColor?: string; backgroundColor?: string };
-  const legacyTemplates: Record<string,string> = { modern:"lifestyle", minimal:"clean-commerce", classic:"atelier", bold:"impact" };\n  const requestedTemplate = theme.template ?? "lifestyle";\n  const template = legacyTemplates[requestedTemplate] ?? (["impact","clean-commerce","lifestyle","electric","mosaic","atelier"].includes(requestedTemplate) ? requestedTemplate : "lifestyle");
+  const legacyTemplates: Record<string,string> = { modern:"lifestyle", minimal:"clean-commerce", classic:"atelier", bold:"impact" };
+  const requestedTemplate = theme.template ?? "lifestyle";
+  const template = legacyTemplates[requestedTemplate] ?? (["impact","clean-commerce","lifestyle","electric","mosaic","atelier"].includes(requestedTemplate) ? requestedTemplate : "lifestyle");
   const primary = theme.primaryColor || "#0755e8"; const accent = theme.accentColor || "#ff9f1c"; const background = theme.backgroundColor || "#FFFFFF";
-  const isMinimal = template === "minimal"; const isClassic = template === "classic"; const isBold = template === "bold"; const isModern = template === "modern";
-  const templateLabel = isModern ? "EDITORIAL COLLECTION" : isMinimal ? "THE ESSENTIALS" : isClassic ? "THE HERITAGE EDIT" : "THE NEW DROP";
+  const isMinimal = template === "clean-commerce"; const isClassic = template === "atelier"; const isBold = template === "impact"; const isModern = template === "lifestyle"; const isElectric = template === "electric"; const isMosaic = template === "mosaic";
+  const templateLabel = isModern ? "LIFESTYLE COLLECTION" : isMinimal ? "CLEAN COMMERCE" : isClassic ? "THE ATELIER EDIT" : isElectric ? "THE ELECTRIC EDIT" : isMosaic ? "THE MOSAIC COLLECTION" : "THE IMPACT DROP";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
   const extraSections = (content.sections ?? []).filter(section => section.type !== "hero");
   const productHeroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
