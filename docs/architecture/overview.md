@@ -1,4 +1,4 @@
-# GamShopify — Architecture Overview
+# Vendora — Architecture Overview
 
 **Status:** Proposed architecture; validate before implementation.
 

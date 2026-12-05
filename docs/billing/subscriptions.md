@@ -7,4 +7,4 @@
 
 ## Wave renewal constraint
 
-Wave's published Checkout API creates individual checkout sessions. Do not claim automatic recurring debit unless Wave separately approves a recurring-payment capability for GamShopify. The safe initial billing design is monthly manual renewal through a new hosted Wave checkout session, with reminders and an expiry/grace policy.
+Wave's published Checkout API creates individual checkout sessions. Do not claim automatic recurring debit unless Wave separately approves a recurring-payment capability for Vendora. The safe initial billing design is monthly manual renewal through a new hosted Wave checkout session, with reminders and an expiry/grace policy.

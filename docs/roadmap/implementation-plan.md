@@ -1,4 +1,4 @@
-# GamShopify — Implementation Roadmap
+# Vendora — Implementation Roadmap
 
 Build in small, testable stages. Do not begin with payment integrations or advanced AI automation before the store and order foundations are reliable.
 
