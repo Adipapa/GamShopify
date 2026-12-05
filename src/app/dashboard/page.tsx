@@ -5,7 +5,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {platformAdminEmails} from "@/lib/env";
 import {formatMoney} from "@/lib/utils";
-import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Palette,Plus,Settings,Truck,Wallet,Store,Clock3} from "lucide-react";
+import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3} from "lucide-react";
 const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
 export default async function DashboardPage(){
  let supabase;try{supabase=await createClient();}catch{redirect("/login?error=setup");}
