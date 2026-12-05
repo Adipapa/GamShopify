@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (!store.setup_completed_at) return NextResponse.json({ error: "Complete your guided store setup before publishing." }, { status: 400 });
   const selectedTheme = store.theme as { template?: string } | null;
-  if (!selectedTheme?.template || !["modern", "minimal", "classic", "bold"].includes(selectedTheme.template)) {
+  if (!selectedTheme?.template || !["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric", "mosaic", "atelier"].includes(selectedTheme.template)) {
     return NextResponse.json({ error: "Choose a store template before publishing." }, { status: 400 });
   }
   if (!store.name?.trim() || !store.slug?.trim() || !store.category?.trim()) {
