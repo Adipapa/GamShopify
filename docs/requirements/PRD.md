@@ -176,7 +176,7 @@ If direct merchant settlement is not supported, do not represent the integration
 
 Initial option: a platform subdomain for each store, for example:
 
-`merchant.Vendora.com`
+`merchant.<your-verified-vendora-domain>`
 
 Custom domains may be offered later as an optional feature.
 
