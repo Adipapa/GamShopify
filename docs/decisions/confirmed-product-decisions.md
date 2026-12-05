@@ -16,7 +16,7 @@
 
 ## Implementation rules
 
-- Merchant storefronts use a platform subdomain, for example merchant.<your-verified-vendora-domain>.com. Custom domains are excluded from the initial release.
+- Merchant storefronts use a platform subdomain, for example merchant.<your-verified-vendora-domain>. Custom domains are excluded from the initial release.
 - Wave is the only planned checkout provider for the initial release. Do not collect Wave PINs or passwords. Production checkout remains disabled until Wave approves the platform integration, sub-merchant model, domain approach and API credentials.
 - The 14-day trial begins at account creation. Monthly plan amounts and limits are configurable and must be validated with merchants before commercial launch.
 - Wave customer payments and Vendora subscription billing are separate financial flows. Wave recurring subscription support must not be assumed; the platform billing method must be confirmed before charging merchants.
