@@ -62,18 +62,32 @@ function MiniStorePreview({ template, selected }: { template: Template; selected
   </div>;
 }
 
-export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, redirectTo = "/dashboard/setup" }: {
-  storeId: string; initialTemplate: string; initialLogo: string | null; redirectTo?: string;
+export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
+  storeId: string; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
 }) {
   const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "atelier", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
   const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "lifestyle");
+  const initialPalette = templates.find(item => item.id === startingTemplate) ?? templates[0];
+  const [primaryColor, setPrimaryColor] = useState(initialPrimaryColor ?? initialPalette.primary);
+  const [accentColor, setAccentColor] = useState(initialAccentColor ?? initialPalette.accent);
+  const [backgroundColor, setBackgroundColor] = useState(initialBackgroundColor ?? initialPalette.background);
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState(initialLogo ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const active = templates.find(item => item.id === template) ?? templates[0];
+  const selectedTemplate = templates.find(item => item.id === template) ?? templates[0];
+  const active = { ...selectedTemplate, primary: primaryColor, accent: accentColor, background: backgroundColor };
+
+  function chooseTemplate(nextTemplate: string) {
+    const next = templates.find(item => item.id === nextTemplate);
+    if (!next) return;
+    setTemplate(nextTemplate);
+    setPrimaryColor(next.primary);
+    setAccentColor(next.accent);
+    setBackgroundColor(next.background);
+  }
 
   function chooseLogo(file?: File) {
     if (!file) return;
@@ -90,6 +104,9 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, redir
       const data = new FormData();
       data.set("storeId", storeId);
       data.set("template", template);
+      data.set("primaryColor", primaryColor);
+      data.set("accentColor", accentColor);
+      data.set("backgroundColor", backgroundColor);
       if (logo) data.set("logo", logo);
       const response = await fetch("/api/store/branding", { method: "POST", body: data });
       const body = await response.json();
@@ -111,14 +128,17 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, redir
     <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-3">
       {templates.map(item => {
         const chosen = template === item.id;
-        return <button key={item.id} type="button" onClick={() => setTemplate(item.id)} aria-pressed={chosen} className={"group relative rounded-2xl border-2 p-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 " + (chosen ? "border-blue-600 bg-blue-50/40 shadow-lg shadow-blue-900/10" : "border-slate-200 bg-white hover:border-slate-400")}>
-          <MiniStorePreview template={item} selected={chosen}/>
+        return <button key={item.id} type="button" onClick={() => chooseTemplate(item.id)} aria-pressed={chosen} className={"group relative rounded-2xl border-2 p-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 " + (chosen ? "border-blue-600 bg-blue-50/40 shadow-lg shadow-blue-900/10" : "border-slate-200 bg-white hover:border-slate-400")}>
+          <MiniStorePreview template={chosen ? active : item} selected={chosen}/>
           <div className="px-2 pb-2 pt-4"><span className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:item.accent === "#E8FF3B" ? "#687700" : item.accent}}>{item.eyebrow}</span><div className="mt-1 flex items-center justify-between gap-2"><span className="text-base font-black text-slate-900">{item.name}</span><span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-black " + (chosen ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent")}>✓</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">{item.category}</p></div>
         </button>;
       })}
     </div>
     <div className="mx-4 mb-6 rounded-2xl border p-4 sm:mx-6 sm:p-5" style={{borderColor:active.accent+"88",background:active.background}}>
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:active.primary}}>Your chosen direction</p><h3 className="mt-1 text-lg font-black" style={{color:active.primary}}>{active.name}</h3><p className="mt-1 text-xs" style={{color:active.primary}}>This design will be applied to your live storefront and checkout styling.</p></div><div className="flex gap-1.5">{[active.primary,active.accent,active.background].map(color=><span key={color} className="h-7 w-7 rounded-full border border-black/10 shadow-sm" style={{background:color}}/>)}</div></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:active.primary}}>Your chosen direction</p><h3 className="mt-1 text-lg font-black" style={{color:active.primary}}>{active.name}</h3><p className="mt-1 text-xs" style={{color:active.primary}}>Your colours will be applied to the live storefront, product pages and checkout.</p></div><div className="flex gap-1.5">{[primaryColor,accentColor,backgroundColor].map(color=><span key={color} className="h-7 w-7 rounded-full border border-black/10 shadow-sm" style={{background:color}}/>)}</div></div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {[{label:"Primary colour",value:primaryColor,set:setPrimaryColor},{label:"Accent colour",value:accentColor,set:setAccentColor},{label:"Background",value:backgroundColor,set:setBackgroundColor}].map(colour=><label key={colour.label} className="flex items-center gap-3 rounded-xl border border-black/10 bg-white/70 p-3 text-xs font-bold text-slate-700"><input type="color" aria-label={colour.label} value={colour.value} onChange={event=>colour.set(event.target.value)} className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent p-0"/><span>{colour.label}<span className="mt-1 block font-mono text-[10px] font-normal text-slate-500">{colour.value.toUpperCase()}</span></span></label>)}
+      </div>
     </div>
     <div className="border-t border-slate-100 p-6 sm:p-8">
       <h3 className="font-bold">Store logo</h3><p className="mt-1 text-sm text-slate-500">Upload a square or horizontal PNG, JPG or WebP logo (maximum 2 MB).</p>
