@@ -16,7 +16,7 @@ export async function POST() {
 
   const feeTerms: Record<string, unknown> = { type: "percent", bps: env.MODEMPAY_PLATFORM_FEE_BPS };
   if (env.MODEMPAY_PLATFORM_FEE_CAP) feeTerms.cap = env.MODEMPAY_PLATFORM_FEE_CAP;
-  const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://vendora.gm" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const response = await fetch(env.MODEMPAY_API_BASE_URL + "/platforms/onboarding-links", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY, "Content-Type": "application/json" },
