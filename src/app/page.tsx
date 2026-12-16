@@ -1,31 +1,86 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, Globe2, Package, Palette, Truck, Wallet, Zap } from "lucide-react";
+import { ArrowRight, Check, Menu, Palette, Package, ShoppingBag, Truck } from "lucide-react";
 
-const features = [
-  { icon: Palette, title: "Beautiful store designs", text: "Choose a storefront style and make it yours with your logo, colours and products." },
-  { icon: Package, title: "Simple product management", text: "Add product photos, prices, descriptions, sizes and stock from one dashboard." },
-  { icon: Wallet, title: "Payments built for local business", text: "Prepare your store to accept customer payments through supported Wave business payment flows." },
-  { icon: Truck, title: "Flexible fulfilment", text: "Offer delivery, pickup and the options that work for your customers." }
+const heroPhoto = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1500&q=85";
+
+const benefits = [
+  { icon: Palette, title: "Make it yours", text: "Choose a design, add your logo and bring your brand colours to life." },
+  { icon: Package, title: "Showcase your products", text: "Display your products, photos and prices in one beautiful shop." },
+  { icon: ShoppingBag, title: "Manage your orders", text: "Keep track of customer orders from your Vendora dashboard." }
 ];
 
-function Brand() {
+function Brand({ compact = false }: { compact?: boolean }) {
   return <Link href="/" aria-label="Vendora home" className="inline-flex items-center">
-    <Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className="h-16 w-auto object-contain" />
+    <Image src="/images/vendorlogo.png" alt="Vendora" width={190} height={107} priority className={compact ? "h-12 w-auto object-contain" : "h-14 w-auto object-contain"} />
   </Link>;
 }
 
 export default function Home() {
-  return <main className="min-h-screen overflow-hidden bg-[#f7f9ff]">
-    <header className="sticky top-0 z-30 border-b border-blue-950/5 bg-white/90 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8"><Brand/><nav className="hidden items-center gap-9 text-sm font-semibold text-slate-600 md:flex"><a className="hover:text-blue-700" href="#how">How it works</a><a className="hover:text-blue-700" href="#features">Features</a><a className="hover:text-blue-700" href="#pricing">Pricing</a></nav><div className="flex items-center gap-2 sm:gap-4"><Link href="/login" className="rounded-xl px-3 py-2 text-sm font-bold text-[#071746] hover:bg-blue-50">Log in</Link><Link href="/signup" className="rounded-xl bg-[#0755e8] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-800/20 transition hover:-translate-y-0.5 hover:bg-blue-700">Start selling <ArrowRight className="ml-1 inline" size={15}/></Link></div></div></header>
-    <section className="relative isolate mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 md:grid-cols-[1.02fr_.98fr] md:pb-28 md:pt-24">
-      <div className="pointer-events-none absolute -left-48 top-10 -z-10 h-[30rem] w-[30rem] rounded-full bg-blue-200/50 blur-3xl"/><div className="pointer-events-none absolute right-0 top-0 -z-10 h-72 w-72 rounded-full bg-orange-100/70 blur-3xl"/>
-      <div><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-xs font-extrabold text-blue-800 shadow-sm"><Zap size={14} className="text-orange-500"/> Made for businesses in The Gambia</div><h1 className="max-w-2xl text-[3.2rem] font-black leading-[.99] tracking-[-.065em] text-[#071746] sm:text-6xl lg:text-[4.6rem]">Your business.<br/>Your online store.<span className="text-[#0755e8]"> Made simple.</span></h1><p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Launch a beautiful online shop, showcase your products and start receiving orders — without writing a line of code.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link href="/signup" className="rounded-2xl bg-[#0755e8] px-7 py-4 text-center font-extrabold text-white shadow-xl shadow-blue-800/20 transition hover:-translate-y-0.5 hover:bg-blue-700">Create your store <ArrowRight className="ml-2 inline" size={17}/></Link><a href="#how" className="rounded-2xl border border-slate-200 bg-white px-7 py-4 text-center font-extrabold text-[#071746] transition hover:border-blue-200 hover:bg-blue-50">See how it works</a></div><div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-slate-500"><span className="flex items-center gap-2"><Check size={16} className="text-blue-600"/> 14-day free trial</span><span className="flex items-center gap-2"><Check size={16} className="text-blue-600"/> No coding required</span><span className="flex items-center gap-2"><Check size={16} className="text-blue-600"/> GMD storefronts</span></div></div>
-      <div className="relative mx-auto w-full max-w-xl"><div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-blue-200/70 via-white to-orange-100/80 blur-2xl"/><div className="relative rotate-[1deg] rounded-[2rem] border border-white bg-white p-4 shadow-[0_30px_90px_-35px_rgba(7,23,70,.35)] sm:p-6"><div className="flex items-center justify-between border-b border-slate-100 pb-4"><div><p className="text-[10px] font-black tracking-[.2em] text-slate-400">LIVE STORE PREVIEW</p><h2 className="mt-1 text-lg font-black text-[#071746]">Binta’s Boutique</h2></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-black text-blue-700">YOUR BRAND</span></div><div className="mt-4 overflow-hidden rounded-2xl bg-[#071746] p-5 text-white sm:p-7"><div className="flex items-center justify-between"><span className="text-sm font-black">BINTA.</span><span className="text-xs text-white/70">New collection · Shop</span></div><p className="mt-9 text-[10px] font-bold uppercase tracking-[.22em] text-orange-300">The new season</p><p className="mt-2 max-w-xs text-3xl font-black leading-tight tracking-tight sm:text-4xl">Find your<br/>everyday style.</p><span className="mt-5 inline-block rounded-full bg-white px-4 py-2 text-xs font-black text-[#071746]">Explore collection ↗</span></div><div className="mt-5 flex items-center justify-between"><h3 className="font-black text-[#071746]">Popular picks</h3><span className="text-xs font-bold text-blue-600">View all</span></div><div className="mt-3 grid grid-cols-3 gap-3">{["New arrivals","Everyday wear","Accessories"].map((name,i)=><div key={name}><div className={["bg-gradient-to-br from-rose-100 to-orange-50","bg-gradient-to-br from-amber-100 to-yellow-50","bg-gradient-to-br from-sky-100 to-blue-50"][i]+" aspect-[4/5] rounded-xl"}/><p className="mt-2 text-[11px] font-extrabold text-[#071746]">{name}</p><p className="text-[10px] text-slate-400">Your products</p></div>)}</div><div className="mt-5 flex items-center justify-between rounded-xl bg-[#f4f7ff] px-4 py-3"><span className="text-xs font-bold text-slate-600">Pick a style that fits your brand</span><div className="flex gap-1.5"><i className="h-3 w-3 rounded-full bg-blue-600"/><i className="h-3 w-3 rounded-full bg-[#071746]"/><i className="h-3 w-3 rounded-full bg-orange-400"/></div></div></div></div>
+  return <main className="min-h-screen overflow-hidden bg-[#fffdf9] text-[#10234f]">
+    <header className="sticky top-0 z-30 border-b border-[#10234f]/[0.07] bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
+        <Brand />
+        <nav className="hidden items-center gap-8 text-sm font-bold text-[#53617d] md:flex">
+          <a href="#how-it-works" className="transition hover:text-[#0755e8]">How it works</a>
+          <a href="#why-vendora" className="transition hover:text-[#0755e8]">Why Vendora</a>
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/login" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#10234f] hover:bg-blue-50">Log in</Link>
+          <Link href="/signup" className="rounded-xl bg-[#0755e8] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-700">Get started <ArrowRight className="ml-1 inline" size={15}/></Link>
+        </div>
+      </div>
+    </header>
+
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[.92fr_1.08fr] lg:gap-14 lg:py-20">
+      <div className="relative z-10">
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-black uppercase tracking-[.12em] text-[#a75a00]"><span className="h-2 w-2 rounded-full bg-[#f49a16]"/> Made for businesses in The Gambia</div>
+        <h1 className="max-w-2xl text-[2.8rem] font-black leading-[1.02] tracking-[-.055em] text-[#10234f] sm:text-6xl lg:text-[4.45rem]">Your business deserves <span className="text-[#0755e8]">its own online store.</span></h1>
+        <p className="mt-6 max-w-xl text-base leading-7 text-[#58657e] sm:text-lg sm:leading-8">Bring your products and your brand online. Create a beautiful storefront and manage customer orders — without coding.</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/signup" className="inline-flex items-center justify-center rounded-xl bg-[#f49a16] px-7 py-4 text-center font-black text-[#10234f] shadow-lg shadow-orange-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffad35]">Create your store <ArrowRight className="ml-2" size={17}/></Link>
+          <Link href="/login" className="rounded-xl border border-[#dce3f0] bg-white px-7 py-4 text-center font-extrabold text-[#10234f] transition hover:border-blue-200 hover:bg-blue-50">Merchant login</Link>
+        </div>
+        <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[#68758d]">
+          <span className="flex items-center gap-2"><Check size={16} className="text-[#0755e8}"/> 14-day free trial</span>
+          <span className="flex items-center gap-2"><Check size={16} className="text-[#0755e8}"/> No coding needed</span>
+        </div>
+      </div>
+      <div className="relative">
+        <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-[#ffd58c] via-[#e8efff] to-[#b9d0ff] blur-2xl opacity-70"/>
+        <div className="relative overflow-hidden rounded-[1.7rem] border-[7px] border-white bg-white shadow-[0_28px_80px_-32px_rgba(16,35,79,.4)]">
+          <div className="relative h-[330px] sm:h-[470px]">
+            <Image src={heroPhoto} alt="A modern fashion boutique with clothing displayed for customers" fill priority unoptimized sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover"/>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0c1d43]/80 via-[#0c1d43]/5 to-transparent"/>
+            <div className="absolute left-5 top-5 rounded-xl bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur">
+              <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#0755e8]">Your brand, online</p>
+              <p className="mt-0.5 text-sm font-black text-[#10234f]">Your own storefront</p>
+            </div>
+            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white sm:inset-x-7 sm:bottom-7">
+              <div><p className="text-xs font-bold uppercase tracking-[.2em] text-orange-300">Meet your next shopfront</p><h2 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">A better way<br/>to sell online.</h2></div>
+              <div className="hidden rounded-xl bg-[#f49a16] px-4 py-3 text-sm font-black text-[#10234f] sm:block">VENDORA.GM</div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute -bottom-5 right-4 rounded-xl border border-blue-100 bg-white px-4 py-3 shadow-xl sm:-right-4"><p className="text-xs font-bold text-[#64718a]">Simple to set up</p><p className="text-sm font-black text-[#10234f]">Built for your business</p></div>
+      </div>
     </section>
-    <section id="features" className="bg-white py-20 sm:py-24"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="max-w-2xl"><p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Everything you need to get moving</p><h2 className="mt-4 text-3xl font-black tracking-tight text-[#071746] sm:text-4xl">A better way to take your business online.</h2><p className="mt-4 leading-7 text-slate-600">Your products, storefront and orders — organised in one easy place.</p></div><div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map(({icon:Icon,title,text},i)=><article key={title} className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-950/5"><div className={`mb-6 grid h-12 w-12 place-items-center rounded-2xl ${i===1?"bg-orange-50 text-orange-600":"bg-blue-50 text-blue-700"}`}><Icon size={22}/></div><h3 className="font-black text-[#071746]">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{text}</p></article>)}</div></div></section>
-    <section id="how" className="py-20 sm:py-24"><div className="mx-auto max-w-7xl px-5 sm:px-8"><p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Simple from day one</p><h2 className="mt-4 max-w-2xl text-3xl font-black tracking-tight text-[#071746] sm:text-4xl">From idea to your own online store in three steps.</h2><div className="mt-12 grid gap-5 md:grid-cols-3">{[{n:"01",t:"Choose your look",d:"Select a storefront template, upload your logo and set your brand colours."},{n:"02",t:"Add your products",d:"Upload photos, write descriptions, set prices and manage your stock."},{n:"03",t:"Publish and grow",d:"Preview your shop, publish it and share your store link with customers."}].map(s=><article key={s.n} className="rounded-3xl border border-blue-100 bg-white p-7 shadow-sm"><p className="text-sm font-black text-orange-500">{s.n}</p><h3 className="mt-5 text-xl font-black text-[#071746]">{s.t}</h3><p className="mt-3 leading-7 text-slate-600">{s.d}</p></article>)}</div></div></section>
-    <section id="pricing" className="relative isolate overflow-hidden bg-[#071746] py-20 text-white sm:py-24"><div className="absolute -right-20 -top-32 -z-10 h-96 w-96 rounded-full bg-blue-600/30 blur-3xl"/><div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 sm:px-8 md:flex-row md:items-center"><div><p className="text-xs font-black uppercase tracking-[.22em] text-orange-300">Start with confidence</p><h2 className="mt-4 text-3xl font-black sm:text-4xl">Build your store. Take 14 days to try it.</h2><p className="mt-4 max-w-xl leading-7 text-blue-100/80">Explore Vendora before choosing a monthly plan. You’ll see your plan details before your trial ends.</p></div><Link href="/signup" className="shrink-0 rounded-2xl bg-orange-400 px-7 py-4 text-center font-black text-[#071746] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-orange-300">Start your free trial <ArrowRight className="ml-2 inline" size={17}/></Link></div></section>
-    <footer className="border-t border-slate-200 bg-white py-8"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 text-sm text-slate-500 sm:flex-row sm:px-8"><div className="flex items-center gap-3"><Brand/><span>© {new Date().getFullYear()} Vendora</span></div><span className="flex items-center gap-2"><Globe2 size={15}/> Built for businesses in The Gambia</span></div></footer>
+
+    <section id="why-vendora" className="border-y border-[#e9edf5] bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Everything in one place</p><h2 className="mt-3 text-3xl font-black tracking-tight text-[#10234f] sm:text-4xl">Your store. Your way.</h2><p className="mt-3 text-sm leading-6 text-[#68758d] sm:text-base">The essentials to take your business online and stay organised.</p></div>
+        <div className="mt-9 grid gap-4 md:grid-cols-3">{benefits.map(({icon:Icon,title,text},i)=><article key={title} className="rounded-2xl border border-[#e8edf6] bg-[#fffdf9] p-6 transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"><div className={`grid h-11 w-11 place-items-center rounded-xl ${i===1?"bg-orange-100 text-[#b96a00]":"bg-blue-50 text-[#0755e8]"}`}><Icon size={21}/></div><h3 className="mt-5 text-lg font-black text-[#10234f]">{title}</h3><p className="mt-2 text-sm leading-6 text-[#68758d]">{text}</p></article>)}</div>
+      </div>
+    </section>
+
+    <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Getting started</p><h2 className="mt-3 text-3xl font-black tracking-tight text-[#10234f] sm:text-4xl">Three simple steps.</h2></div><p className="max-w-md text-sm leading-6 text-[#68758d]">Set up your storefront, add your products and share your store with customers.</p></div>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">{[{n:"01",t:"Create your store",d:"Register, choose your store name and select a design."},{n:"02",t:"Add your products",d:"Upload photos, descriptions and prices."},{n:"03",t:"Publish and share",d:"Preview your shop, publish it and share your link."}].map(item=><div key={item.n} className="flex gap-4 rounded-2xl border border-[#e8edf6] bg-white p-5"><span className="text-lg font-black text-[#f49a16]">{item.n}</span><div><h3 className="font-black text-[#10234f]">{item.t}</h3><p className="mt-1 text-sm leading-6 text-[#68758d]">{item.d}</p></div></div>)}</div>
+    </section>
+
+    <section className="mx-5 mb-14 overflow-hidden rounded-[1.7rem] bg-[#10234f] sm:mx-8 sm:mb-20">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-9 sm:flex-row sm:items-center sm:px-10 sm:py-12"><div><p className="text-xs font-black uppercase tracking-[.2em] text-orange-300">Your next step starts here</p><h2 className="mt-3 max-w-xl text-3xl font-black leading-tight text-white sm:text-4xl">Ready to put your business online?</h2><p className="mt-3 text-sm text-blue-100/80">Start with a 14-day free trial.</p></div><Link href="/signup" className="inline-flex shrink-0 items-center rounded-xl bg-[#f49a16] px-6 py-4 font-black text-[#10234f] transition hover:bg-[#ffb13e]">Get started <ArrowRight className="ml-2" size={17}/></Link></div>
+    </section>
+    <footer className="border-t border-[#e9edf5] bg-white py-7"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 text-xs font-semibold text-[#748099] sm:flex-row sm:px-8"><div className="flex items-center gap-3"><Brand compact/><span>© {new Date().getFullYear()} Vendora.gm</span></div><span>Made for businesses in The Gambia.</span></div></footer>
   </main>;
 }
