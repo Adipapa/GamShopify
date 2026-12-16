@@ -130,10 +130,10 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
         const hasSizes = hasProductSizes(product.attributes);
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
-        return <article key={product.id} className={`group relative min-w-0 overflow-hidden transition-all duration-300 ${isMinimal ? "bg-transparent" : isClassic ? "rounded-sm border border-[#e8d7ca] bg-[#fffaf6] p-2 shadow-sm hover:shadow-lg" : isBold ? "rounded-sm bg-[#171717] text-white shadow-xl hover:-translate-y-1 hover:shadow-2xl" : isElectric ? "rounded-2xl border-2 bg-white shadow-sm hover:-translate-y-1 hover:shadow-xl" : isMosaic ? `rounded-xl bg-white shadow-sm hover:-translate-y-1 hover:shadow-lg ${index % 5 === 0 || index % 5 === 3 ? "sm:col-span-3 xl:col-span-4" : "sm:col-span-3 xl:col-span-2"}` : isModern ? `bg-transparent ${index === 0 ? "sm:col-span-2 xl:col-span-1" : ""}` : "border-b border-slate-200 bg-white hover:-translate-y-1"}`}>
-          <div className={`relative overflow-hidden ${isMinimal ? "rounded-none bg-[#f3f0eb]" : isClassic ? "rounded-sm bg-[#f7eee8]" : isBold ? "rounded-sm bg-[#252525]" : isElectric ? "rounded-xl bg-violet-50" : isMosaic ? "rounded-lg bg-slate-100" : isModern ? "bg-[#e8e5dc]" : "bg-slate-100"}`}>
+        return <article key={product.id} className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <div className="relative overflow-hidden bg-slate-100">
             <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block">
-              {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className={`w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04] ${isModern && index === 0 ? "aspect-[16/10]" : isModern ? "aspect-[4/5]" : isMinimal ? "aspect-[3/4] mix-blend-multiply" : isMosaic && (index % 5 === 0 || index % 5 === 3) ? "aspect-[16/10]" : "aspect-[4/5]"}`} /> : <div className="grid aspect-[4/5] place-items-center text-sm font-medium text-slate-400">Product image</div>}
+              {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]" /> : <div className="grid aspect-[4/5] place-items-center text-sm font-medium text-slate-400">Product image</div>}
             </a>
             <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
               {inCart > 0 && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-slate-800 shadow-sm backdrop-blur">In cart · {inCart}</span>}
@@ -141,15 +141,15 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
             </div>
             {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2.5 right-2.5 grid h-10 w-10 place-items-center rounded-full bg-white text-xl font-medium text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" style={{"--add-color":primary} as React.CSSProperties} onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
           </div>
-          <div className={`p-3 sm:p-4 ${isMinimal ? "px-1.5 pt-3 sm:px-1" : ""}`}>
+          <div className="p-3 sm:p-4">
             <div className="mb-1.5 flex min-h-4 items-center justify-between gap-2">
               <p className="truncate text-[10px] font-semibold uppercase tracking-[.14em] text-slate-400">{category || (isMinimal ? "ESSENTIALS" : isClassic ? "COLLECTION" : isBold ? "NEW ARRIVAL" : isElectric ? "HOT PICK" : isMosaic ? "CURATED FIND" : "COLLECTION")}</p>
               {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="shrink-0 text-[10px] font-semibold text-amber-700">Few left</span>}
             </div>
-            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-[15px] ${isBold ? "text-white" : "text-slate-900"} ${isMinimal || isClassic ? "font-medium" : "font-semibold"}`}>{product.name}</a>
-            {product.description && !isMinimal && <p className={`mt-1.5 line-clamp-2 min-h-9 text-xs leading-[1.15rem] ${isBold ? "text-white/60" : "text-slate-500"}`}>{product.description}</p>}
+            <a href={"/shop/"+store.slug+"/"+product.slug} className="line-clamp-2 min-h-10 text-[13px] font-semibold leading-5 text-slate-900 transition hover:opacity-65 sm:text-[15px]">{product.name}</a>
+            {product.description && <p className="mt-1.5 line-clamp-2 min-h-9 text-xs leading-[1.15rem] text-slate-500">{product.description}</p>}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-              <span className={`text-sm tracking-tight sm:text-base ${isMinimal || isClassic ? "font-semibold" : "font-bold"}`} style={{color:primary}}>{money(Number(product.price))}</span>
+              <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base" style={{color:primary}}>{money(Number(product.price))}</span>
               {hasSizes && <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-full px-3 py-2 text-[11px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Choose options</a>}
             </div>
           </div>
