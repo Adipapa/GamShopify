@@ -147,27 +147,27 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
         const hasSizes = hasProductSizes(product.attributes);
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
-        return <article key={product.id} className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-          <div className="relative overflow-hidden bg-slate-100">
+        return <article key={product.id} className="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-xl">
+          <div className="relative overflow-hidden bg-slate-50">
             <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block">
-              {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]" /> : <div className="grid aspect-[4/5] place-items-center text-sm font-medium text-slate-400">Product image</div>}
+              {product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid aspect-square place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
             </a>
-            <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
-              {inCart > 0 && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-slate-800 shadow-sm backdrop-blur">In cart · {inCart}</span>}
-              {product.stock_quantity <= 0 && <span className="rounded-full bg-slate-900/90 px-2.5 py-1 text-[10px] font-bold text-white">Sold out</span>}
+            <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
+              {inCart > 0 && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-800 shadow-sm">In cart · {inCart}</span>}
+              {product.stock_quantity <= 0 && <span className="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white">Sold out</span>}
+              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}
             </div>
-            {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2.5 right-2.5 grid h-10 w-10 place-items-center rounded-full bg-white text-xl font-medium text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" style={{"--add-color":primary} as React.CSSProperties} onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
+            {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
           </div>
           <div className="p-3 sm:p-4">
-            <div className="mb-1.5 flex min-h-4 items-center justify-between gap-2">
-              <p className="truncate text-[10px] font-semibold uppercase tracking-[.14em] text-slate-400">{category || (isMinimal ? "ESSENTIALS" : isClassic ? "COLLECTION" : isBold ? "NEW ARRIVAL" : isElectric ? "HOT PICK" : isMosaic ? "CURATED FIND" : "COLLECTION")}</p>
-              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="shrink-0 text-[10px] font-semibold text-amber-700">Few left</span>}
+            <div className="mb-2 flex min-h-4 items-center justify-between gap-2">
+              <p className="truncate text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">{category || "General"}</p>
+              {product.stock_quantity > 5 && <span className="shrink-0 text-[10px] font-semibold text-emerald-700">In stock</span>}
             </div>
-            <a href={"/shop/"+store.slug+"/"+product.slug} className="line-clamp-2 min-h-10 text-[13px] font-semibold leading-5 text-slate-900 transition hover:opacity-65 sm:text-[15px]">{product.name}</a>
-            {product.description && <p className="mt-1.5 line-clamp-2 min-h-9 text-xs leading-[1.15rem] text-slate-500">{product.description}</p>}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-              <span className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base" style={{color:primary}}>{money(Number(product.price))}</span>
-              {hasSizes && <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-full px-3 py-2 text-[11px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Choose options</a>}
+            <a href={"/shop/"+store.slug+"/"+product.slug} className="line-clamp-2 min-h-10 text-[13px] font-semibold leading-5 text-slate-900 transition hover:opacity-65 sm:text-sm">{product.name}</a>
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3">
+              <div className="min-w-0"><p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Price</p><p className="mt-0.5 text-base font-black tracking-tight text-slate-950 sm:text-lg">{money(Number(product.price))}</p></div>
+              {hasSizes ? <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg px-3 py-2 text-[10px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Options</a> : <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:border-slate-400 sm:text-xs">Details</a>}
             </div>
           </div>
         </article>;
