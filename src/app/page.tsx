@@ -50,7 +50,7 @@ export default function Home() {
         <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-[#ffd58c] via-[#e8efff] to-[#b9d0ff] blur-2xl opacity-70"/>
         <div className="relative overflow-hidden rounded-[1.7rem] border-[7px] border-white bg-white shadow-[0_28px_80px_-32px_rgba(16,35,79,.4)]">
           <div className="relative h-[330px] sm:h-[470px]">
-            <Image src={heroPhoto} alt="A modern fashion boutique with clothing displayed for customers" fill priority unoptimized sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover"/>
+            <div role="img" aria-label="A modern fashion boutique with clothing displayed for customers" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroPhoto})` }}/>
             <div className="absolute inset-0 bg-gradient-to-t from-[#0c1d43]/80 via-[#0c1d43]/5 to-transparent"/>
             <div className="absolute left-5 top-5 rounded-xl bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur">
               <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#0755e8]">Your brand, online</p>
