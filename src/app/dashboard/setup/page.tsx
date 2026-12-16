@@ -53,11 +53,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const { count: productCount } = await supabase.from("products")
     .select("*", { count: "exact", head: true }).eq("owner_id", user.id);
 
-  return <main className="min-h-screen bg-slate-50">
-    <header className="border-b border-slate-200 bg-white">
+  return <main className="min-h-screen bg-[#fffdf9]">
+    <header className="border-b border-[#e8edf6] bg-white/95">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
         <Link href="/" aria-label="Vendora home" className="inline-flex items-center"><Image src="/images/vendorlogo.png" alt="Vendora" width={180} height={102} priority className="h-12 w-auto object-contain"/></Link>
-        <span className="text-xs text-slate-500">{user.email}</span>
+        <span className="text-xs font-semibold text-[#68758d]">{user.email}</span>
       </div>
     </header>
     <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
