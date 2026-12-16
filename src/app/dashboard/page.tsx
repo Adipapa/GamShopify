@@ -45,11 +45,6 @@ export default async function DashboardPage(){
      <form action="/auth/logout" method="post"><button className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50">Log out</button></form>
     </div>
    </div>
-   <nav aria-label="Dashboard navigation" className="border-t border-slate-100 md:hidden">
-    <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-     {nav.map(item=><Link key={item.href} href={item.href} className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold ${item.active?"bg-blue-50 text-blue-700":"text-slate-500 hover:bg-slate-50"}`}>{item.label}</Link>)}
-    </div>
-   </nav>
    <nav aria-label="Dashboard navigation" className="mx-auto hidden max-w-7xl gap-1 px-6 pb-3 lg:px-8 md:flex">
     {nav.map(item=><Link key={item.href} href={item.href} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${item.active?"bg-blue-50 text-blue-700":"text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}>{item.label}</Link>)}
    </nav>
