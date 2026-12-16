@@ -108,18 +108,18 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
     <section className="mt-8">
       <div className="mb-6 flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-slate-600">Step {step + 1} of {steps.length}</p>
-        <p className="text-sm font-bold text-emerald-700">{Math.round(((step + 1) / steps.length) * 100)}% setup</p>
+        <p className="text-sm font-bold text-blue-700">{Math.round(((step + 1) / steps.length) * 100)}% setup</p>
       </div>
       <div className="mb-8 grid grid-cols-7 gap-1.5" aria-label="Store setup progress">
         {steps.map((label, index) => (
           <button key={label} type="button" onClick={() => index < step && setStep(index)}
             title={label} aria-label={label} aria-current={step === index ? "step" : undefined}
-            className={`h-2 rounded-full ${index <= step ? "bg-emerald-600" : "bg-slate-200"} ${index < step ? "cursor-pointer" : "cursor-default"}`} />
+            className={`h-2 rounded-full ${index <= step ? "bg-blue-600" : "bg-slate-200"} ${index < step ? "cursor-pointer" : "cursor-default"}`} />
         ))}
       </div>
 
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Prepare your webshop</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Prepare your webshop</p>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">{steps[step]}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">Your progress is saved as you move through the setup. You can leave and continue later.</p>
 
@@ -150,20 +150,21 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         </div>}
 
         {step === 2 && <div className="mt-5">
-          <div className="mb-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+          <div className="mb-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
             Add your first product to make your webshop ready for customers. You can add and manage more products later.
             <p className="mt-2 font-bold">{productCount} product{productCount === 1 ? "" : "s"} added</p>
           </div>
           <ProductForm storeId={store.id} onSaved={() => setProductCount(count => count + 1)} />
         </div>}
 
-        {step === 3 && <div className="mt-7 rounded-2xl border border-slate-200 p-5">
+        {step === 3 && <div className="mt-7 rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-5 sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-xl">W</div>
-            <div><h2 className="font-bold">Wave Business payments</h2><p className="text-xs text-slate-500">Receive customer payments into your business account.</p></div>
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#10234f] text-white text-lg font-black">M</div>
+            <div><h2 className="font-black text-[#10234f]">Modem Pay payments</h2><p className="text-xs text-slate-500">Connect your own merchant account securely.</p></div>
           </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">The live Wave connection is being prepared while merchant API eligibility is confirmed. You can complete your store setup now and connect Wave later. Never enter your Wave PIN or password into Vendora.</p>
-          <Link href="/dashboard/settings/payments" className="mt-4 inline-flex rounded-xl border border-emerald-700 px-4 py-2.5 text-sm font-bold text-emerald-700">View payment settings ↗</Link>
+          <p className="mt-4 text-sm leading-6 text-slate-600">Customers can pay using supported Gambian mobile money, bank and card methods. Payments settle to your own Modem Pay account. Vendora never holds your sales money.</p>
+          <Link href="/dashboard/settings/payments" className="mt-4 inline-flex rounded-xl bg-[#0755e8] px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/10">Connect Modem Pay ↗</Link>
+          <p className="mt-3 text-xs text-slate-500">You can finish store setup and connect payments later.</p>
         </div>}
 
         {step === 4 && <div className="mt-7 space-y-5">
@@ -217,17 +218,17 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         </div>}
 
         {error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-        {notice && <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+        {notice && <p role="status" className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
           <button type="button" disabled={step === 0 || busy} onClick={() => setStep(current => current - 1)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 disabled:opacity-40">Back</button>
-          {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save and continue"}</button>}
-          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to products</button>}
-          {step === 2 && <button type="button" disabled={busy} onClick={() => void saveProgress(3)} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to payments</button>}
-          {step === 3 && <button type="button" disabled={busy} onClick={() => void saveProgress(4)} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to delivery</button>}
-          {step === 4 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and continue</button>}
-          {step === 5 && <button type="button" disabled={busy} onClick={continueFromContact} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and review</button>}
-          {step === 6 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Completing setup…" : "Complete store setup"}</button>}
+          {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save and continue"}</button>}
+          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to products</button>}
+          {step === 2 && <button type="button" disabled={busy} onClick={() => void saveProgress(3)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to payments</button>}
+          {step === 3 && <button type="button" disabled={busy} onClick={() => void saveProgress(4)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to delivery</button>}
+          {step === 4 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and continue</button>}
+          {step === 5 && <button type="button" disabled={busy} onClick={continueFromContact} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and review</button>}
+          {step === 6 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Completing setup…" : "Complete store setup"}</button>}
         </div>
       </div>
       <p className="mt-5 text-center text-xs text-slate-400">You can update your products, design, payments and delivery settings at any time.</p>
