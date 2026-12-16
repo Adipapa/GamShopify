@@ -5,6 +5,7 @@ alter table public.payment_connections drop constraint if exists payment_connect
 update public.payment_connections set provider = 'modem_pay' where provider = 'wave';
 alter table public.payment_connections add constraint payment_connections_provider_check check (provider = 'modem_pay');
 alter table public.payments alter column provider set default 'modem_pay';
+alter table public.payments add column if not exists payment_link text;
 
 -- Fix order-number generation without requiring pgcrypto on the function search path.
 -- Preserve customer-selected size in order item snapshots and validate it server-side.
