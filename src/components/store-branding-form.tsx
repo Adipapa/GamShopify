@@ -165,7 +165,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
       {templates.map(item => {
         const chosen = template === item.id;
         return <button key={item.id} type="button" onClick={() => chooseTemplate(item.id)} aria-pressed={chosen} className={"group relative rounded-2xl border-2 p-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 " + (chosen ? "border-blue-600 bg-blue-50/40 shadow-lg shadow-blue-900/10" : "border-slate-200 bg-white hover:border-slate-400")}>
-          <MiniStorePreview template={chosen ? active : item} selected={chosen} storeName={storeName} logo={preview} products={products}/>
+          <MiniStorePreview template={{ ...item, primary: primaryColor, accent: accentColor, background: backgroundColor }} selected={chosen} storeName={storeName} logo={preview} products={products}/>
           <div className="px-2 pb-2 pt-4"><span className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:item.accent === "#E8FF3B" ? "#687700" : item.accent}}>{item.eyebrow}</span><div className="mt-1 flex items-center justify-between gap-2"><span className="text-base font-black text-slate-900">{item.name}</span><span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-black " + (chosen ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent")}>✓</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">{item.category}</p></div>
         </button>;
       })}
