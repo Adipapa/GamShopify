@@ -53,7 +53,7 @@ type PreviewProduct = { id: string; name: string; price: number; images: string[
 function MiniStorePreview({ template, selected, storeName, logo, products }: { template: Template; selected: boolean; storeName: string; logo: string; products: PreviewProduct[] }) {
   return <div className="relative overflow-hidden rounded-xl border border-black/10 bg-white shadow-inner">
     <div className="flex h-8 items-center justify-between px-3 text-[8px] font-semibold tracking-[.14em]" style={{background:template.background,color:template.primary}}>
-      <span className="flex min-w-0 items-center gap-1.5 font-black tracking-[.08em]"><span className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded bg-white">{logo ? <img src={logo} alt="" className="h-full w-full object-contain"/> : <span className="text-[8px]">{storeName.slice(0,1).toUpperCase()}</span>}</span><span className="max-w-[95px] truncate">{storeName || "Your store"}}</span></span><span>SHOP　 COLLECTION　 BAG</span>
+      <span className="flex min-w-0 items-center gap-1.5 font-black tracking-[.08em]"><span className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded bg-white">{logo ? <img src={logo} alt="" className="h-full w-full object-contain"/> : <span className="text-[8px]">{storeName.slice(0,1).toUpperCase()}</span>}</span><span className="max-w-[95px] truncate">{storeName || "Your store"}</span></span><span>SHOP　 COLLECTION　 BAG</span>
     </div>
     <PreviewArt template={template}/>
     <div className="bg-white px-3 pb-3 pt-2">
