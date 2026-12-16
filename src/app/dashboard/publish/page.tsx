@@ -44,16 +44,16 @@ export default function PublishPage() {
 
   const storefrontUrl = store ? `https://${rootDomain}/shop/${store.slug}` : "";
 
-  return <main className="mx-auto max-w-2xl px-6 py-12">
+  return <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-12">
     <Link href="/dashboard/preview" className="text-sm font-bold text-blue-700">← Back to preview</Link>
-    <h1 className="mt-7 text-3xl font-black">Publish your webshop</h1>
-    <p className="mt-3 leading-7 text-slate-600">Your template and products are ready. Publish your store when you are happy with how it looks. You can continue editing after it goes live.</p>
-    <div className="mt-8 rounded-2xl border bg-white p-6">
+    <h1 className="mt-5 text-2xl font-black sm:mt-7 sm:text-3xl">Publish your webshop</h1>
+    <p className="mt-3 text-sm leading-6 text-slate-600 sm:leading-7">Your template and products are ready. Publish your store when you are happy with how it looks. You can continue editing after it goes live.</p>
+    <div className="mt-6 rounded-2xl border bg-white p-4 sm:mt-8 sm:p-6">
       <div className="font-bold">Your customer-facing store address</div>
       {store ? <a href={storefrontUrl} target="_blank" rel="noreferrer" className="mt-2 block break-all text-sm font-semibold text-blue-700 underline">{storefrontUrl}</a> : <p className="mt-2 text-sm text-slate-500">Loading store details…</p>}
       <p className="mt-4 text-sm text-slate-600">Status: <span className="font-bold capitalize">{store?.status ?? "Loading"}</span></p>
       {store?.status !== "published" ? (
-        <button disabled={!store || busy} onClick={publish} className="mt-6 rounded-xl bg-blue-700 px-5 py-3 font-bold text-white disabled:opacity-40">
+        <button disabled={!store || busy} onClick={publish} className="mt-6 min-h-12 w-full rounded-xl bg-blue-700 px-5 py-3 font-bold text-white disabled:opacity-40 sm:w-auto">
           {busy ? "Publishing…" : "Publish webshop"}
         </button>
       ) : (
