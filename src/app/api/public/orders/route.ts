@@ -9,7 +9,7 @@ export async function POST(request:Request){
   const input=parsed.data;if(input.fulfillmentMethod==="delivery"&&!input.address.trim())return NextResponse.json({error:"Enter your delivery address."},{status:400});
   if(new Set(input.items.map(item=>item.productId)).size!==input.items.length)return NextResponse.json({error:"Invalid order items."},{status:400});
   const db=createAdminClient();const {data:result,error}=await db.rpc("create_public_order",{p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items});
-  if(error||!result?.length)return NextResponse.json({error:error?.message??"Could not create order."},{status:400});
-  return NextResponse.json({ok:true,orderNumber:result[0].order_number},{status:201});
+  if(error||!result?.length){console.error("[checkout] create_public_order failed",{code:error?.code,message:error?.message,details:error?.details,hint:error?.hint,storeId:input.storeId});return NextResponse.json({error:error?.message??"Could not create order. Please try again or contact the store."},{status:400});}
+  return NextResponse.json({ok:true,orderId:result[0].order_id,orderNumber:result[0].order_number,orderTotal:result[0].order_total},{status:201});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Order could not be placed."},{status:400});}
 }
