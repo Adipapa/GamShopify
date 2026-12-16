@@ -1,0 +1,46 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
+
+const schema = z.object({ orderId: z.string().uuid() });
+export async function POST(request: Request) {
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
+  if (!env.MODEMPAY_SECRET_KEY) return NextResponse.json({ error: "Online payments are not configured yet. Please contact the store." }, { status: 503 });
+  const admin = createAdminClient();
+  const { data: order } = await admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,customer_phone,total,currency,payment_status").eq("id", parsed.data.orderId).maybeSingle();
+  if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  if (order.payment_status === "paid") return NextResponse.json({ error: "This order is already paid." }, { status: 409 });
+  const { data: connection } = await admin.from("payment_connections").select("provider_account_ref,status").eq("store_id", order.store_id).eq("owner_id", order.owner_id).eq("provider", "modem_pay").maybeSingle();
+  if (!connection?.provider_account_ref || connection.status !== "connected") return NextResponse.json({ error: "This store has not connected its Modem Pay account yet. Choose another payment arrangement or contact the merchant." }, { status: 409 });
+
+  const response = await fetch(env.MODEMPAY_API_BASE_URL + "/payments", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY, "ModemPay-Account": connection.provider_account_ref, "Content-Type": "application/json" },
+    body: JSON.stringify({ data: {
+      amount: Number(order.total), currency: order.currency || "GMD",
+      customer_name: order.customer_name, customer_phone: order.customer_phone,
+      metadata: { order_id: order.id, order_number: order.order_number },
+      from_sdk: false
+    } }),
+    cache: "no-store"
+  });
+  const result = await response.json().catch(() => ({}));
+  const intent = result?.data;
+  if (!response.ok || !intent?.payment_intent_id || !intent?.payment_link) {
+    console.error("[modempay] payment creation failed", response.status, result);
+    return NextResponse.json({ error: result?.message || "Could not start the Modem Pay payment. Your order is saved; please try again or contact the store." }, { status: 502 });
+  }
+  const { error } = await admin.from("payments").insert({
+    owner_id: order.owner_id, store_id: order.store_id, order_id: order.id,
+    provider: "modem_pay", provider_reference: intent.payment_intent_id,
+    amount: order.total, currency: order.currency || "GMD", status: "pending"
+  });
+  if (error) {
+    console.error("[modempay] payment record failed", error);
+    return NextResponse.json({ error: "Payment was created but could not be linked to the order. Contact the store before paying again." }, { status: 500 });
+  }
+  await admin.from("orders").update({ payment_status: "pending" }).eq("id", order.id);
+  return NextResponse.json({ ok: true, paymentUrl: intent.payment_link, paymentIntentId: intent.payment_intent_id });
+}
