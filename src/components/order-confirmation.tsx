@@ -1,17 +1,96 @@
 "use client";
-import {useEffect,useState} from "react";
-import {CheckCircle2,ArrowRight,Copy,Loader2} from "lucide-react";
+
+import {useEffect,useRef,useState} from "react";
+import {toPng} from "html-to-image";
+import {CheckCircle2,ArrowRight,Copy,Loader2,Download} from "lucide-react";
+
 type Item={product_name:string;quantity:number;unit_price:number;line_total:number};
 type Order={id:string;order_number:string;customer_name:string;status:string;payment_status:string;fulfillment_method:string;total:number;currency:string;created_at:string;items:Item[]};
 type Data={order:Order;store:{name:string;slug:string;logo_url:string|null;theme:unknown}|null};
+
 export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNumber:string;token:string}){
- const [data,setData]=useState<Data|null>(null);const [error,setError]=useState("");
- useEffect(()=>{fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"}).then(async r=>{const b=await r.json();if(!r.ok)throw new Error(b.error||"Could not load order.");setData(b);}).catch(e=>setError(e.message));},[orderNumber,token]);
+ const [data,setData]=useState<Data|null>(null);
+ const [error,setError]=useState("");
+ const [downloading,setDownloading]=useState(false);
+ const [receiptError,setReceiptError]=useState("");
+ const receiptRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"})
+   .then(async r=>{const b=await r.json();if(!r.ok)throw new Error(b.error||"Could not load order.");setData(b);})
+   .catch(e=>setError(e.message));
+ },[orderNumber,token]);
  const theme=(data?.store?.theme&&typeof data.store.theme==="object"?data.store.theme:{}) as {primaryColor?:string;accentColor?:string};
- const primary=theme.primaryColor||"#0755e8";const accent=theme.accentColor||"#ff9f1c";
+ const primary=theme.primaryColor||"#0755e8";
+ const accent=theme.accentColor||"#ff9f1c";
  const money=(n:number)=>new Intl.NumberFormat("en-GM",{style:"currency",currency:data?.order.currency||"GMD"}).format(n);
+ const date=(value:string)=>new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
+ async function downloadReceipt(){
+  if(!receiptRef.current||!data)return;
+  setDownloading(true);setReceiptError("");
+  try{
+   const dataUrl=await toPng(receiptRef.current,{cacheBust:true,pixelRatio:2,backgroundColor:"#ffffff"});
+   const link=document.createElement("a");
+   link.download="Vendora-Receipt-"+data.order.order_number+".png";
+   link.href=dataUrl;link.click();
+  }catch{
+   setReceiptError("The receipt image could not be generated. Please try again or take a screenshot.");
+  }finally{setDownloading(false);}
+ }
  if(error)return <main className="mx-auto max-w-xl px-5 py-16 text-center"><h1 className="text-2xl font-black">We couldn't load this order</h1><p className="mt-3 text-slate-500">{error}</p><a className="mt-6 inline-block font-bold" href={"/shop/"+slug}>Return to store</a></main>;
  if(!data)return <main className="mx-auto max-w-xl px-5 py-16 text-center"><Loader2 className="mx-auto animate-spin"/><p className="mt-3 text-sm text-slate-500">Preparing your order confirmation…</p></main>;
- const {order,store}=data;const labels:Record<string,string>={pending:"Received",confirmed:"Confirmed",processing:"Being prepared",ready:"Ready for collection",out_for_delivery:"Out for delivery",completed:"Completed",cancelled:"Cancelled"};
- return <main className="min-h-screen bg-slate-50 px-4 py-10"><div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"><div className="px-6 py-9 text-center text-white sm:px-10" style={{backgroundColor:primary}}><div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15"><CheckCircle2 size={34}/></div><p className="mt-4 text-xs font-bold uppercase tracking-[.2em]" style={{color:accent}}>Order received</p><h1 className="mt-2 text-3xl font-black">Thank you, {order.customer_name.split(" ")[0]}.</h1><p className="mt-2 text-sm text-white/75">Your order has been sent to {store?.name||"the store"}.</p></div><div className="p-6 sm:p-9"><div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5"><div><p className="text-xs text-slate-500">Order number</p><p className="mt-1 text-xl font-black">{order.order_number}</p></div><button onClick={()=>navigator.clipboard.writeText(order.order_number)} className="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold"><Copy size={14}/> Copy number</button></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Order status</p><p className="mt-1 font-bold">{labels[order.status]||order.status}</p></div><div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Payment status</p><p className="mt-1 font-bold capitalize">{order.payment_status==="unpaid"?"Payment due":order.payment_status}</p></div></div><h2 className="mt-7 font-black">Order summary</h2><div className="mt-3 divide-y divide-slate-100">{order.items.map((item,i)=><div key={i} className="flex justify-between gap-4 py-3 text-sm"><div><p className="font-semibold">{item.product_name}</p><p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p></div><b className="shrink-0">{money(Number(item.line_total))}</b></div>)}</div><div className="flex justify-between border-t border-slate-200 pt-4 text-lg font-black"><span>Total</span><span>{money(Number(order.total))}</span></div>{order.payment_status!=="paid"&&<div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="font-bold">Payment arranged directly with the store</p><p className="mt-1 text-sm text-slate-500">Your order is recorded as unpaid. The merchant will contact you to confirm the order and arrange payment.</p></div>}<div className="mt-6 rounded-2xl bg-slate-50 p-4"><p className="font-bold">Keep this tracking link</p><p className="mt-1 text-sm text-slate-500">Use this private link anytime to check order and payment progress. Anyone with this link can view the order, so keep it private.</p><button onClick={()=>navigator.clipboard.writeText(window.location.href)} className="mt-3 text-sm font-bold" style={{color:primary}}>Copy tracking link</button></div><a href={"/shop/"+slug} className="mt-7 flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold" style={{borderColor:primary,color:primary}}>{store?.name||"Back to store"} <ArrowRight size={16}/></a></div></div></main>;
+ const {order,store}=data;
+ const labels:Record<string,string>={pending:"Received",confirmed:"Confirmed",processing:"Being prepared",ready:"Ready for collection",out_for_delivery:"Out for delivery",completed:"Completed",cancelled:"Cancelled"};
+ const fulfillment=order.fulfillment_method==="delivery"?"Delivery":"Collection";
+ return <main className="min-h-screen bg-slate-50 px-4 py-10">
+  <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+   <div className="px-6 py-9 text-center text-white sm:px-10" style={{backgroundColor:primary}}>
+    <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15"><CheckCircle2 size={34}/></div>
+    <p className="mt-4 text-xs font-bold uppercase tracking-[.2em]" style={{color:accent}}>Order received</p>
+    <h1 className="mt-2 text-3xl font-black">Thank you, {order.customer_name.split(" ")[0]}.</h1>
+    <p className="mt-2 text-sm text-white/75">Your order has been sent to {store?.name||"the store"}.</p>
+   </div>
+   <div className="p-6 sm:p-9">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
+     <div><p className="text-xs text-slate-500">Order number</p><p className="mt-1 text-xl font-black">{order.order_number}</p></div>
+     <button onClick={()=>navigator.clipboard.writeText(order.order_number)} className="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold"><Copy size={14}/> Copy number</button>
+    </div>
+    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+     <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Order status</p><p className="mt-1 font-bold">{labels[order.status]||order.status}</p></div>
+     <div className="rounded-2xl bg-slate-50 p-4"><p className="text-xs text-slate-500">Payment status</p><p className="mt-1 font-bold capitalize">{order.payment_status==="unpaid"?"Payment due":order.payment_status}</p></div>
+    </div>
+    <h2 className="mt-7 font-black">Order summary</h2>
+    <div className="mt-3 divide-y divide-slate-100">{order.items.map((item,i)=><div key={i} className="flex justify-between gap-4 py-3 text-sm"><div><p className="font-semibold">{item.product_name}</p><p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p></div><b className="shrink-0">{money(Number(item.line_total))}</b></div>)}</div>
+    <div className="flex justify-between border-t border-slate-200 pt-4 text-lg font-black"><span>Total</span><span>{money(Number(order.total))}</span></div>
+    {order.payment_status!=="paid"&&<div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="font-bold">Payment arranged directly with the store</p><p className="mt-1 text-sm text-slate-500">Your order is recorded as unpaid. The merchant will contact you to confirm the order and arrange payment.</p></div>}
+    <button type="button" onClick={downloadReceipt} disabled={downloading} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-black text-white shadow-sm transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60" style={{backgroundColor:primary}}>
+     {downloading?<Loader2 size={17} className="animate-spin"/>:<Download size={17}/>} {downloading?"Preparing receipt image…":"Download receipt as image"}
+    </button>
+    {receiptError&&<p role="alert" className="mt-2 text-center text-xs text-rose-600">{receiptError}</p>}
+    <div className="mt-6 rounded-2xl bg-slate-50 p-4"><p className="font-bold">Keep this tracking link</p><p className="mt-1 text-sm text-slate-500">Use this private link anytime to check order and payment progress. Anyone with this link can view the order, so keep it private.</p><button onClick={()=>navigator.clipboard.writeText(window.location.href)} className="mt-3 text-sm font-bold" style={{color:primary}}>Copy tracking link</button></div>
+    <a href={"/shop/"+slug} className="mt-7 flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold" style={{borderColor:primary,color:primary}}>{store?.name||"Back to store"} <ArrowRight size={16}/></a>
+   </div>
+  </div>
+  <div ref={receiptRef} aria-hidden="true" style={{position:"fixed",left:"-10000px",top:0,width:"720px",padding:"44px",background:"#ffffff",color:"#0f172a",fontFamily:"Arial, sans-serif"}}>
+   <div style={{borderBottom:"3px solid "+primary,paddingBottom:"24px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"24px"}}>
+    <div style={{display:"flex",alignItems:"center",gap:"18px",minWidth:0}}>
+     {store?.logo_url&&<img src={store.logo_url} crossOrigin="anonymous" alt="" style={{width:"112px",height:"72px",objectFit:"contain"}}/>}
+     <div><div style={{fontSize:"26px",fontWeight:800,color:primary}}>{store?.name||"Store"}</div><div style={{fontSize:"13px",color:"#64748b",marginTop:"5px"}}>Customer order receipt</div></div>
+    </div>
+    <div style={{textAlign:"right",flexShrink:0}}><div style={{fontSize:"12px",fontWeight:700,letterSpacing:"2px",color:accent}}>ORDER RECEIPT</div><div style={{fontSize:"20px",fontWeight:800,marginTop:"7px"}}>{order.order_number}</div></div>
+   </div>
+   <div style={{display:"flex",justifyContent:"space-between",gap:"24px",padding:"26px 0",borderBottom:"1px solid #e2e8f0"}}>
+    <div><div style={{fontSize:"11px",color:"#64748b",textTransform:"uppercase",letterSpacing:"1px"}}>Customer</div><div style={{fontSize:"17px",fontWeight:700,marginTop:"7px"}}>{order.customer_name}</div></div>
+    <div style={{textAlign:"right"}}><div style={{fontSize:"11px",color:"#64748b",textTransform:"uppercase",letterSpacing:"1px"}}>Date</div><div style={{fontSize:"15px",fontWeight:700,marginTop:"7px"}}>{date(order.created_at)}</div></div>
+   </div>
+   <div style={{padding:"24px 0"}}>
+    <div style={{fontSize:"12px",fontWeight:800,letterSpacing:"1.5px",color:primary,marginBottom:"14px"}}>ITEMS PURCHASED</div>
+    {order.items.map((item,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",gap:"20px",padding:"13px 0",borderBottom:"1px solid #f1f5f9",fontSize:"15px"}}><div><div style={{fontWeight:700}}>{item.product_name}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"5px"}}>Quantity: {item.quantity} × {money(Number(item.unit_price))}</div></div><div style={{fontWeight:700,whiteSpace:"nowrap"}}>{money(Number(item.line_total))}</div></div>)}
+   </div>
+   <div style={{borderTop:"2px solid "+primary,paddingTop:"20px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+    <div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div>
+    <div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div>
+   </div>
+   <div style={{marginTop:"30px",paddingTop:"18px",borderTop:"1px solid #e2e8f0",textAlign:"center",fontSize:"12px",color:"#64748b"}}>Thank you for shopping with {store?.name||"us"}. Powered by Vendora.</div>
+  </div>
+ </main>;
 }
