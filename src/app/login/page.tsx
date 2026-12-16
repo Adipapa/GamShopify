@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return <main className="min-h-screen bg-[#fffdf9] p-4 sm:p-7">
     <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[1.8rem] border border-[#e8edf6] bg-white shadow-[0_25px_80px_-35px_rgba(16,35,79,.35)] sm:min-h-[calc(100vh-3.5rem)] lg:grid-cols-[1.05fr_.95fr]">
       <section className="relative hidden min-h-[650px] overflow-hidden bg-[#10234f] lg:block">
-        <Image src={shopPhoto} alt="A welcoming modern retail store" fill priority unoptimized sizes="50vw" className="object-cover"/>
+        <div role="img" aria-label="A welcoming modern retail store" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${shopPhoto})` }}/>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0c1d43]/95 via-[#0c1d43]/25 to-[#0c1d43]/10"/>
         <Link href="/" className="absolute left-9 top-8 rounded-xl bg-white/95 px-3 py-1"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} className="h-12 w-auto object-contain"/></Link>
         <div className="absolute bottom-10 left-9 right-9 text-white"><p className="text-xs font-black uppercase tracking-[.2em] text-orange-300">Your business. Your brand.</p><h1 className="mt-3 max-w-lg text-4xl font-black leading-tight">Your online store is ready when you are.</h1><p className="mt-4 max-w-md text-sm leading-6 text-white/80">Log in to update your products, manage orders and keep your business moving.</p></div>
