@@ -48,22 +48,24 @@ function PreviewArt({ template }: { template: Template }) {
   </div>;
 }
 
-function MiniStorePreview({ template, selected }: { template: Template; selected: boolean }) {
+type PreviewProduct = { id: string; name: string; price: number; images: string[] | null };
+
+function MiniStorePreview({ template, selected, storeName, logo, products }: { template: Template; selected: boolean; storeName: string; logo: string; products: PreviewProduct[] }) {
   return <div className="relative overflow-hidden rounded-xl border border-black/10 bg-white shadow-inner">
     <div className="flex h-8 items-center justify-between px-3 text-[8px] font-semibold tracking-[.14em]" style={{background:template.background,color:template.primary}}>
-      <span className="font-black tracking-[.18em]">YOUR BRAND</span><span>SHOP　 COLLECTION　 BAG</span>
+      <span className="flex min-w-0 items-center gap-1.5 font-black tracking-[.08em]"><span className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded bg-white">{logo ? <img src={logo} alt="" className="h-full w-full object-contain"/> : <span className="text-[8px]">{storeName.slice(0,1).toUpperCase()}</span>}</span><span className="max-w-[95px] truncate">{storeName || "Your store"}}</span></span><span>SHOP　 COLLECTION　 BAG</span>
     </div>
     <PreviewArt template={template}/>
     <div className="bg-white px-3 pb-3 pt-2">
       <div className="mb-2 flex items-center justify-between"><span className="text-[8px] font-black tracking-[.16em] text-slate-800">FEATURED PICKS</span><span className="text-[7px] text-slate-400">VIEW ALL →</span></div>
-      <div className="grid grid-cols-3 gap-2">{[0,1,2].map((item) => <div key={item}><div className="h-12 rounded-md" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][item]}}/><div className="mt-1 h-1 w-4/5 rounded bg-slate-300"/><div className="mt-1 h-1 w-2/5 rounded" style={{background:template.accent}}/></div>)}</div>
+      <div className="grid grid-cols-3 gap-2">{[0,1,2].map((item) => { const product = products[item]; return <div key={product?.id ?? item} className="min-w-0"><div className="h-12 overflow-hidden rounded-md bg-slate-100">{product?.images?.[0] ? <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][item]}}/>}</div><div className="mt-1 truncate text-[7px] font-semibold text-slate-700">{product?.name ?? "Your product"}</div><div className="mt-1 text-[7px] font-black" style={{color:template.primary}}>{product ? Number(product.price).toFixed(2) : "Add products"}</div></div>; })}</div>
     </div>
     {selected && <span className="absolute right-2 top-2 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-black uppercase tracking-wider text-white shadow">Selected ✓</span>}
   </div>;
 }
 
-export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
-  storeId: string; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
+export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
+  storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
 }) {
   const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "atelier", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
@@ -154,7 +156,7 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
 
   return <section className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
     <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 p-6 sm:p-8">
-      <p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Six original storefront systems</p>
+      <p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Six original storefront systems</p><p className="mt-2 text-xs font-semibold text-slate-500">Previews use your store identity and up to three of your real products.</p>
       <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Choose the look that fits your business</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Every option changes the storefront composition—not just its colours. Preview the layout, campaign treatment and product presentation before choosing.</p>
       <div className="mt-5 flex flex-wrap items-center gap-2"><span className="text-xs font-bold uppercase tracking-wider text-slate-400">Selected design</span><span className="rounded-full px-3 py-1 text-xs font-bold" style={{background:active.accent+"30",color:active.primary}}>{active.name}</span></div>
@@ -163,7 +165,7 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
       {templates.map(item => {
         const chosen = template === item.id;
         return <button key={item.id} type="button" onClick={() => chooseTemplate(item.id)} aria-pressed={chosen} className={"group relative rounded-2xl border-2 p-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 " + (chosen ? "border-blue-600 bg-blue-50/40 shadow-lg shadow-blue-900/10" : "border-slate-200 bg-white hover:border-slate-400")}>
-          <MiniStorePreview template={chosen ? active : item} selected={chosen}/>
+          <MiniStorePreview template={chosen ? active : item} selected={chosen} storeName={storeName} logo={preview} products={products}/>
           <div className="px-2 pb-2 pt-4"><span className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:item.accent === "#E8FF3B" ? "#687700" : item.accent}}>{item.eyebrow}</span><div className="mt-1 flex items-center justify-between gap-2"><span className="text-base font-black text-slate-900">{item.name}</span><span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-black " + (chosen ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent")}>✓</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">{item.category}</p></div>
         </button>;
       })}
