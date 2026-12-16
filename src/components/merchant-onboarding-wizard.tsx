@@ -105,12 +105,12 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
   }
 
   return (
-    <section className="mt-8">
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <section className="mt-4 sm:mt-8">
+      <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
         <p className="text-sm font-semibold text-slate-600">Step {step + 1} of {steps.length}</p>
         <p className="text-sm font-bold text-blue-700">{Math.round(((step + 1) / steps.length) * 100)}% setup</p>
       </div>
-      <div className="mb-8 grid grid-cols-7 gap-1.5" aria-label="Store setup progress">
+      <div className="mb-5 grid grid-cols-7 gap-1.5 sm:mb-8" aria-label="Store setup progress">
         {steps.map((label, index) => (
           <button key={label} type="button" onClick={() => index < step && setStep(index)}
             title={label} aria-label={label} aria-current={step === index ? "step" : undefined}
@@ -118,7 +118,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         ))}
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Prepare your webshop</p>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">{steps[step]}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">Your progress is saved as you move through the setup. You can leave and continue later.</p>
@@ -220,15 +220,15 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         {error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
         {notice && <p role="status" className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
-          <button type="button" disabled={step === 0 || busy} onClick={() => setStep(current => current - 1)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 disabled:opacity-40">Back</button>
-          {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Saving…" : "Save and continue"}</button>}
-          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to products</button>}
-          {step === 2 && <button type="button" disabled={busy} onClick={() => void saveProgress(3)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to payments</button>}
-          {step === 3 && <button type="button" disabled={busy} onClick={() => void saveProgress(4)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Continue to delivery</button>}
-          {step === 4 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and continue</button>}
-          {step === 5 && <button type="button" disabled={busy} onClick={continueFromContact} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">Save and review</button>}
-          {step === 6 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Completing setup…" : "Complete store setup"}</button>}
+        <div className="mt-6 grid grid-cols-2 gap-2 border-t border-slate-100 pt-5 sm:mt-8 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:pt-6">
+          <button type="button" disabled={step === 0 || busy} onClick={() => setStep(current => current - 1)} className="min-h-12 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40 sm:w-auto">Back</button>
+          {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Saving…" : "Save and continue"}</button>}
+          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to products</button>}
+          {step === 2 && <button type="button" disabled={busy} onClick={() => void saveProgress(3)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to payments</button>}
+          {step === 3 && <button type="button" disabled={busy} onClick={() => void saveProgress(4)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to delivery</button>}
+          {step === 4 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and continue</button>}
+          {step === 5 && <button type="button" disabled={busy} onClick={continueFromContact} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and review</button>}
+          {step === 6 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Completing setup…" : "Complete store setup"}</button>}
         </div>
       </div>
       <p className="mt-5 text-center text-xs text-slate-400">You can update your products, design, payments and delivery settings at any time.</p>
