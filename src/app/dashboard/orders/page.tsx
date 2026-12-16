@@ -12,7 +12,8 @@ export default async function OrdersPage(){
  const orders=rows??[];
  const ids=orders.map(order=>order.id);
  const {data:items}=ids.length?await supabase.from("order_items").select("order_id,product_name,quantity,unit_price,line_total").in("order_id",ids):{data:[]};
- const grouped=(items??[]).reduce<Record<string,typeof items>>((acc,item)=>{(acc[item.order_id]??=[]).push(item);return acc;},{});
+ type OrderItem={order_id:string;product_name:string;quantity:number;unit_price:number;line_total:number};
+ const grouped=(items??[]).reduce<Record<string,OrderItem[]>>((acc,item)=>{(acc[item.order_id]??=[]).push(item);return acc;},{});
  const enriched=orders.map(order=>({...order,items:grouped[order.id]??[]}));
  return <main className="min-h-screen bg-[#f6f8fc] px-4 py-6 text-slate-900 sm:px-6 sm:py-9">
   <div className="mx-auto max-w-5xl">
