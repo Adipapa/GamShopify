@@ -6,7 +6,7 @@ import {CheckoutPage} from "@/components/checkout-page";
 export default async function ShopCheckout({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{productId?:string;quantity?:string;size?:string}>}){
  const {slug}=await params;const query=await searchParams;const supabase=await createClient();
  const {data:store}=await supabase.from("stores").select("id,name,slug,currency,theme").eq("slug",slug).eq("status","published").maybeSingle();if(!store)notFound();
- const {data:products}=await supabase.from("products").select("id,name,slug,price,stock_quantity,attributes").eq("store_id",store.id).eq("is_active",true);
+ const {data:products}=await supabase.from("products").select("id,name,slug,price,images,stock_quantity,attributes").eq("store_id",store.id).eq("is_active",true);
  const admin=createAdminClient();const {data:paymentConnection}=await admin.from("payment_connections").select("status,provider_account_ref").eq("store_id",store.id).eq("provider","modem_pay").maybeSingle();
  const paymentEnabled=paymentConnection?.status==="connected"&&!!paymentConnection.provider_account_ref;
  const product=query.productId?(products??[]).find(p=>p.id===query.productId):null;
