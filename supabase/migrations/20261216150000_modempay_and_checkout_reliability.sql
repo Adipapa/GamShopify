@@ -2,8 +2,8 @@
 create extension if not exists pgcrypto;
 
 alter table public.payment_connections drop constraint if exists payment_connections_provider_check;
-alter table public.payment_connections add constraint payment_connections_provider_check check (provider = 'modem_pay');
 update public.payment_connections set provider = 'modem_pay' where provider = 'wave';
+alter table public.payment_connections add constraint payment_connections_provider_check check (provider = 'modem_pay');
 alter table public.payments alter column provider set default 'modem_pay';
 
 -- Fix order-number generation without requiring pgcrypto on the function search path.
