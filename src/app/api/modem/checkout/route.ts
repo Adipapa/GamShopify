@@ -3,13 +3,13 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 
-const schema = z.object({ orderId: z.string().uuid() });
+const schema = z.object({ orderId: z.string().uuid(), trackingToken: z.string().regex(/^[a-f0-9]{64}$/i) });
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
   if (!env.MODEMPAY_SECRET_KEY) return NextResponse.json({ error: "Online payments are not configured yet. Please contact the store." }, { status: 503 });
   const admin = createAdminClient();
-  const { data: order } = await admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,customer_phone,total,currency,payment_status").eq("id", parsed.data.orderId).maybeSingle();
+  const { data: order } = await admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,customer_phone,total,currency,payment_status").eq("id", parsed.data.orderId).eq("tracking_token", parsed.data.trackingToken).maybeSingle();
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.payment_status === "paid") return NextResponse.json({ error: "This order is already paid." }, { status: 409 });
   const { data: existingPayment } = await admin.from("payments").select("provider_reference,payment_link,status").eq("order_id", order.id).eq("provider", "modem_pay").eq("status", "pending").maybeSingle();
