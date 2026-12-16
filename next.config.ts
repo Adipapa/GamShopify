@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,
-    remotePatterns: [{ protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-media/**" }]
+    remotePatterns: [
+      { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-media/**" },
+      { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-logos/**" }
+    ]
   },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
 };
