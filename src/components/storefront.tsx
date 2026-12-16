@@ -17,6 +17,8 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("featured");
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string}[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
@@ -69,7 +71,15 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const filteredProducts = products.filter(product => {
     const matchesSearch = !searchTerm.trim() || [product.name, product.description || "", productCategory(product)].join(" ").toLowerCase().includes(searchTerm.trim().toLowerCase());
     const matchesCategory = selectedCategory === "All" || productCategory(product).toLowerCase() === selectedCategory.toLowerCase();
-    return matchesSearch && matchesCategory;
+    const matchesStock = !inStockOnly || product.stock_quantity > 0;
+    return matchesSearch && matchesCategory && matchesStock;
+  });
+  const sortedProducts = [...filteredProducts].sort((a,b) => {
+    if (sortBy === "price-low") return Number(a.price) - Number(b.price);
+    if (sortBy === "price-high") return Number(b.price) - Number(a.price);
+    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "stock") return b.stock_quantity - a.stock_quantity;
+    return 0;
   });
   const whatsappNumber = (store.contact_phone || "").replace(/[^0-9]/g, "");
   const whatsappUrl = whatsappNumber ? "https://wa.me/" + (whatsappNumber.length === 7 ? "220" : "") + whatsappNumber : "";
@@ -124,9 +134,16 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
     })}
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-3 py-9 sm:px-5 sm:py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
       <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{ color: accent }}>{templateLabel}</p><h2 className={`mt-2 text-3xl sm:text-4xl ${isMinimal || isClassic ? "font-medium" : "font-black tracking-tight"}`}>{isMinimal ? "The essentials" : isClassic ? "The collection" : isBold ? "Shop the impact drop" : isElectric ? "Shop what’s new" : isMosaic ? "Explore the mosaic" : "Pieces worth keeping"}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">{isMinimal ? "A thoughtful selection for your everyday ritual." : isClassic ? "Timeless pieces selected with care." : "Find your next favourite from the latest collection."}</p></div><span className="text-xs text-slate-500 sm:text-sm">{filteredProducts.length} of {products.length} products</span></div>
-      <div className="mt-5"><label htmlFor="store-product-search" className="sr-only">Search products</label><input id="store-product-search" type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products, brands or categories…" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"/></div>
-      {availableCategories.length > 0 && <div className="mt-4 flex gap-2 overflow-x-auto pb-2">{["All", ...availableCategories].map(category => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition ${selectedCategory===category?"border-transparent text-white":"border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`} style={selectedCategory===category?{backgroundColor:primary}:undefined}>{category}</button>)}</div>}
-      {filteredProducts.length ? <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{filteredProducts.map((product,index) => {
+      <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <label htmlFor="store-product-search" className="sr-only">Search products</label>
+        <input id="store-product-search" type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products, brands or categories…" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"/>
+        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600"><span className="whitespace-nowrap">Sort by</span><select aria-label="Sort products" value={sortBy} onChange={event => setSortBy(event.target.value)} className="min-h-10 min-w-0 border-0 bg-transparent py-1 text-sm font-bold text-slate-900 outline-none"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option><option value="stock">Availability</option></select></label>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        {availableCategories.length > 0 ? <div className="flex max-w-full gap-2 overflow-x-auto pb-1">{["All", ...availableCategories].map(category => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${selectedCategory===category?"border-transparent text-white":"border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`} style={selectedCategory===category?{backgroundColor:primary}:undefined}>{category}</button>)}</div> : <span className="text-xs text-slate-500">Browse all products</span>}
+        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" checked={inStockOnly} onChange={event => setInStockOnly(event.target.checked)} className="h-4 w-4 rounded border-slate-300"/> In stock only</label>
+      </div>
+      {sortedProducts.length ? <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{sortedProducts.map((product,index) => {
         const hasSizes = hasProductSizes(product.attributes);
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
@@ -154,7 +171,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
             </div>
           </div>
         </article>;
-      })}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">{products.length ? "No products match your search or category." : "Products will appear here soon."}</p>}
+      })}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">{products.length ? "No products match these filters." : "Products will appear here soon."}</p>}
     </section>
     <section id="cart" className="px-5 py-14" style={{ backgroundColor: background }}><div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><h2 className="text-2xl font-black">Your cart</h2><span className="text-sm text-slate-500">{selected.reduce((sum,product)=>sum+cart[product.id],0)+sizedCart.reduce((sum,line)=>sum+line.quantity,0)} items</span></div>{(selected.length||sizedCart.length)?<>{selected.map(product=><div key={product.id} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} × {cart[product.id]}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*cart[product.id])}</b><button type="button" onClick={()=>setCart(current=>({...current,[product.id]:0}))} className="text-xs font-bold text-rose-600">Remove</button></div></div>)}{sizedCart.map((line,index)=>{const product=products.find(p=>p.id===line.productId);return product?<div key={product.id+"-"+line.size+"-"+index} className="mt-4 flex items-center justify-between gap-4 border-b pb-3 text-sm"><span className="font-semibold">{product.name} · Size {line.size} × {line.quantity}</span><div className="flex items-center gap-3"><b>{money(Number(product.price)*line.quantity)}</b><button type="button" onClick={()=>setSizedCart(current=>current.filter((_,i)=>i!==index))} className="text-xs font-bold text-rose-600">Remove</button></div></div>:null;})}</>:<p className="mt-4 text-sm text-slate-500">Your cart is empty. Add products to get started.</p>}<div className="mt-5 flex justify-between border-t pt-4 font-black"><span>Subtotal</span><span>{money(total)}</span></div><a href={"/shop/"+store.slug+"/checkout"} aria-disabled={!selected.length&&!sizedCart.length} onClick={event=>{if(!selected.length&&!sizedCart.length)event.preventDefault();}} className={`mt-5 block rounded-xl py-3 text-center font-bold text-white ${selected.length||sizedCart.length?"":"pointer-events-none opacity-40"}`} style={{backgroundColor:primary}}>Proceed to checkout</a>
     {whatsappUrl && <a href={whatsappUrl+"?text="+encodeURIComponent(cartWhatsappMessage)} target="_blank" rel="noreferrer" className="mt-3 block rounded-xl border-2 border-green-600 py-3 text-center font-bold text-green-700 hover:bg-green-50">Order via WhatsApp</a>}</div></section>
