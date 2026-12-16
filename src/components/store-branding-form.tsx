@@ -85,9 +85,11 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
     const next = templates.find(item => item.id === nextTemplate);
     if (!next) return;
     setTemplate(nextTemplate);
-    setPrimaryColor(next.primary);
-    setAccentColor(next.accent);
-    setBackgroundColor(next.background);
+    if (!logoPalette) {
+      setPrimaryColor(next.primary);
+      setAccentColor(next.accent);
+      setBackgroundColor(next.background);
+    }
   }
 
   function chooseLogo(file?: File) {
@@ -124,7 +126,7 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
         const primary = dark?.hex ?? vivid?.hex ?? "#10234f";
         const accent = vivid?.hex ?? "#f49a16";
-        setPrimaryColor(primary); setAccentColor(accent); setLogoPalette(true);
+        setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor("#fffdf9"); setLogoPalette(true);
       } catch { /* Keep the selected template palette if the image cannot be sampled. */ }
     };
     image.src = objectUrl;
