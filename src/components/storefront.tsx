@@ -7,10 +7,10 @@ type Product = { id: string; slug: string; name: string; description: string | n
 type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
-function hasProductSizes(attributes: unknown) {
+function hasProductOptions(attributes: unknown) {
   if (!attributes || typeof attributes !== "object") return false;
-  const sizes = (attributes as { sizes?: unknown }).sizes;
-  return Array.isArray(sizes) && sizes.length > 0;
+  const options = attributes as { sizes?: unknown; colors?: unknown };
+  return (Array.isArray(options.sizes) && options.sizes.length > 0) || (Array.isArray(options.colors) && options.colors.length > 0);
 }
 
 export function Storefront({ store, products, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
@@ -21,11 +21,11 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const [sortBy, setSortBy] = useState("featured");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string}[]>([]);
+  const [sizedCart, setSizedCart] = useState<{productId:string;quantity:number;size?:string;color?:string}[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
-  useEffect(() => { try { const cartKey = "vendora-cart-" + store.id; const legacyKey = "gamshopify-cart-" + store.id; const rawCart = localStorage.getItem(cartKey) ?? localStorage.getItem(legacyKey) ?? "[]"; if (!localStorage.getItem(cartKey) && localStorage.getItem(legacyKey)) localStorage.setItem(cartKey, rawCart); const saved = JSON.parse(rawCart); if (Array.isArray(saved)) { const mapped: Record<string,number> = {}; const sized = []; for (const line of saved) if (line && typeof line.productId === "string") { if (line.size) sized.push(line); else mapped[line.productId] = Math.min(30, Math.max(0, Number(line.quantity) || 0)); } setCart(mapped); setSizedCart(sized); } } catch {} setCartLoaded(true); }, [store.id]);
+  useEffect(() => { try { const cartKey = "vendora-cart-" + store.id; const legacyKey = "gamshopify-cart-" + store.id; const rawCart = localStorage.getItem(cartKey) ?? localStorage.getItem(legacyKey) ?? "[]"; if (!localStorage.getItem(cartKey) && localStorage.getItem(legacyKey)) localStorage.setItem(cartKey, rawCart); const saved = JSON.parse(rawCart); if (Array.isArray(saved)) { const mapped: Record<string,number> = {}; const sized = []; for (const line of saved) if (line && typeof line.productId === "string") { if (line.size || line.color) sized.push(line); else mapped[line.productId] = Math.min(30, Math.max(0, Number(line.quantity) || 0)); } setCart(mapped); setSizedCart(sized); } } catch {} setCartLoaded(true); }, [store.id]);
   useEffect(() => { if (cartLoaded) localStorage.setItem("vendora-cart-" + store.id, JSON.stringify([...Object.entries(cart).filter(([,q]) => q > 0).map(([productId,quantity]) => ({productId,quantity})), ...sizedCart])); }, [cart,sizedCart,cartLoaded,store.id]);
-  const selected = products.filter(product => !hasProductSizes(product.attributes) && (cart[product.id] ?? 0) > 0);
+  const selected = products.filter(product => !hasProductOptions(product.attributes) && (cart[product.id] ?? 0) > 0);
   const total = selected.reduce((sum, product) => sum + Number(product.price) * (cart[product.id] ?? 0), 0) + sizedCart.reduce((sum,line) => { const product=products.find(p=>p.id===line.productId); return sum+(product?Number(product.price)*line.quantity:0); },0);
   const theme = (store.theme && typeof store.theme === "object" ? store.theme : {}) as { template?: string; primaryColor?: string; accentColor?: string; backgroundColor?: string };
   const legacyTemplates: Record<string,string> = { modern:"lifestyle", minimal:"clean-commerce", classic:"atelier", bold:"impact" };
@@ -85,7 +85,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const whatsappNumber = (store.contact_phone || "").replace(/[^0-9]/g, "");
   const whatsappUrl = whatsappNumber ? "https://wa.me/" + (whatsappNumber.length === 7 ? "220" : "") + whatsappNumber : "";
   const money = (amount: number) => new Intl.NumberFormat("en-GM", { style: "currency", currency: store.currency }).format(amount);
-  const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
+  const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + (line.color ? " (Colour " + line.color + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
   const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
@@ -161,7 +161,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
         <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" checked={inStockOnly} onChange={event => setInStockOnly(event.target.checked)} className="h-4 w-4 rounded border-slate-300"/> In stock only</label>
       </div>
       {sortedProducts.length ? <div className={`mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-4 ${isMinimal ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" : isClassic ? "sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4" : isBold ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : isModern ? "sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3" : isElectric ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4"}`}>{sortedProducts.map((product,index) => {
-        const hasSizes = hasProductSizes(product.attributes);
+        const hasSizes = hasProductOptions(product.attributes);
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
         return <article key={product.id} className={`group min-w-0 overflow-hidden bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${isBold ? "rounded-md border-2 border-slate-950" : isMinimal ? "rounded-lg border border-slate-100 shadow-none" : isModern ? "rounded-2xl border-0 shadow-sm" : isElectric ? "rounded-2xl border-2 border-violet-100 shadow-md hover:border-violet-300" : isMosaic ? "rounded-xl border border-slate-200 shadow-sm" : "rounded-none border border-double border-stone-300"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`}>
