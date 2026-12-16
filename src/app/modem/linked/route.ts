@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const state = url.searchParams.get("state");
+  const accountId = url.searchParams.get("account_id");
+  const linkId = url.searchParams.get("link_id");
+  const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.redirect(new URL("/login", base));
+  if (!state || !accountId) return NextResponse.redirect(new URL("/dashboard/settings/payments?modem=not_linked", base));
+
+  const { data: store } = await supabase.from("stores").select("id").eq("id", state).eq("owner_id", user.id).maybeSingle();
+  if (!store) return NextResponse.redirect(new URL("/dashboard/settings/payments?modem=invalid", base));
+
+  const admin = createAdminClient();
+  const { error } = await admin.from("payment_connections").upsert({
+    owner_id: user.id, store_id: store.id, provider: "modem_pay",
+    provider_account_ref: accountId, status: "connected",
+    metadata: { link_id: linkId, mode: "live", linked_via: "return_url" }
+  }, { onConflict: "store_id,provider" });
+  if (error) {
+    console.error("[modempay] linked callback save failed", error);
+    return NextResponse.redirect(new URL("/dashboard/settings/payments?error=save_failed", base));
+  }
+  return NextResponse.redirect(new URL("/dashboard/settings/payments?modem=connected", base));
+}
