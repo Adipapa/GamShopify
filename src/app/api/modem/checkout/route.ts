@@ -12,6 +12,8 @@ export async function POST(request: Request) {
   const { data: order } = await admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,customer_phone,total,currency,payment_status").eq("id", parsed.data.orderId).maybeSingle();
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.payment_status === "paid") return NextResponse.json({ error: "This order is already paid." }, { status: 409 });
+  const { data: existingPayment } = await admin.from("payments").select("provider_reference,payment_link,status").eq("order_id", order.id).eq("provider", "modem_pay").eq("status", "pending").maybeSingle();
+  if (existingPayment?.payment_link) return NextResponse.json({ ok: true, paymentUrl: existingPayment.payment_link, paymentIntentId: existingPayment.provider_reference });
   const { data: connection } = await admin.from("payment_connections").select("provider_account_ref,status").eq("store_id", order.store_id).eq("owner_id", order.owner_id).eq("provider", "modem_pay").maybeSingle();
   if (!connection?.provider_account_ref || connection.status !== "connected") return NextResponse.json({ error: "This store has not connected its Modem Pay account yet. Choose another payment arrangement or contact the merchant." }, { status: 409 });
 
@@ -34,7 +36,7 @@ export async function POST(request: Request) {
   }
   const { error } = await admin.from("payments").insert({
     owner_id: order.owner_id, store_id: order.store_id, order_id: order.id,
-    provider: "modem_pay", provider_reference: intent.payment_intent_id,
+    provider: "modem_pay", provider_reference: intent.payment_intent_id, payment_link: intent.payment_link,
     amount: order.total, currency: order.currency || "GMD", status: "pending"
   });
   if (error) {
