@@ -76,6 +76,7 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
   const [preview, setPreview] = useState(initialLogo ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [logoPalette, setLogoPalette] = useState(false);
 
   const selectedTemplate = templates.find(item => item.id === template) ?? templates[0];
   const active = { ...selectedTemplate, primary: primaryColor, accent: accentColor, background: backgroundColor };
@@ -95,7 +96,38 @@ export function StoreBrandingForm({ storeId, initialTemplate, initialLogo, initi
     if (file.size > 2 * 1024 * 1024) { setError("Logo must be 2 MB or smaller."); return; }
     setError("");
     setLogo(file);
-    setPreview(URL.createObjectURL(file));
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    const image = new window.Image();
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 96; canvas.height = 96;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return;
+        context.drawImage(image, 0, 0, 96, 96);
+        const pixels = context.getImageData(0, 0, 96, 96).data;
+        const buckets = new Map<string, { count: number; r: number; g: number; b: number; saturation: number; brightness: number }>();
+        for (let i = 0; i < pixels.length; i += 16) {
+          const a = pixels[i + 3]; if (a < 150) continue;
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+          const max = Math.max(r,g,b), min = Math.min(r,g,b);
+          const saturation = max === 0 ? 0 : (max-min)/max;
+          const brightness = (r+g+b)/3;
+          const key = [Math.round(r/24)*24,Math.round(g/24)*24,Math.round(b/24)*24].join(",");
+          const item = buckets.get(key) ?? {count:0,r:0,g:0,b:0,saturation:0,brightness:0};
+          item.count++; item.r+=r; item.g+=g; item.b+=b; item.saturation+=saturation; item.brightness+=brightness;
+          buckets.set(key,item);
+        }
+        const colors = [...buckets.values()].map(v => ({...v, sat:v.saturation/v.count, bright:v.brightness/v.count, hex:"#"+[v.r/v.count,v.g/v.count,v.b/v.count].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("")}));
+        const vivid = colors.filter(v=>v.sat>.28 && v.bright>45 && v.bright<235).sort((a,b)=>(b.count*(b.sat+.15))-(a.count*(a.sat+.15)))[0];
+        const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
+        const primary = dark?.hex ?? vivid?.hex ?? "#10234f";
+        const accent = vivid?.hex ?? "#f49a16";
+        setPrimaryColor(primary); setAccentColor(accent); setLogoPalette(true);
+      } catch { /* Keep the selected template palette if the image cannot be sampled. */ }
+    };
+    image.src = objectUrl;
   }
 
   async function save() {
