@@ -172,7 +172,46 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         </div>;
       })}
     </div>
-    {expandedTemplate && (() => { const item = templates.find(value => value.id === expandedTemplate) ?? templates[0]; const expanded = { ...item, primary: primaryColor, accent: accentColor, background: backgroundColor }; return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-8" role="dialog" aria-modal="true" aria-label={item.name + " storefront preview"} onMouseDown={event => { if (event.target === event.currentTarget) setExpandedTemplate(null); }}><div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-white shadow-2xl"><div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white/95 px-5 py-4 backdrop-blur"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-blue-700">Full-size concept preview</p><h3 className="text-xl font-black text-slate-950">{item.name}</h3></div><button type="button" onClick={() => setExpandedTemplate(null)} className="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-xl font-bold text-slate-700 hover:bg-slate-200" aria-label="Close preview">×</button></div><div className="mx-auto max-w-4xl p-4 sm:p-8"><div className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg"><div className="flex items-center justify-between px-5 py-4" style={{background:expanded.background,color:expanded.primary}}><span className="flex items-center gap-3 font-black tracking-wide"><span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white">{preview ? <img src={preview} alt="" className="h-full w-full object-contain"/> : storeName.slice(0,1).toUpperCase()}</span>{storeName || "Your store"}</span><span className="hidden text-xs font-bold tracking-widest sm:block">SHOP　 COLLECTION　 ABOUT　 BAG</span><span className="text-xs font-bold sm:hidden">MENU　 BAG</span></div><div className="mx-auto max-w-3xl p-3 sm:p-6"><PreviewArt template={expanded}/></div><div className="px-4 pb-6 sm:px-6"><div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:expanded.primary}}>Curated for you</p><h4 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">Featured products</h4></div><span className="text-xs font-bold text-slate-500">VIEW ALL →</span></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">{[0,1,2].map(index => { const product = products[index]; return <div key={product?.id ?? index} className="min-w-0"><div className="aspect-square overflow-hidden rounded-xl bg-slate-100">{product?.images?.[0] ? <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][index]}}/>}</div><p className="mt-2 truncate text-sm font-semibold text-slate-800">{product?.name ?? "Your product"}</p><p className="mt-1 text-sm font-black" style={{color:expanded.primary}}>{product ? Number(product.price).toFixed(2) : "Add products"}</p></div>; })}</div></div></div><div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-5 sm:px-6"><p className="text-xs text-slate-500">Concept preview using your store identity and available products.</p><button type="button" onClick={() => { chooseTemplate(item.id); setExpandedTemplate(null); }} className="rounded-xl px-5 py-3 text-sm font-bold text-white" style={{background:expanded.primary}}>Choose {item.name}</button></div></div></div>; })()}
+    {expandedTemplate && (() => {
+      const item = templates.find(value => value.id === expandedTemplate) ?? templates[0];
+      const expanded = { ...item, primary: primaryColor, accent: accentColor, background: backgroundColor };
+      return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-8" role="dialog" aria-modal="true" aria-label={item.name + " storefront preview"} onMouseDown={event => { if (event.target === event.currentTarget) setExpandedTemplate(null); }}>
+          <div className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white/95 px-5 py-4 backdrop-blur">
+              <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-blue-700">Full-size concept preview</p><h3 className="text-xl font-black text-slate-950">{item.name}</h3></div>
+              <button type="button" onClick={() => setExpandedTemplate(null)} className="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-xl font-bold text-slate-700 hover:bg-slate-200" aria-label="Close preview">×</button>
+            </div>
+            <div className="mx-auto max-w-4xl p-4 sm:p-8">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg">
+                <div className="flex items-center justify-between px-5 py-4" style={{background:expanded.background,color:expanded.primary}}>
+                  <span className="flex items-center gap-3 font-black tracking-wide"><span className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-white">{preview ? <img src={preview} alt="" className="h-full w-full object-contain"/> : storeName.slice(0,1).toUpperCase()}</span>{storeName || "Your store"}</span>
+                  <span className="hidden text-xs font-bold tracking-widest sm:block">SHOP　 COLLECTION　 ABOUT　 BAG</span><span className="text-xs font-bold sm:hidden">MENU　 BAG</span>
+                </div>
+                <div className="mx-auto max-w-3xl p-3 sm:p-6"><PreviewArt template={expanded}/></div>
+                <div className="px-4 pb-6 sm:px-6">
+                  <div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:expanded.primary}}>Curated for you</p><h4 className="mt-1 text-xl font-black text-slate-900 sm:text-2xl">Featured products</h4></div><span className="text-xs font-bold text-slate-500">VIEW ALL →</span></div>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+                    {[0,1,2].map(index => {
+                      const product = products[index];
+                      return <div key={product?.id ?? index} className="min-w-0">
+                        <div className="aspect-square overflow-hidden rounded-xl bg-slate-100">{product?.images?.[0] ? <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][index]}}/>}</div>
+                        <p className="mt-2 truncate text-sm font-semibold text-slate-800">{product?.name ?? "Your product"}</p>
+                        <p className="mt-1 text-sm font-black" style={{color:expanded.primary}}>{product ? Number(product.price).toFixed(2) : "Add products"}</p>
+                      </div>;
+                    })}
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-slate-500">Concept preview using your store identity and available products.</p>
+                <button type="button" onClick={() => { chooseTemplate(item.id); setExpandedTemplate(null); }} className="rounded-xl px-5 py-3 text-sm font-bold text-white" style={{background:expanded.primary}}>Choose {item.name}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    })()}
     <div className="mx-4 mb-6 rounded-2xl border p-4 sm:mx-6 sm:p-5" style={{borderColor:active.accent+"88",background:active.background}}>
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:active.primary}}>Your chosen direction</p><h3 className="mt-1 text-lg font-black" style={{color:active.primary}}>{active.name}</h3><p className="mt-1 text-xs" style={{color:active.primary}}>Your colours will be applied to the live storefront, product pages and checkout.</p></div><div className="flex gap-1.5">{[primaryColor,accentColor,backgroundColor].map(color=><span key={color} className="h-7 w-7 rounded-full border border-black/10 shadow-sm" style={{background:color}}/>)}</div></div>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
