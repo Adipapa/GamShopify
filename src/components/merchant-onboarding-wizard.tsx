@@ -132,7 +132,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
               <input required minLength={3} maxLength={48} value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 font-normal" />
               <span className="break-all bg-slate-50 px-3 py-2 text-xs text-slate-600">/{slug || "your-store"}</span>
             </div>
-            <span className="mt-1 block text-xs font-normal text-slate-500">Your store will be available at https://{rootDomain}/store/{slug || "your-store"}.</span>
+            <span className="mt-1 block text-xs font-normal text-slate-500">Your store will be available at https://{rootDomain}/shop/{slug || "your-store"}.</span>
           </label>
           <label className="block text-sm font-bold">Business category
             <select required value={category} onChange={e => setCategory(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-normal">
