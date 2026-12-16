@@ -1,3 +1,36 @@
 export const dynamic = "force-dynamic";
-import Image from "next/image";import Link from "next/link";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";
-export default async function PaymentsSettings(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data:store}=await supabase.from("stores").select("id").eq("owner_id",user.id).maybeSingle();const {data:connection}=store?await supabase.from("payment_connections").select("status,provider_account_ref").eq("store_id",store.id).eq("owner_id",user.id).eq("provider","wave").maybeSingle():{data:null};return <main className="mx-auto max-w-2xl px-6 py-10"><Link href="/" aria-label="Vendora home" className="mb-6 inline-flex"><Image src="/images/vendorlogo.png" alt="Vendora" width={160} height={90} priority className="h-12 w-auto object-contain" /></Link><Link href="/dashboard" className="text-sm font-bold text-emerald-700">← Dashboard</Link><h1 className="mt-6 text-3xl font-black">Get paid with Wave</h1><p className="mt-3 leading-7 text-slate-600">Vendora is being prepared for Wave Business integration. You will connect your own approved Wave Business account so customer payments can be settled to your business.</p><div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><h2 className="font-extrabold">Wave Business</h2><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{connection?.status??"Not connected"}</span></div><p className="mt-3 text-sm leading-6 text-slate-600">Live connection is disabled until Wave confirms platform/sub-merchant eligibility and issues API credentials. Never enter your Wave PIN or password into Vendora.</p><button disabled className="mt-5 rounded-xl bg-slate-200 px-5 py-3 text-sm font-bold text-slate-500">Connect Wave — awaiting approval</button></div></main>}
+import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { env } from "@/lib/env";
+
+export default async function PaymentsSettings({searchParams}:{searchParams:Promise<{modem?:string;error?:string}>}) {
+  const params=await searchParams;
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)redirect("/login");
+  const {data:store}=await supabase.from("stores").select("id,name").eq("owner_id",user.id).maybeSingle();
+  const {data:connection}=store?await supabase.from("payment_connections").select("status,provider_account_ref,metadata").eq("store_id",store.id).eq("owner_id",user.id).eq("provider","modem_pay").maybeSingle():{data:null};
+  const ready=!!env.MODEMPAY_SECRET_KEY;
+  const connected=connection?.status==="connected"&&!!connection.provider_account_ref;
+  const message=params.modem==="connected"?"Your Modem Pay account is connected.":params.modem==="retry"?"The previous linking link may have expired. Generate a new one.":params.modem==="not_linked"?"The account was not linked. Please try again.":params.error==="not_configured"?"Vendora's Modem Pay server key has not been configured yet.":params.error==="link_failed"?"Modem Pay could not create a merchant linking link. Check platform approval and server logs.":params.error==="save_failed"?"The link was created but Vendora could not save its details. Contact support.":null;
+  return <main className="min-h-screen bg-[#fffdf9] px-5 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto max-w-3xl">
+      <Link href="/" aria-label="Vendora home" className="mb-6 inline-flex"><Image src="/images/vendorlogo.png" alt="Vendora" width={170} height={96} priority className="h-12 w-auto object-contain"/></Link>
+      <Link href="/dashboard" className="block text-sm font-bold text-[#0755e8]">← Dashboard</Link>
+      <p className="mt-7 text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Store payment settings</p>
+      <h1 className="mt-2 text-3xl font-black tracking-tight text-[#10234f] sm:text-4xl">Connect Modem Pay</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#68758d]">Link your own verified Modem Pay business account. Customer payments settle to your business account; Vendora receives only its approved platform fee.</p>
+      {message&&<div role="status" className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">{message}</div>}
+      <section className="mt-7 rounded-2xl border border-[#e2e9f5] bg-white p-5 shadow-sm sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#10234f] text-xl font-black text-white">M</div><div><h2 className="font-black text-[#10234f]">Modem Pay Platforms</h2><p className="text-xs text-[#758198]">Multi-merchant payment connection</p></div></div><span className={`rounded-full px-3 py-1.5 text-xs font-black ${connected?"bg-blue-50 text-blue-700":"bg-orange-50 text-orange-800"}`}>{connected?"Connected":connection?.status==="pending"?"Link pending":"Not connected"}</span></div>
+        <ul className="mt-6 space-y-3 text-sm text-[#52617b]"><li>✓ Wave, Afrimoney, QMoney, APS, Yonna and supported card methods.</li><li>✓ Your customers pay for orders from your storefront.</li><li>✓ Your funds settle to your own Modem Pay account.</li><li>✓ Vendora never holds your sales proceeds.</li></ul>
+        {connected?<div className="mt-6 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">Your shop is linked to a Modem Pay account. You can accept payments when the account is approved for live transactions.</div>:<form action="/api/modem/onboarding" method="post" className="mt-7"><button disabled={!ready} className="w-full rounded-xl bg-[#0755e8] px-5 py-4 text-sm font-black text-white shadow-lg shadow-blue-900/10 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">{ready?"Connect your Modem Pay account":"Payment integration awaiting server configuration"} →</button></form>}
+        {!ready&&<p className="mt-3 text-xs leading-5 text-[#8a94a8]">The platform API key must be added to Netlify environment variables before merchant linking can begin.</p>}
+        <p className="mt-5 text-xs leading-5 text-[#8993a6]">Vendora uses a secure Modem Pay authorisation page. Never share your Modem Pay password, PIN or API key with another merchant.</p>
+      </section>
+      <p className="mt-5 text-xs text-[#8993a6]">Need a Modem Pay account? <a href="https://merchant.modempay.com/" target="_blank" rel="noreferrer" className="font-bold text-[#0755e8] underline">Open Modem Pay</a>. Platform access must be approved by Modem Pay before live multi-merchant payments work.</p>
+    </div>
+  </main>;
+}
