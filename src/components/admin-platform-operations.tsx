@@ -13,7 +13,7 @@ export async function AdminPlatformOperations(){
   db.from("merchants").select("owner_id,business_name,phone,created_at").order("created_at",{ascending:false}).limit(3000),
   db.from("orders").select("id,store_id,owner_id,status,payment_status,created_at,total,currency").gte("created_at",since).limit(5000),
   db.from("subscriptions").select("id,owner_id,status").limit(5000),
-  db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at,settlement_note").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
+  db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,provider_fee_share_amount,vendora_net_commission_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at,settlement_note").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
   db.from("stores").select("id",{count:"exact",head:true})
  ]);
  const errors=[storesResult.error,merchantsResult.error,ordersResult.error,subscriptionsResult.error,paymentsResult.error,healthResult.error].filter(Boolean);
@@ -32,7 +32,7 @@ export async function AdminPlatformOperations(){
  const pendingSettlement=commissions.filter(p=>p.settlement_status!=="reconciled").length;
  const exceptions=commissions.filter(p=>p.settlement_status==="exception").length;
  const feeTotals=new Map<string,number>();
- for(const payment of commissions){const currency=payment.currency||"GMD";feeTotals.set(currency,(feeTotals.get(currency)??0)+Number(payment.platform_fee_amount||0));}
+ for(const payment of commissions){const currency=payment.currency||"GMD";feeTotals.set(currency,(feeTotals.get(currency)??0)+Number(payment.vendora_net_commission_amount||0));}
  const recent=commissions.slice(0,12);
  return <section id="platform-operations" className="mt-6 space-y-4">
   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -50,9 +50,9 @@ export async function AdminPlatformOperations(){
    {inactive.length?<div className="mt-3 divide-y divide-slate-100">{inactive.map(store=><div key={store.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold">{store.name}</p><p className="truncate text-xs text-slate-500">{merchantNames.get(store.owner_id)||store.owner_id.slice(0,8)} · /shop/{store.slug}</p></div><div className="text-right"><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">No recent orders</span><p className="mt-1 text-[10px] text-slate-400">Published {date(store.created_at)}</p></div></div>)}</div>:<p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">No older published stores without recent order activity were found.</p>}
   </div>
   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-   <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Marketplace finance</p><h3 className="mt-1 text-lg font-black">Order commission & settlement reconciliation</h3><p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">Only provider-confirmed paid order payments with a recorded commission amount are included. No commission is estimated from unpaid orders.</p></div><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">1.75% platform fee</span></div>
+   <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Marketplace finance</p><h3 className="mt-1 text-lg font-black">Order commission & settlement reconciliation</h3><p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">Only provider-confirmed paid order payments with provider-supplied fee and settlement data are included. Gross fee, provider share and Vendora net are kept separate; unpaid orders are excluded.</p></div><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">1.75% gross platform fee</span></div>
    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-    <div className="rounded-xl bg-emerald-50 p-3"><p className="text-[10px] font-bold uppercase text-emerald-800">Recorded commission</p><p className="mt-2 text-xl font-black text-emerald-950">{money(feeTotals.get("GMD")??0)}</p><p className="mt-1 text-[10px] text-emerald-800">{commissions.length} paid payments with fee data</p></div>
+    <div className="rounded-xl bg-emerald-50 p-3"><p className="text-[10px] font-bold uppercase text-emerald-800">Vendora net commission</p><p className="mt-2 text-xl font-black text-emerald-950">{money(feeTotals.get("GMD")??0)}</p><p className="mt-1 text-[10px] text-emerald-800">{commissions.length} paid payments with fee data</p></div>
     <div className="rounded-xl bg-amber-50 p-3"><p className="text-[10px] font-bold uppercase text-amber-800">Awaiting reconciliation</p><p className="mt-2 text-xl font-black text-amber-950">{pendingSettlement}</p></div>
     <div className="rounded-xl bg-rose-50 p-3"><p className="text-[10px] font-bold uppercase text-rose-800">Exceptions</p><p className="mt-2 text-xl font-black text-rose-950">{exceptions}</p></div>
     <div className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Paid subscription base</p><p className="mt-2 text-xl font-black">{paidSubs}</p><p className="mt-1 text-[10px] text-slate-500">Tracked separately</p></div>
