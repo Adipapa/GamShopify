@@ -79,7 +79,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const sortedProducts = [...filteredProducts].sort((a,b) => {
     if (sortBy === "price-low") return Number(a.price) - Number(b.price);
     if (sortBy === "price-high") return Number(b.price) - Number(a.price);
-    if (sortBy === "name") return a.name.localeCompare(b.name);\n    if (sortBy === "rating") return (productRatings[b.id]?.average ?? 0) - (productRatings[a.id]?.average ?? 0) || (productRatings[b.id]?.count ?? 0) - (productRatings[a.id]?.count ?? 0);
+    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "rating") return (productRatings[b.id]?.average ?? 0) - (productRatings[a.id]?.average ?? 0) || (productRatings[b.id]?.count ?? 0) - (productRatings[a.id]?.count ?? 0);
     if (sortBy === "stock") return b.stock_quantity - a.stock_quantity;
     return 0;
   });
@@ -164,7 +165,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       {sortedProducts.length ? <div className={`mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-4 ${isMinimal ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" : isClassic ? "sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4" : isBold ? "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : isModern ? "sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3" : isElectric ? "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4"}`}>{sortedProducts.map((product,index) => {
         const hasSizes = hasProductOptions(product.attributes);
         const inCart = cart[product.id] ?? 0;
-        const category = productCategory(product);\n        const rating = productRatings[product.id];
+        const category = productCategory(product);
+        const rating = productRatings[product.id];
         return <article key={product.id} className={`group min-w-0 overflow-hidden bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${isBold ? "rounded-md border-2 border-slate-950" : isMinimal ? "rounded-lg border border-slate-100 shadow-none" : isModern ? "rounded-2xl border-0 shadow-sm" : isElectric ? "rounded-2xl border-2 border-violet-100 shadow-md hover:border-violet-300" : isMosaic ? "rounded-xl border border-slate-200 shadow-sm" : "rounded-none border border-double border-stone-300"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`}>
           <div className="relative overflow-hidden bg-slate-100">
             <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block aspect-square w-full overflow-hidden">
@@ -173,7 +175,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
             <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
               {inCart > 0 && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-800 shadow-sm">In cart · {inCart}</span>}
               {product.stock_quantity <= 0 && <span className="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white">Sold out</span>}
-              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}\n              {(productRatings[product.id]?.average ?? 0) >= 4.5 && productRatings[product.id]?.count >= 2 && <span className="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black text-slate-950 shadow-sm">TOP RATED</span>}
+              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}
+              {(productRatings[product.id]?.average ?? 0) >= 4.5 && (productRatings[product.id]?.count ?? 0) >= 2 && <span className="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black text-slate-950 shadow-sm">TOP RATED</span>}
             </div>
             {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
           </div>
