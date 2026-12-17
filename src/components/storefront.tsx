@@ -165,9 +165,9 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
         return <article key={product.id} className={`group min-w-0 overflow-hidden bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${isBold ? "rounded-md border-2 border-slate-950" : isMinimal ? "rounded-lg border border-slate-100 shadow-none" : isModern ? "rounded-2xl border-0 shadow-sm" : isElectric ? "rounded-2xl border-2 border-violet-100 shadow-md hover:border-violet-300" : isMosaic ? "rounded-xl border border-slate-200 shadow-sm" : "rounded-none border border-double border-stone-300"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`}>
-          <div className="relative overflow-hidden bg-slate-50">
-            <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block">
-              {product.images?.[0] ? <Image src={product.images[0]} alt={product.name} width={900} height={900} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className={`${isMosaic && index === 0 ? "aspect-[2/1]" : isModern || isClassic ? "aspect-[4/5]" : "aspect-square"} w-full object-cover transition duration-500 group-hover:scale-[1.04]`} /> : <div className="grid aspect-square place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
+          <div className="relative overflow-hidden bg-slate-100">
+            <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block aspect-square w-full overflow-hidden">
+              {product.images?.[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
             </a>
             <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
               {inCart > 0 && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-800 shadow-sm">In cart · {inCart}</span>}
@@ -182,8 +182,8 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
               {product.stock_quantity > 5 && <span className="shrink-0 text-[10px] font-semibold text-emerald-700">In stock</span>}
             </div>
             <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight text-white" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : "font-semibold text-slate-900"}`}>{product.name}</a>
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3">
-              <div className="min-w-0"><p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Price</p><p className="mt-0.5 text-base font-black tracking-tight text-slate-950 sm:text-lg">{money(Number(product.price))}</p></div>
+            <div className={`mt-3 flex flex-wrap items-end justify-between gap-2 border-t pt-3 ${isBold ? "border-white/20" : "border-slate-100"}`}>
+              <div className="min-w-0"><p className={`text-[10px] font-medium uppercase tracking-wider ${isBold ? "text-white/60" : "text-slate-400"}`}>Price</p><p className={`mt-0.5 text-base font-black tracking-tight sm:text-lg ${isBold ? "text-white" : "text-slate-950"}`}>{money(Number(product.price))}</p></div>
               {hasSizes ? <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg px-3 py-2 text-[10px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Options</a> : <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:border-slate-400 sm:text-xs">Details</a>}
             </div>
           </div>
