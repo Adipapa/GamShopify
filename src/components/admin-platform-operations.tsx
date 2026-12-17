@@ -1,0 +1,63 @@
+import {createAdminClient} from "@/lib/supabase/admin";
+
+const money=(value:number,currency="GMD")=>new Intl.NumberFormat("en-GM",{style:"currency",currency}).format(value);
+const date=(value?:string|null)=>value?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium"}).format(new Date(value)):"—";
+const badge=(status:string)=>status==="reconciled"?"bg-emerald-50 text-emerald-700":status==="exception"?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-800";
+
+export async function AdminPlatformOperations(){
+ const db=createAdminClient();
+ const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
+ const [storesResult,merchantsResult,ordersResult,subscriptionsResult,paymentsResult,healthResult]=await Promise.all([
+  db.from("stores").select("id,owner_id,name,slug,status,created_at,updated_at").order("created_at",{ascending:false}).limit(3000),
+  db.from("merchants").select("owner_id,business_name,phone,created_at").order("created_at",{ascending:false}).limit(3000),
+  db.from("orders").select("id,store_id,owner_id,status,payment_status,created_at,total,currency").gte("created_at",since).limit(5000),
+  db.from("subscriptions").select("id,owner_id,status").limit(5000),
+  db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
+  db.from("stores").select("id",{count:"exact",head:true})
+ ]);
+ const errors=[storesResult.error,merchantsResult.error,ordersResult.error,subscriptionsResult.error,paymentsResult.error,healthResult.error].filter(Boolean);
+ const stores=storesResult.data??[],merchants=merchantsResult.data??[],orders=ordersResult.data??[],subscriptions=subscriptionsResult.data??[],commissions=paymentsResult.data??[];
+ const orderCounts=new Map<string,number>(),lastOrder=new Map<string,string>();
+ for(const order of orders){orderCounts.set(order.store_id,(orderCounts.get(order.store_id)??0)+1);const current=lastOrder.get(order.store_id);if(!current||new Date(order.created_at)>new Date(current))lastOrder.set(order.store_id,order.created_at);}
+ const merchantNames=new Map(merchants.map(m=>[m.owner_id,m.business_name||"Unnamed merchant"] as const));
+ const storeCounts=new Map<string,number>();
+ for(const store of stores)storeCounts.set(store.owner_id,(storeCounts.get(store.owner_id)??0)+1);
+ const activeStoreIds=new Set(stores.filter(s=>s.status==="published").map(s=>s.id));
+ const orders30=orders.length;
+ const activeMerchants30=new Set(orders.map(o=>o.owner_id)).size;
+ const inactive=stores.filter(store=>store.status==="published"&&new Date(store.created_at).getTime()<Date.now()-30*24*60*60*1000&&!lastOrder.has(store.id)).slice(0,10);
+ const paidSubs=subscriptions.filter(s=>s.status==="active").length;
+ const trialSubs=subscriptions.filter(s=>s.status==="trialing").length;
+ const pendingSettlement=commissions.filter(p=>p.settlement_status!=="reconciled").length;
+ const exceptions=commissions.filter(p=>p.settlement_status==="exception").length;
+ const feeTotals=new Map<string,number>();
+ for(const payment of commissions){const currency=payment.currency||"GMD";feeTotals.set(currency,(feeTotals.get(currency)??0)+Number(payment.platform_fee_amount||0));}
+ const recent=commissions.slice(0,12);
+ return <section id="platform-operations" className="mt-6 space-y-4">
+  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+   <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Operations</p><h2 className="mt-1 text-xl font-black">Platform activity & health</h2><p className="mt-1 text-xs text-slate-500">Merchant and store activity over the last 30 days.</p></div><span className={"rounded-full px-3 py-1.5 text-xs font-bold "+(errors.length?"bg-rose-50 text-rose-700":"bg-emerald-50 text-emerald-700")}>{errors.length?"Data check needs attention":"Database queries responding"}</span></div>
+   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {[["Published stores",activeStoreIds.size],["Orders · 30 days",orders30],["Active merchants · 30 days",activeMerchants30],["Paid subscriptions",paidSubs]].map(([label,value])=><div key={label} className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></div>)}
+   </div>
+   <div className="mt-4 grid gap-3 sm:grid-cols-2">
+    <div className="rounded-xl border border-slate-200 p-3"><p className="text-xs font-bold text-slate-800">Application data checks</p><p className="mt-1 text-xs text-slate-500">{errors.length?errors.map(e=>e?.message).join(" · "):"Stores, merchants, orders, subscriptions and commission records queried successfully."}</p></div>
+    <div className="rounded-xl border border-slate-200 p-3"><p className="text-xs font-bold text-slate-800">Subscription activity</p><p className="mt-1 text-xs text-slate-500">{trialSubs} active trials · {paidSubs} active paid subscriptions. Subscription income is shown separately in Subscription Financials.</p></div>
+   </div>
+  </div>
+  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+   <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-amber-700">Retention</p><h3 className="mt-1 text-lg font-black">Inactive published stores</h3><p className="mt-1 text-xs text-slate-500">Published stores older than 30 days with no order activity in the last 30 days.</p></div><span className="text-sm font-bold text-slate-600">{inactive.length} shown</span></div>
+   {inactive.length?<div className="mt-3 divide-y divide-slate-100">{inactive.map(store=><div key={store.id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold">{store.name}</p><p className="truncate text-xs text-slate-500">{merchantNames.get(store.owner_id)||store.owner_id.slice(0,8)} · /shop/{store.slug}</p></div><div className="text-right"><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">No recent orders</span><p className="mt-1 text-[10px] text-slate-400">Published {date(store.created_at)}</p></div></div>)}</div>:<p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">No older published stores without recent order activity were found.</p>}
+  </div>
+  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+   <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Marketplace finance</p><h3 className="mt-1 text-lg font-black">Order commission & settlement reconciliation</h3><p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">Only provider-confirmed paid order payments with a recorded commission amount are included. No commission is estimated from unpaid orders.</p></div><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">1.75% platform fee</span></div>
+   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="rounded-xl bg-emerald-50 p-3"><p className="text-[10px] font-bold uppercase text-emerald-800">Recorded commission</p><p className="mt-2 text-xl font-black text-emerald-950">{money(feeTotals.get("GMD")??0)}</p><p className="mt-1 text-[10px] text-emerald-800">{commissions.length} paid payments with fee data</p></div>
+    <div className="rounded-xl bg-amber-50 p-3"><p className="text-[10px] font-bold uppercase text-amber-800">Awaiting reconciliation</p><p className="mt-2 text-xl font-black text-amber-950">{pendingSettlement}</p></div>
+    <div className="rounded-xl bg-rose-50 p-3"><p className="text-[10px] font-bold uppercase text-rose-800">Exceptions</p><p className="mt-2 text-xl font-black text-rose-950">{exceptions}</p></div>
+    <div className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Paid subscription base</p><p className="mt-2 text-xl font-black">{paidSubs}</p><p className="mt-1 text-[10px] text-slate-500">Tracked separately</p></div>
+   </div>
+   <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 uppercase text-slate-500"><tr><th className="p-3">Provider reference</th><th className="p-3">Merchant</th><th className="p-3">Gross paid</th><th className="p-3">Vendora fee</th><th className="p-3">Merchant net</th><th className="p-3">Settlement</th><th className="p-3">Paid date</th></tr></thead><tbody className="divide-y divide-slate-100">{recent.map(p=><tr key={p.id}><td className="p-3 font-mono">{p.provider_reference||p.id.slice(0,8)}</td><td className="p-3">{merchantNames.get(p.owner_id)||p.owner_id.slice(0,8)}</td><td className="p-3 font-semibold">{money(Number(p.amount),p.currency)}</td><td className="p-3 font-semibold">{money(Number(p.platform_fee_amount),p.currency)}</td><td className="p-3">{p.merchant_net_amount===null?"—":money(Number(p.merchant_net_amount),p.currency)}</td><td className="p-3"><span className={"rounded-full px-2 py-1 font-bold "+badge(p.settlement_status)}>{p.settlement_status.replaceAll("_"," ")}</span>{p.provider_settlement_reference&&<p className="mt-1 font-mono text-[10px] text-slate-400">{p.provider_settlement_reference}</p>}</td><td className="p-3 text-slate-500">{date(p.paid_at)}</td></tr>)}</tbody></table>{!recent.length&&<p className="py-6 text-center text-sm text-slate-500">No provider-confirmed customer order payments with commission data yet. This will populate when the Modem Pay order-payment split flow is enabled and its webhook writes the settlement values.</p>}</div>
+   <p className="mt-3 text-[10px] leading-4 text-slate-500">A recorded fee is not proof of bank settlement. Reconciliation requires the provider settlement reference and confirmation against the Modem Pay settlement statement.</p>
+  </div>
+ </section>;
+}
