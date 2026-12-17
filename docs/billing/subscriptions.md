@@ -1,7 +1,7 @@
 # Monthly Subscription and Trial Model
 
 - Every new merchant receives a 14-day trial at account creation.
-- Plans are monthly and priced in GMD: Starter D300, Growth D750, Business D1,500.
+- Vendora has one public monthly subscription: Standard at D500 (GMD). It includes one store and up to 500 products. Legacy Starter, Growth and Business plan rows are inactive and retained only for historical invoice references.
 - The active plan catalogue is stored in `subscription_plans`; the admin dashboard reads the live catalogue rather than hard-coding prices.
 - Merchants select a plan and receive a Modem Pay hosted invoice. A subscription becomes active only after a verified `paymentrequest.success` webhook.
 - Renewals are monthly invoice payments. Do not describe this as automatic card or wallet debit: Modem Pay's current invoice-based subscription guidance uses a new invoice for each billing period.
