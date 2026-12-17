@@ -30,7 +30,7 @@ function SectionTitle({ eyebrow, title, count }: { eyebrow: string; title: strin
 }
 function Empty({ children }: { children: string }) { return <p className="px-4 py-8 text-center text-sm text-slate-500">{children}</p>; }
 function Table({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm">{children}</table></div>;
+  return <div className="overflow-x-auto"><table className="admin-data-table w-full min-w-[680px] text-left text-sm">{children}</table></div>;
 }
 
 export default async function AdminPage() {
@@ -85,7 +85,17 @@ export default async function AdminPage() {
     };
   });
 
-  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error].filter(Boolean);
+  const monthKeys = Array.from({length:12},(_,index)=>{const date=new Date(revenueSince);date.setMonth(revenueSince.getMonth()+index);return date.toISOString().slice(0,7);});
+  const monthLabels = monthKeys.map(key=>new Intl.DateTimeFormat("en-GB",{month:"short"}).format(new Date(key+"-01T12:00:00Z")));
+  const revenueByCurrency = new Map<string,Map<string,number>>();
+  for(const payment of revenueHistoryResult.data??[]){const currency=payment.currency||"GMD";const key=new Date(payment.paid_at??payment.created_at).toISOString().slice(0,7);if(!monthKeys.includes(key))continue;const monthly=revenueByCurrency.get(currency)??new Map<string,number>();monthly.set(key,(monthly.get(key)??0)+Number(payment.amount||0));revenueByCurrency.set(currency,monthly);}
+  const collectedByCurrency = new Map<string,number>();
+  for(const [currency,monthly] of revenueByCurrency)collectedByCurrency.set(currency,[...monthly.values()].reduce((sum,value)=>sum+value,0));
+  const unpaidByCurrency = new Map<string,number>();
+  for(const order of unpaidOrdersResult.data??[]){const currency=order.currency||"GMD";unpaidByCurrency.set(currency,(unpaidByCurrency.get(currency)??0)+Number(order.total||0));}
+  const revenueCurrencies = [...new Set([...collectedByCurrency.keys(),...unpaidByCurrency.keys()])];
+  const revenueCurrencyList = revenueCurrencies.length?revenueCurrencies:["GMD"];
+  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
     { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published`, icon: "S" },
@@ -102,20 +112,32 @@ export default async function AdminPage() {
       <div className="flex items-center gap-4"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} priority className="h-12 w-auto object-contain" /><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Platform control</p><h1 className="text-2xl font-black">Vendora Admin</h1></div></div>
       <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:block">{user.email}</span><Link href="/dashboard" className="rounded-xl border border-slate-200 px-4 py-2 font-semibold hover:bg-slate-50">Merchant dashboard</Link><form action="/auth/logout" method="post"><button className="font-semibold text-slate-600 hover:text-slate-900">Log out</button></form></div>
     </div></header>
-    <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black">Platform overview</h2><p className="mt-1 text-sm text-slate-500">Live totals and recent activity across all merchant accounts.</p></div><p className="text-xs text-slate-400">Updated {dateTime(new Date().toISOString())}</p></div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(card => <article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{card.label}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{card.icon}</span></div><p className="mt-3 text-3xl font-black tabular-nums">{card.value ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.note}</p></article>)}</div>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">{cards.map(card => <article key={card.label} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5"><div className="flex items-center justify-between gap-1"><p className="text-xs font-semibold text-slate-500 sm:text-sm">{card.label}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{card.icon}</span></div><p className="mt-3 break-words text-2xl font-black tabular-nums sm:text-3xl">{card.value ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.note}</p></article>)}</div>
+      <section id="revenue" className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
+        <SectionTitle eyebrow="Financial performance" title="Revenue analytics"/>
+        <p className="mb-4 text-xs leading-5 text-slate-500">Collected revenue is calculated only from payment records marked paid, using their paid date. Unpaid customer orders are shown separately and are not counted as revenue.</p>
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+          {revenueCurrencyList.map(currency=><article key={currency} className="rounded-xl bg-slate-50 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">Collected · {currency}</p><p className="mt-2 break-words text-xl font-black tabular-nums sm:text-2xl">{money(collectedByCurrency.get(currency)??0,currency)}</p><p className="mt-1 text-[10px] text-slate-500">{(revenueByCurrency.get(currency)?.size??0)} months with payments</p></article>)}
+          {revenueCurrencyList.map(currency=><article key={"unpaid-"+currency} className="rounded-xl bg-amber-50 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 sm:text-xs">Unpaid order value · {currency}</p><p className="mt-2 break-words text-xl font-black tabular-nums text-amber-950 sm:text-2xl">{money(unpaidByCurrency.get(currency)??0,currency)}</p><p className="mt-1 text-[10px] text-amber-800">Not collected revenue</p></article>)}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-black">Monthly payments collected</h3><span className="text-[10px] text-slate-400">Last 12 months · paid transactions only</span></div>
+        {revenueCurrencyList.map(currency=>{const monthly=revenueByCurrency.get(currency)??new Map<string,number>();const max=Math.max(1,...monthKeys.map(key=>monthly.get(key)??0));return <div key={"chart-"+currency} className="mt-4"><p className="mb-2 text-xs font-bold text-slate-600">{currency}</p><div className="grid h-36 grid-cols-12 items-end gap-1 sm:h-48 sm:gap-2">{monthKeys.map((key,index)=>{const value=monthly.get(key)??0;const height=value?Math.max(5,value/max*100):0;return <div key={key} className="flex h-full min-w-0 flex-col items-center justify-end gap-1" title={monthLabels[index]+": "+money(value,currency)}><div className="flex h-full w-full items-end"><div className="w-full rounded-t-md bg-emerald-500" style={{height:height+"%"}}/></div><span className="text-[9px] text-slate-400 sm:text-[10px]">{monthLabels[index]}</span></div>;})}</div></div>;})}
+        {revenueHistoryResult.error&&<p className="mt-3 text-xs text-rose-600">Revenue history could not be loaded.</p>}
+        {!revenueHistoryResult.error&&(revenueHistoryResult.data??[]).length===0&&<p className="mt-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">No paid payment records in the selected period. This is zero collected revenue, not missing sales data.</p>}
+      </section>
       {errors.length > 0 && <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some platform data could not be loaded. Check that all database migrations have been applied and that the related tables exist.</div>}
-      <nav className="mt-8 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-sm font-semibold">{[["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
+      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
 
       <AdminUserManagement initialUsers={adminUsers}/>
 
-      <section id="merchants" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle eyebrow="Accounts" title="Merchants" count={merchantsCount.count}/>
+      <section id="merchants" className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-8 sm:p-5"><SectionTitle eyebrow="Accounts" title="Merchants" count={merchantsCount.count}/>
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Business</th><th className="px-4 py-3">Account email</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Country</th><th className="px-4 py-3">Joined</th></tr></thead><tbody className="divide-y divide-slate-100">{(merchantsResult.data ?? []).map(m => <tr key={m.id}><td className="px-4 py-3 font-semibold text-slate-900">{m.business_name}</td><td className="px-4 py-3 text-slate-600">{merchantEmail(m.owner_id)}</td><td className="px-4 py-3 text-slate-600">{m.phone || "—"}</td><td className="px-4 py-3 text-slate-600">{m.country_code || "—"}</td><td className="px-4 py-3 text-slate-500">{dateTime(m.created_at)}</td></tr>)}</tbody></Table>
         {(merchantsResult.data ?? []).length === 0 && <Empty>No merchant profiles found.</Empty>}
       </section>
 
-      <section id="stores" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle eyebrow="Storefronts" title="Stores" count={storesCount.count}/>
+      <section id="stores" className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5"><SectionTitle eyebrow="Storefronts" title="Stores" count={storesCount.count}/>
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Store</th><th className="px-4 py-3">Owner</th><th className="px-4 py-3">Public URL</th><th className="px-4 py-3">Currency</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Created</th></tr></thead><tbody className="divide-y divide-slate-100">{(storesResult.data ?? []).map(s => <tr key={s.id}><td className="px-4 py-3 font-semibold">{s.name}</td><td className="px-4 py-3 text-slate-600">{merchantEmail(s.owner_id)}</td><td className="px-4 py-3"><a className="font-medium text-emerald-700 hover:underline" href={`/store/${s.slug}`} target="_blank" rel="noreferrer">/store/{s.slug}</a></td><td className="px-4 py-3 text-slate-600">{s.currency}</td><td className="px-4 py-3"><Status value={s.status}/></td><td className="px-4 py-3 text-slate-500">{dateTime(s.created_at)}</td></tr>)}</tbody></Table>
         {(storesResult.data ?? []).length === 0 && <Empty>No stores found.</Empty>}
       </section>
@@ -139,6 +161,22 @@ export default async function AdminPage() {
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Merchant</th><th className="px-4 py-3">Prompt</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th></tr></thead><tbody className="divide-y divide-slate-100">{(generationsResult.data ?? []).map(g => <tr key={g.id}><td className="px-4 py-3 text-slate-600">{merchantEmail(g.owner_id)}</td><td className="max-w-md px-4 py-3 text-slate-700"><span className="line-clamp-2">{g.prompt}</span></td><td className="px-4 py-3"><Status value={g.status}/></td><td className="px-4 py-3 text-slate-500">{dateTime(g.created_at)}</td></tr>)}</tbody></Table>
         {(generationsResult.data ?? []).length === 0 && <Empty>No AI generation records found.</Empty>}
       </section>
+      <style>{`
+        @media(max-width:640px){
+          .admin-data-table{display:block!important;min-width:0!important;width:100%}
+          .admin-data-table thead{display:none}
+          .admin-data-table tbody{display:grid;gap:10px}
+          .admin-data-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff}
+          .admin-data-table tbody td{display:flex;min-width:0;flex-direction:column;overflow-wrap:anywhere;border:0;padding:8px;font-size:12px}
+          .admin-data-table tbody td:before{margin-bottom:4px;color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+          #merchants .admin-data-table td:nth-child(1):before{content:"Business"}#merchants .admin-data-table td:nth-child(2):before{content:"Account email"}#merchants .admin-data-table td:nth-child(3):before{content:"Phone"}#merchants .admin-data-table td:nth-child(4):before{content:"Country"}#merchants .admin-data-table td:nth-child(5):before{content:"Joined"}
+          #stores .admin-data-table td:nth-child(1):before{content:"Store"}#stores .admin-data-table td:nth-child(2):before{content:"Owner"}#stores .admin-data-table td:nth-child(3):before{content:"Store URL"}#stores .admin-data-table td:nth-child(4):before{content:"Currency"}#stores .admin-data-table td:nth-child(5):before{content:"Status"}#stores .admin-data-table td:nth-child(6):before{content:"Created"}
+          #orders .admin-data-table td:nth-child(1):before{content:"Order"}#orders .admin-data-table td:nth-child(2):before{content:"Customer"}#orders .admin-data-table td:nth-child(3):before{content:"Merchant"}#orders .admin-data-table td:nth-child(4):before{content:"Order value"}#orders .admin-data-table td:nth-child(5):before{content:"Order status"}#orders .admin-data-table td:nth-child(6):before{content:"Payment status"}#orders .admin-data-table td:nth-child(7):before{content:"Date"}
+          #subscriptions .admin-data-table td:nth-child(1):before{content:"Merchant"}#subscriptions .admin-data-table td:nth-child(2):before{content:"Plan"}#subscriptions .admin-data-table td:nth-child(3):before{content:"Status"}#subscriptions .admin-data-table td:nth-child(4):before{content:"Trial ends"}#subscriptions .admin-data-table td:nth-child(5):before{content:"Period ends"}
+          #payments .admin-data-table td:nth-child(1):before{content:"Reference"}#payments .admin-data-table td:nth-child(2):before{content:"Merchant"}#payments .admin-data-table td:nth-child(3):before{content:"Provider"}#payments .admin-data-table td:nth-child(4):before{content:"Amount"}#payments .admin-data-table td:nth-child(5):before{content:"Status"}#payments .admin-data-table td:nth-child(6):before{content:"Date"}
+          #ai-activity .admin-data-table td:nth-child(1):before{content:"Merchant"}#ai-activity .admin-data-table td:nth-child(2):before{content:"Prompt"}#ai-activity .admin-data-table td:nth-child(3):before{content:"Status"}#ai-activity .admin-data-table td:nth-child(4):before{content:"Date"}
+        }
+      `}</style>
       <footer className="py-8 text-center text-xs text-slate-400">Vendora platform administration · Restricted access</footer>
     </div>
   </main>;
