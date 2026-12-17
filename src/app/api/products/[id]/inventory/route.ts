@@ -10,7 +10,8 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
  if(body.variantStock!==undefined){
   const map=body.variantStock;if(!map||typeof map!=="object"||Array.isArray(map))return NextResponse.json({error:"Invalid variant stock."},{status:400});
   const entries=Object.entries(map as Record<string,unknown>);
-  if(!entries.length||entries.length>900||entries.some(([,value])=>!Number.isInteger(value)||Number(value)<0||Number(value)>10000000))return NextResponse.json({error:"Enter valid whole-number quantities for every variant."},{status:400});
+  const existingMap=attrs.stockByVariant&&typeof attrs.stockByVariant==="object"?attrs.stockByVariant as Record<string,unknown>:{};
+  if(!entries.length||entries.length!==Object.keys(existingMap).length||Object.keys(existingMap).some(key=>!Object.prototype.hasOwnProperty.call(map,key))||entries.length>900||entries.some(([,value])=>!Number.isInteger(value)||Number(value)<0||Number(value)>10000000)||entries.reduce((sum,[,value])=>sum+Number(value),0)>10000000)return NextResponse.json({error:"Enter valid whole-number quantities for every variant."},{status:400});
   const total=entries.reduce((sum,[,value])=>sum+Number(value),0);
   const {error}=await supabase.from("products").update({stock_quantity:total,attributes:{...attrs,stockByVariant:Object.fromEntries(entries)}}).eq("id",id).eq("owner_id",user.id);
   if(error)return NextResponse.json({error:"Could not update variant stock."},{status:500});
