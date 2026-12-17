@@ -6,7 +6,8 @@ import Image from "next/image";
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ProductRating = { average: number; count: number };
 type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
-type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[] };
+type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
 function hasProductOptions(attributes: unknown) {
   if (!attributes || typeof attributes !== "object") return false;
@@ -125,7 +126,16 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       const sectionProducts = Array.isArray(section.productIds) ? products.filter(product => section.productIds!.includes(product.id)) : products.slice(0,4);
       const isBanner = section.type === "image_banner" || section.type === "promo";
       return <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-8 sm:py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("content-" + index)}`}>
-        {["collections","categories"].includes(section.type) ? <div className="rounded-3xl bg-slate-50 p-5 sm:p-8">
+        {section.type === "product_collections" ? <div>
+          <div className="mb-5"><p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>Curated edits</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{section.heading ?? "Shop our collections"}</h2>{section.subheading && <p className="mt-2 text-sm text-slate-500">{section.subheading}</p>}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{(section.groups ?? []).filter(group => editorMode || group.productIds.some(id => products.some(product => product.id === id))).map(group => {
+            const groupProducts = group.productIds.map(id => products.find(product => product.id === id)).filter((product): product is Product => Boolean(product)).slice(0,4);
+            return <article key={group.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1">{groupProducts.length ? groupProducts.slice(0,4).map(product => <a key={product.id} href={"/shop/"+store.slug+"/"+product.slug} className="relative aspect-square overflow-hidden rounded-lg bg-white">{product.images?.[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 45vw, 20vw" className="object-cover"/> : <span className="grid h-full place-items-center text-xs text-slate-400">Product</span>}</a>) : <div className="col-span-2 grid aspect-[2/1] place-items-center text-xs text-slate-400">Select products for this collection</div>}</div>
+              <div className="p-4"><h3 className="font-black text-slate-900">{group.name}</h3>{group.description && <p className="mt-1 text-sm text-slate-500">{group.description}</p>}<p className="mt-2 text-xs font-semibold" style={{color:primary}}>{groupProducts.length} {groupProducts.length===1?"product":"products"}</p></div>
+            </article>;
+          })}</div>
+        </div> : ["collections","categories"].includes(section.type) ? <div className="rounded-3xl bg-slate-50 p-5 sm:p-8">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>Explore</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{section.heading ?? "Shop by collection"}</h2><p className="mt-2 text-sm text-slate-500">{section.subheading ?? "Find the right picks for you."}</p></div><a href="#products" className="text-sm font-bold" style={{color:primary}}>View all →</a></div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{(section.items && Array.isArray(section.items) ? section.items as string[] : ["New arrivals","Best sellers","Everyday essentials"]).slice(0,6).map((label,i)=><a key={label} href="#products" className="flex min-h-28 items-end rounded-2xl p-4 text-base font-black text-white shadow-sm transition hover:-translate-y-1 sm:min-h-36 sm:p-5 sm:text-lg" style={{background:"linear-gradient(135deg, "+(i%2?accent:primary)+", #0f172a)"}}>{label}</a>)}</div>
         </div> : ["hot_sales","featured_products"].includes(section.type) ? <div>
