@@ -1,4 +1,5 @@
 import {createAdminClient} from "@/lib/supabase/admin";
+import {CommissionReconciliation} from "@/components/commission-reconciliation";
 
 const money=(value:number,currency="GMD")=>new Intl.NumberFormat("en-GM",{style:"currency",currency}).format(value);
 const date=(value?:string|null)=>value?new Intl.DateTimeFormat("en-GB",{dateStyle:"medium"}).format(new Date(value)):"—";
@@ -12,7 +13,7 @@ export async function AdminPlatformOperations(){
   db.from("merchants").select("owner_id,business_name,phone,created_at").order("created_at",{ascending:false}).limit(3000),
   db.from("orders").select("id,store_id,owner_id,status,payment_status,created_at,total,currency").gte("created_at",since).limit(5000),
   db.from("subscriptions").select("id,owner_id,status").limit(5000),
-  db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
+  db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at,settlement_note").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
   db.from("stores").select("id",{count:"exact",head:true})
  ]);
  const errors=[storesResult.error,merchantsResult.error,ordersResult.error,subscriptionsResult.error,paymentsResult.error,healthResult.error].filter(Boolean);
@@ -56,7 +57,7 @@ export async function AdminPlatformOperations(){
     <div className="rounded-xl bg-rose-50 p-3"><p className="text-[10px] font-bold uppercase text-rose-800">Exceptions</p><p className="mt-2 text-xl font-black text-rose-950">{exceptions}</p></div>
     <div className="rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-bold uppercase text-slate-500">Paid subscription base</p><p className="mt-2 text-xl font-black">{paidSubs}</p><p className="mt-1 text-[10px] text-slate-500">Tracked separately</p></div>
    </div>
-   <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-slate-50 uppercase text-slate-500"><tr><th className="p-3">Provider reference</th><th className="p-3">Merchant</th><th className="p-3">Gross paid</th><th className="p-3">Vendora fee</th><th className="p-3">Merchant net</th><th className="p-3">Settlement</th><th className="p-3">Paid date</th></tr></thead><tbody className="divide-y divide-slate-100">{recent.map(p=><tr key={p.id}><td className="p-3 font-mono">{p.provider_reference||p.id.slice(0,8)}</td><td className="p-3">{merchantNames.get(p.owner_id)||p.owner_id.slice(0,8)}</td><td className="p-3 font-semibold">{money(Number(p.amount),p.currency)}</td><td className="p-3 font-semibold">{money(Number(p.platform_fee_amount),p.currency)}</td><td className="p-3">{p.merchant_net_amount===null?"—":money(Number(p.merchant_net_amount),p.currency)}</td><td className="p-3"><span className={"rounded-full px-2 py-1 font-bold "+badge(p.settlement_status)}>{p.settlement_status.replaceAll("_"," ")}</span>{p.provider_settlement_reference&&<p className="mt-1 font-mono text-[10px] text-slate-400">{p.provider_settlement_reference}</p>}</td><td className="p-3 text-slate-500">{date(p.paid_at)}</td></tr>)}</tbody></table>{!recent.length&&<p className="py-6 text-center text-sm text-slate-500">No provider-confirmed customer order payments with commission data yet. This will populate when the Modem Pay order-payment split flow is enabled and its webhook writes the settlement values.</p>}</div>
+   <CommissionReconciliation payments={recent} merchantNames={Object.fromEntries(merchantNames)}/>
    <p className="mt-3 text-[10px] leading-4 text-slate-500">A recorded fee is not proof of bank settlement. Reconciliation requires the provider settlement reference and confirmation against the Modem Pay settlement statement.</p>
   </div>
  </section>;
