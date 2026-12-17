@@ -1,7 +1,27 @@
 export const dynamic = "force-dynamic";
+import type { Metadata } from "next";
 import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {Storefront} from "@/components/storefront";
+
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
+  const {slug}=await params;
+  const db=await createClient();
+  const {data:store}=await db.from("stores").select("name,slug,description,category,logo_url,content").eq("slug",slug).eq("status","published").maybeSingle();
+  if(!store)return {title:"Store not found"};
+  const content=(store.content&&typeof store.content==="object"?store.content:{}) as {heroImage?:string};
+  const description=(store.description||"Shop products from "+store.name+" on Vendora.").slice(0,300);
+  const url="https://"+rootDomain+"/shop/"+store.slug;
+  const image=content.heroImage||store.logo_url;
+  return {
+    title:store.name,
+    description,
+    alternates:{canonical:url},
+    openGraph:{type:"website",siteName:"Vendora",title:store.name,description,url,images:image?[{url:image,alt:store.name+" storefront"}]:[]},
+    twitter:{card:image?"summary_large_image":"summary",title:store.name,description,images:image?[image]:[]}
+  };
+}
 export default async function PublicStore({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;const supabase=await createClient();
  const {data:store}=await supabase.from("stores").select("id,owner_id,name,slug,description,category,contact_phone,delivery_enabled,pickup_enabled,business_address,currency,theme,content,logo_url").eq("slug",slug).eq("status","published").maybeSingle();
