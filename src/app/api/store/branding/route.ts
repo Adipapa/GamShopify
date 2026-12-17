@@ -6,9 +6,7 @@ const templates = {
  impact:{template:"impact",primaryColor:"#111111",accentColor:"#E8FF3B",backgroundColor:"#F5F5F2",fontStyle:"display"},
  "clean-commerce":{template:"clean-commerce",primaryColor:"#193A35",accentColor:"#B6D9C8",backgroundColor:"#F7FAF8",fontStyle:"clean"},
  lifestyle:{template:"lifestyle",primaryColor:"#263B32",accentColor:"#D7A76D",backgroundColor:"#F3F0E8",fontStyle:"editorial"},
- electric:{template:"electric",primaryColor:"#3513A6",accentColor:"#FF6B35",backgroundColor:"#F7F3FF",fontStyle:"display"},
- mosaic:{template:"mosaic",primaryColor:"#24344A",accentColor:"#E6A84A",backgroundColor:"#F4F5F7",fontStyle:"modern"},
- atelier:{template:"atelier",primaryColor:"#49313A",accentColor:"#C6A27E",backgroundColor:"#FBF6F0",fontStyle:"serif"}
+ electric:{template:"electric",primaryColor:"#3513A6",accentColor:"#FF6B35",backgroundColor:"#F7F3FF",fontStyle:"display"}
 } as const;
 
 export async function POST(request:Request){
