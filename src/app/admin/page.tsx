@@ -40,12 +40,16 @@ export default async function AdminPage() {
   if (!user.email || !platformAdminEmails.includes(user.email.toLowerCase())) redirect("/dashboard");
 
   const admin = createAdminClient();
+  const revenueSince = new Date();
+  revenueSince.setDate(1);
+  revenueSince.setMonth(revenueSince.getMonth() - 11);
+  revenueSince.setHours(0,0,0,0);
   const [
     merchantsCount, storesCount, publishedCount, ordersCount, pendingOrdersCount,
     productsCount, customersCount, subscriptionsCount, activeSubscriptionsCount,
     paymentsCount, paidPaymentsCount, generationsCount,
     merchantsResult, storesResult, ordersResult, subscriptionsResult, paymentsResult, generationsResult,
-    usersResult
+    usersResult, revenueHistoryResult, unpaidOrdersResult
   ] = await Promise.all([
     admin.from("merchants").select("*", { count: "exact", head: true }),
     admin.from("stores").select("*", { count: "exact", head: true }),
@@ -65,7 +69,9 @@ export default async function AdminPage() {
     admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_ends_at,current_period_end,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("payments").select("id,owner_id,store_id,order_id,amount,currency,status,provider,provider_reference,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("ai_generations").select("id,owner_id,store_id,status,prompt,created_at").order("created_at", { ascending: false }).limit(8),
-    admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
+    admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+    admin.from("payments").select("amount,currency,status,paid_at,created_at").eq("status","paid").gte("paid_at",revenueSince.toISOString()).order("paid_at",{ascending:true}).limit(5000),
+    admin.from("orders").select("total,currency").eq("payment_status","unpaid").neq("status","cancelled").limit(5000)
   ]);
 
   const userEmails = new Map<string, string>((usersResult.data?.users ?? []).map(account => [account.id, account.email ?? "No email"] as const));
