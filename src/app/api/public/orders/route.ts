@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {randomBytes} from "node:crypto";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
+import webpush from "web-push";
 const schema=z.object({storeId:z.string().uuid(),customerName:z.string().trim().min(2).max(100),customerPhone:z.string().trim().min(6).max(30),address:z.string().max(500).optional().default(""),fulfillmentMethod:z.enum(["delivery","pickup"]),items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30),size:z.string().trim().min(1).max(40).optional(),color:z.string().trim().min(1).max(40).optional()})).min(1).max(30)});
 export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json().catch(()=>null));
@@ -15,6 +16,21 @@ export async function POST(request:Request){
   const trackingToken=randomBytes(32).toString("hex");
   const {error:tokenError}=await db.from("orders").update({tracking_token:trackingToken}).eq("id",result[0].order_id);
   if(tokenError){console.error("[checkout] tracking token save failed",tokenError);return NextResponse.json({error:"Your order was created, but its tracking link could not be prepared. Contact the store with order "+result[0].order_number+"."},{status:500});}
+  const {data:store}=await db.from("stores").select("owner_id,name").eq("id",input.storeId).maybeSingle();
+  if(store){
+   const title="New order "+result[0].order_number;
+   const body=input.customerName+" placed an order · "+new Intl.NumberFormat("en-GM",{style:"currency",currency:"GMD"}).format(Number(result[0].order_total||0));
+   const {error:noticeError}=await db.from("merchant_notifications").insert({owner_id:store.owner_id,store_id:input.storeId,order_id:result[0].order_id,title,body,href:"/dashboard/orders"});
+   if(noticeError)console.error("[notifications] could not save order alert",noticeError);
+   const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,privateKey=process.env.VAPID_PRIVATE_KEY;
+   if(publicKey&&privateKey){
+    try{
+     webpush.setVapidDetails(process.env.VAPID_SUBJECT||"mailto:support@vendora.gm",publicKey,privateKey);
+     const {data:subs}=await db.from("merchant_push_subscriptions").select("id,subscription").eq("owner_id",store.owner_id);
+     await Promise.all((subs??[]).map(async sub=>{try{await webpush.sendNotification(sub.subscription as webpush.PushSubscription,JSON.stringify({title,body,url:"/dashboard/orders",tag:"order-"+result[0].order_id}));}catch(error){const status=(error as {statusCode?:number})?.statusCode;if(status===404||status===410)await db.from("merchant_push_subscriptions").delete().eq("id",sub.id);else console.error("[notifications] push delivery failed",error);}}));
+    }catch(error){console.error("[notifications] push setup failed",error);}
+   }
+  }
   return NextResponse.json({ok:true,orderId:result[0].order_id,orderNumber:result[0].order_number,orderTotal:result[0].order_total,trackingToken},{status:201});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Order could not be placed."},{status:400});}
 }
