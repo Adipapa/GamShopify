@@ -6,7 +6,7 @@ const date = (value?: string | null) => value ? new Intl.DateTimeFormat("en-GB",
 export async function AdminSubscriptionFinance() {
   const admin = createAdminClient();
   const [subscriptionsResult, invoicesResult, plansResult, merchantsResult] = await Promise.all([
-    admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_started_at,trial_ends_at,current_period_end,trial_converted_at,cancelled_at,cancel_at_period_end,created_at").order("created_at", { ascending: false }).limit(5000),
+    admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_started_at,trial_ends_at,current_period_start,current_period_end,trial_converted_at,cancelled_at,cancel_at_period_end,created_at").order("created_at", { ascending: false }).limit(5000),
     admin.from("subscription_invoices").select("id,owner_id,invoice_number,plan_code,amount,currency,status,due_date,paid_at,created_at,provider_invoice_id").order("created_at", { ascending: false }).limit(5000),
     admin.from("subscription_plans").select("code,name,monthly_price,currency,is_active"),
     admin.from("merchants").select("owner_id,business_name")
@@ -18,7 +18,7 @@ export async function AdminSubscriptionFinance() {
   const names = new Map((merchantsResult.data ?? []).map(m => [m.owner_id, m.business_name] as const));
   const planByCode = new Map(plans.map(p => [p.code, p] as const));
   const now = Date.now();
-  const active = subscriptions.filter(s => s.status === "active" && s.current_period_end && new Date(s.current_period_end).getTime() > now);
+  const active = subscriptions.filter(s => s.status === "active" && s.current_period_end && new Date(s.current_period_end).getTime() > now && (!s.current_period_start || new Date(s.current_period_start).getTime() <= now));
   const mrr = new Map<string, number>();
   for (const sub of active) {
     const plan = planByCode.get(sub.plan_code);
@@ -35,7 +35,7 @@ export async function AdminSubscriptionFinance() {
   const due = totalByCurrency(outstanding);
   const trialStarts = subscriptions.length;
   const conversions = subscriptions.filter(s => !!s.trial_converted_at).length;
-  const cancellations = subscriptions.filter(s => !!s.cancelled_at || s.status === "cancelled").length;
+  const cancellations = subscriptions.filter(s => !!s.cancelled_at || s.status === "cancelled" || !!s.cancel_at_period_end).length;
   const trials = subscriptions.filter(s => s.status === "trialing" && new Date(s.trial_ends_at).getTime() > now).length;
   const expiredTrials = subscriptions.filter(s => s.status === "expired").length;
   const pastDue = subscriptions.filter(s => s.status === "past_due").length;
