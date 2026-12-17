@@ -10,11 +10,12 @@ export function InventoryManagement({products}:{products:Product[]}){
  const initial=Object.fromEntries(products.map(product=>[product.id,getVariantMap(product)?Object.fromEntries(Object.entries(getVariantMap(product)!).map(([key,value])=>[key,String(value)])):String(product.stock_quantity)]));
  const [drafts,setDrafts]=useState<Record<string,string|Record<string,string>>>(initial);
  const [query,setQuery]=useState("");const [filter,setFilter]=useState("all");const [saving,setSaving]=useState<string|null>(null);const [feedback,setFeedback]=useState<Record<string,string>>({});
+ const currentTotal=(product:Product)=>{const draft=drafts[product.id];return getVariantMap(product)?Object.values(draft as Record<string,string>).reduce((sum,value)=>sum+Math.max(0,Math.floor(Number(value)||0)),0):Math.max(0,Math.floor(Number(draft)||0));};
  const rows=useMemo(()=>products.filter(product=>{
-  const matches=product.name.toLowerCase().includes(query.trim().toLowerCase());const total=product.stock_quantity;
+  const matches=product.name.toLowerCase().includes(query.trim().toLowerCase());const total=currentTotal(product);
   return matches&&(filter==="all"||(filter==="low"&&total>0&&total<=5)||(filter==="out"&&total===0));
- }).sort((a,b)=>a.stock_quantity-b.stock_quantity),[products,query,filter]);
- const low=products.filter(p=>p.stock_quantity>0&&p.stock_quantity<=5).length;const out=products.filter(p=>p.stock_quantity===0).length;
+ }).sort((a,b)=>currentTotal(a)-currentTotal(b)),[products,query,filter,drafts]);
+ const low=products.filter(p=>currentTotal(p)>0&&currentTotal(p)<=5).length;const out=products.filter(p=>currentTotal(p)===0).length;
  async function save(product:Product){
   setSaving(product.id);setFeedback(current=>({...current,[product.id]:""}));
   try{
@@ -35,7 +36,7 @@ export function InventoryManagement({products}:{products:Product[]}){
    <select aria-label="Filter inventory" value={filter} onChange={e=>setFilter(e.target.value)} className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm font-semibold"><option value="all">All products</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
   </div>
   <div className="mt-4 space-y-3">{rows.map(product=>{
-   const variantMap=getVariantMap(product);const draft=drafts[product.id];const total=product.stock_quantity;
+   const variantMap=getVariantMap(product);const draft=drafts[product.id];const total=currentTotal(product);
    return <article key={product.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate text-sm font-black sm:text-base">{product.name}</h2><p className="mt-1 text-xs text-slate-500">{variantMap?"Variant-level inventory":"Shared product inventory"} · {total} units available</p></div><span className={"shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold "+(total===0?"bg-rose-50 text-rose-700":total<=5?"bg-amber-50 text-amber-800":"bg-emerald-50 text-emerald-700")}>{total===0?"Out of stock":total<=5?"Low stock":"In stock"}</span></div>
     {variantMap?<div className="mt-4 grid gap-2 sm:grid-cols-2">{Object.entries(variantMap).map(([key,value])=>{const [size,color]=key.split("|");return <label key={key} className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"><span className="min-w-0 flex-1 text-xs font-semibold text-slate-700">{[size!=="~"&&"Size "+size,color!=="~"&&"Colour "+color].filter(Boolean).join(" · ")||"Default option"}</span><input type="number" min="0" max="10000000" step="1" value={(draft as Record<string,string>)[key]??String(value)} onChange={e=>setDrafts(current=>({...current,[product.id]:{...(current[product.id] as Record<string,string>),[key]:e.target.value}}))} className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-2 text-right text-sm font-bold"/></label>})}</div>:<label className="mt-4 block text-xs font-semibold text-slate-600">Available quantity<input type="number" min="0" max="10000000" step="1" value={draft as string} onChange={e=>setDrafts(current=>({...current,[product.id]:e.target.value}))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold sm:max-w-xs"/></label>}
