@@ -114,8 +114,8 @@ export default async function AdminPage() {
   ];
 
   return <main className="min-h-screen bg-slate-50">
-    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-      <div className="flex items-center gap-4"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} priority className="h-12 w-auto object-contain" /><div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Platform control</p><h1 className="text-2xl font-black">Vendora Admin</h1></div></div>
+    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:gap-4 sm:px-6 sm:py-4">
+      <div className="flex items-center gap-4"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} priority className="h-10 w-auto object-contain sm:h-12" /><div><p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 sm:text-xs">Platform control</p><h1 className="text-xl font-black sm:text-2xl">Vendora Admin</h1></div></div>
       <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:block">{user.email}</span><Link href="/dashboard" className="rounded-xl border border-slate-200 px-4 py-2 font-semibold hover:bg-slate-50">Merchant dashboard</Link><form action="/auth/logout" method="post"><button className="font-semibold text-slate-600 hover:text-slate-900">Log out</button></form></div>
     </div></header>
     <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
