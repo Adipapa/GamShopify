@@ -14,7 +14,7 @@ function hasProductOptions(attributes: unknown) {
   return (Array.isArray(options.sizes) && options.sizes.length > 0) || (Array.isArray(options.colors) && options.colors.length > 0);
 }
 
-export function Storefront({ store, products, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
+export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
   store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
   const [searchTerm, setSearchTerm] = useState("");
