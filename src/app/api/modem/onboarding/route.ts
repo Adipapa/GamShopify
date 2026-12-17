@@ -14,8 +14,9 @@ export async function POST() {
     .eq("owner_id", user.id).maybeSingle();
   if (!store) return NextResponse.redirect(new URL("/dashboard/setup", env.NEXT_PUBLIC_APP_URL), 303);
 
-  const feeTerms: Record<string, unknown> = { type: "percent", bps: env.MODEMPAY_PLATFORM_FEE_BPS };
-  if (env.MODEMPAY_PLATFORM_FEE_CAP) feeTerms.cap = env.MODEMPAY_PLATFORM_FEE_CAP;
+  // Vendora platform commission: 1.75% (175 basis points).
+  // Modem Pay collects and credits this fee automatically when each payment succeeds.
+  const feeTerms: Record<string, unknown> = { type: "percent", bps: 175 };
   const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://vendora.gm" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const response = await fetch(env.MODEMPAY_API_BASE_URL + "/platforms/onboarding-links", {
     method: "POST",
