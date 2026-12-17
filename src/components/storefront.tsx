@@ -37,13 +37,18 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const templateLabel = isModern ? "LIFESTYLE COLLECTION" : isMinimal ? "CLEAN COMMERCE" : isClassic ? "THE ATELIER EDIT" : isElectric ? "THE ELECTRIC EDIT" : isMosaic ? "THE MOSAIC COLLECTION" : "THE IMPACT DROP";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
   const extraSections = (content.sections ?? []).filter(section => section.type !== "hero");
-  const productHeroSlides = products.flatMap(product => (product.images ?? []).filter(Boolean).map(image => ({
-    image, name: product.name, description: product.description || "Explore this product in our collection."
-  })));
-  const heroSlides = [
-    ...(content.heroImage ? [{ image: content.heroImage, name: store.name, description: store.description || "Discover our latest collection." }] : []),
-    ...productHeroSlides
-  ].filter((slide, index, all) => all.findIndex(item => item.image === slide.image) === index);
+  const storeIntroduction = store.description?.trim() || (() => {
+    const category = (store.category || "").toLowerCase();
+    if (category.includes("beauty") || category.includes("skin") || category.includes("cosmetic") || category.includes("personal care")) return "Discover beauty and personal care essentials selected to support your everyday self-care routine.";
+    if (category.includes("fashion") || category.includes("clothing") || category.includes("apparel")) return "Explore thoughtfully selected styles and everyday pieces to help you express your look with confidence.";
+    if (category.includes("electronic") || category.includes("technology") || category.includes("phone") || category.includes("computer")) return "Discover useful technology, electronics and accessories chosen to make everyday life easier.";
+    if (category.includes("food") || category.includes("grocery") || category.includes("beverage")) return "Explore everyday favourites and carefully selected products for your home, table and routine.";
+    if (category.includes("home") || category.includes("furniture") || category.includes("decor")) return "Discover considered pieces and practical essentials to make your space feel more like home.";
+    if (category.includes("health") || category.includes("wellness") || category.includes("fitness")) return "Explore products selected to support your everyday wellbeing, movement and lifestyle.";
+    if (category.includes("jewellery") || category.includes("jewelry") || category.includes("accessories")) return "Discover distinctive finishing touches and accessories for everyday moments and special occasions.";
+    return "Explore our collection of carefully selected products, discover something you love and enjoy a simple shopping experience.";
+  })();
+  const heroSlides = content.heroImage ? [{ image: content.heroImage, name: store.name, description: storeIntroduction }] : [];
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [failedHeroImages, setFailedHeroImages] = useState<string[]>([]);
   useEffect(() => {
@@ -104,10 +109,10 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       {currentHero && !failedHeroImages.includes(currentHero.image) && <Image key={currentHero.image} src={currentHero.image} alt={currentHero.name ?? store.name} fill priority sizes="100vw" onError={() => setFailedHeroImages(current => current.includes(currentHero.image) ? current : [...current, currentHero.image])} className={`z-0 ${isMinimal ? "right-4 top-8 h-[75%] w-[36%] rounded-2xl object-cover sm:right-8 sm:w-[38%]" : isClassic ? "inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)] rounded-sm object-cover opacity-25" : isModern ? "right-0 top-0 h-full w-[58%] object-cover" : isMosaic ? "right-0 top-0 h-[82%] w-[54%] object-cover" : "inset-0 h-full w-full object-cover"}`} />}
       {!isMinimal && <div className="absolute inset-0 z-[1]" style={{ background: isClassic ? "linear-gradient(90deg, rgba(248,250,252,.94), rgba(248,250,252,.68))" : isModern ? `linear-gradient(90deg, ${primary} 0%, ${primary} 42%, rgba(2,6,23,.08) 100%)` : hasVisibleHeroImage ? (isElectric ? `linear-gradient(100deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 24%, transparent))` : isMosaic ? `linear-gradient(90deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 10%, transparent))` : "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))") : primary }} />}
       <div className={`relative z-10 mx-auto flex max-w-6xl flex-col justify-center ${isClassic ? "min-h-[260px] items-center text-center sm:min-h-[320px]" : isMinimal ? `min-h-[300px] max-w-6xl sm:min-h-[340px] ${hasVisibleHeroImage ? "pr-[40%]" : ""}` : isBold ? "min-h-[340px] max-w-6xl sm:min-h-[420px]" : isElectric ? "min-h-[330px] max-w-6xl sm:min-h-[400px]" : isMosaic ? "min-h-[270px] max-w-6xl sm:min-h-[320px]" : "min-h-[300px] max-w-xl sm:min-h-[360px]"}`}>
-        <p className={`text-xs font-bold uppercase tracking-[.2em] ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{isModern ? "CURATED FOR EVERY DAY" : isMinimal ? "LESS, BUT BETTER" : isClassic ? "TIMELESS BY DESIGN" : isElectric ? "HOT PICKS · RIGHT NOW" : isMosaic ? "A WORLD OF FINDS" : "JUST LANDED · MADE TO BE SEEN"}</p>
-        <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold || isElectric ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : isMosaic ? "font-black leading-[.95] tracking-tight sm:text-7xl" : "font-black"}`}>{heroSlides[heroSlideIndex]?.name ?? store.name}</h1>
-        <p className={`mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{content.tagline ?? (isModern ? "Style begins with the details." : isMinimal ? "Thoughtful essentials. Beautifully simple." : isClassic ? "Discover pieces selected with care." : isElectric ? "Discover something unexpected." : isMosaic ? "A collection of stories, finds and everyday favourites." : "Your next favourite is waiting.")}</p>
-        <p className={`mt-5 max-w-2xl text-lg leading-8 ${isMinimal || isClassic ? "text-slate-600" : "text-white/90"} ${isClassic ? "mx-auto" : ""}`}>{heroSlides[heroSlideIndex]?.description ?? store.description ?? "Explore our products and place your order online."}</p>
+        <p className={`text-xs font-bold uppercase tracking-[.2em] ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{store.category?.trim() || (isModern ? "CURATED FOR EVERY DAY" : isMinimal ? "LESS, BUT BETTER" : isClassic ? "TIMELESS BY DESIGN" : isElectric ? "HOT PICKS · RIGHT NOW" : "THE COLLECTION")}</p>
+        <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold || isElectric ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : isMosaic ? "font-black leading-[.95] tracking-tight sm:text-7xl" : "font-black"}`}>{store.name}</h1>
+        <p className={`mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{content.tagline?.trim() || (store.category ? "Discover our " + store.category.toLowerCase() + " collection." : "Discover something worth coming back for.")}</p>
+        <p className={`mt-5 max-w-2xl text-lg leading-8 ${isMinimal || isClassic ? "text-slate-600" : "text-white/90"} ${isClassic ? "mx-auto" : ""}`}>{storeIntroduction}</p>
         <a href="#products" onClick={event => event.stopPropagation()} className={`mt-8 inline-flex w-fit px-6 py-3.5 text-sm font-bold transition hover:-translate-y-0.5 ${isMinimal ? "border-b-2 px-0" : isClassic ? "mx-auto border bg-transparent" : isBold ? "rounded-md bg-white uppercase tracking-widest" : "rounded-none bg-white"}`} style={isMinimal ? { color: primary, borderColor: accent } : isClassic ? { color: primary, borderColor: accent } : { color: primary }}>Shop collection</a>
       </div>
       {heroSlides.length > 1 && !isMinimal && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
@@ -115,22 +120,6 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         <span className="text-xs font-bold text-white">{heroSlideIndex + 1} / {heroSlides.length}</span>
         <button type="button" aria-label="Next featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current + 1) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">›</button>
       </div>}
-    </section>
-    <section aria-label="Brand collection introduction" className="px-5 py-9 sm:py-14" style={{backgroundColor:primary+"0A",borderTop:"1px solid "+primary+"18",borderBottom:"1px solid "+primary+"18"}}>
-      <div className="mx-auto grid max-w-6xl items-center gap-7 md:grid-cols-[1fr_.9fr]">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[.24em]" style={{color:accent}}>{store.category || "THE COLLECTION"} · {store.name}</p>
-          <h2 className={`mt-3 max-w-xl text-3xl leading-tight sm:text-4xl ${isClassic?"font-serif":isBold||isElectric?"font-black uppercase tracking-tight":"font-bold tracking-tight"}`} style={{color:primary}}>{content.tagline || (store.category ? "Discover our "+store.category.toLowerCase()+" collection." : "Discover what makes "+store.name+" different.")}</h2>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600">{store.description || "Explore a handpicked range of products from "+store.name+"."}</p>
-          <div className="mt-5 flex flex-wrap gap-2">{(availableCategories.length?availableCategories.slice(0,5):["Explore products"]).map(category=><a key={category} href="#products" className="rounded-full border px-4 py-2 text-xs font-bold transition hover:-translate-y-0.5" style={{borderColor:primary+"55",color:primary,backgroundColor:"#ffffffcc"}}>{category} <span aria-hidden="true">↗</span></a>)}</div>
-          <a href="#products" className="mt-6 inline-flex items-center gap-2 text-sm font-black" style={{color:primary}}>Explore the collection <span aria-hidden="true">→</span></a>
-        </div>
-        <div className={`relative min-h-56 overflow-hidden ${isClassic?"rounded-sm":isBold?"rounded-md":isMinimal?"rounded-none":"rounded-2xl"}`} style={{background:`linear-gradient(135deg,${primary},${accent})`}}>
-          {products.find(product=>product.images?.[0])?.images?.[0] ? <Image src={products.find(product=>product.images?.[0])!.images![0]} alt={products.find(product=>product.images?.[0])!.name} fill sizes="(max-width: 768px) 100vw, 45vw" className="object-cover opacity-75"/> : <div className="absolute inset-0 opacity-20" style={{backgroundImage:"radial-gradient(circle at 25% 25%, white 0 2px, transparent 3px)",backgroundSize:"24px 24px"}}/>}
-          <div className="absolute inset-0" style={{background:`linear-gradient(90deg,${primary}cc,transparent)`}}/>
-          <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-white"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-white/75">DISCOVER {store.name.toUpperCase()}</p><p className="mt-1 text-xl font-black">{products.length} products to explore</p></div>{store.logo_url&&<Image src={store.logo_url} alt="" width={96} height={48} sizes="96px" className="max-h-12 max-w-24 rounded bg-white/90 p-2 object-contain"/>}</div>
-        </div>
-      </div>
     </section>
     {extraSections.map((section, index) => {
       const sectionProducts = products.slice(0,4);
