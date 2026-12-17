@@ -12,8 +12,6 @@ const templates: Template[] = [
   { id: "clean-commerce", name: "Clean Commerce", eyebrow: "BRIGHT / PRODUCT FIRST", description: "A calm, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "Electronics · Grocery · Everyday retail" },
   { id: "lifestyle", name: "Lifestyle", eyebrow: "IMMERSIVE / CAMPAIGN", description: "A full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "Home · Fashion · Travel · Wellness" },
   { id: "electric", name: "Electric", eyebrow: "ENERGETIC / PLAYFUL", description: "A vivid, fast-moving layout with colour-blocked categories, bold promotions and highly visible product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Tech · Gaming · Beauty · Youth brands" },
-  { id: "mosaic", name: "Mosaic", eyebrow: "ASYMMETRIC / DISCOVERY", description: "A magazine-like grid mixing feature stories, category tiles, product rows and promotional blocks.", primary: "#24344A", accent: "#E6A84A", background: "#F4F5F7", category: "Multi-category · Lifestyle · Home" },
-  { id: "atelier", name: "Atelier", eyebrow: "EDITORIAL / REFINED", description: "A warm, elegant boutique with refined typography, framed imagery, quiet navigation and curated collections.", primary: "#49313A", accent: "#C6A27E", background: "#FBF6F0", category: "Beauty · Jewellery · Boutique · Premium goods" }
 ];
 
 function PreviewArt({ template }: { template: Template }) {
@@ -67,7 +65,7 @@ function MiniStorePreview({ template, selected, storeName, logo, products }: { t
 export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
   storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
 }) {
-  const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "atelier", bold: "impact" };
+  const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "lifestyle", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
   const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "lifestyle");
   const initialPalette = templates.find(item => item.id === startingTemplate) ?? templates[0];
@@ -157,7 +155,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
 
   return <section className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
     <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 p-6 sm:p-8">
-      <p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Six original storefront systems</p><p className="mt-2 text-xs font-semibold text-slate-500">Previews use your store identity and up to three of your real products.</p>
+      <p className="text-xs font-black uppercase tracking-[.22em] text-blue-700">Four original storefront systems</p><p className="mt-2 text-xs font-semibold text-slate-500">Previews use your store identity and up to three of your real products.</p>
       <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Choose the look that fits your business</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Every option changes the storefront composition—not just its colours. Preview the layout, campaign treatment and product presentation before choosing.</p>
       <div className="mt-5 flex flex-wrap items-center gap-2"><span className="text-xs font-bold uppercase tracking-wider text-slate-400">Selected design</span><span className="rounded-full px-3 py-1 text-xs font-bold" style={{background:active.accent+"30",color:active.primary}}>{active.name}</span></div>
