@@ -23,7 +23,7 @@ export default async function BillingPage() {
       <p className="mt-2 text-sm text-emerald-900">{subscription?.status==="trialing"?"Trial ends "+date(subscription.trial_ends_at):subscription?.status==="active"?"Paid through "+date(subscription.current_period_end):"Choose a plan and complete your invoice to activate paid access."}</p>
       <p className="mt-2 text-xs leading-5 text-emerald-900">Payments are processed through Modem Pay hosted invoices. Vendora does not store card or mobile-money credentials. Monthly renewals require a new invoice; automatic recurring debits are not enabled.</p>
     </section>
-    <BillingActions plans={(plans??[]) as Array<{code:string;name:string;monthly_price:number;currency:string;features?:Record<string,number>}>} currentPlan={subscription?.plan_code??"starter"} status={subscription?.status??"trialing"} cancelAtPeriodEnd={subscription?.cancel_at_period_end??false}/>
+    <BillingActions plans={(plans??[]) as Array<{code:string;name:string;monthly_price:number;currency:string;features?:Record<string,number>}>} currentPlan={subscription?.plan_code??"standard"} status={subscription?.status??"trialing"} cancelAtPeriodEnd={subscription?.cancel_at_period_end??false}/>
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-lg font-black">Billing history</h2>
       <div className="mt-4 space-y-3">{(invoices??[]).map(invoice=><div key={invoice.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
