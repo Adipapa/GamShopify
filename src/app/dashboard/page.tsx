@@ -5,6 +5,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {platformAdminEmails} from "@/lib/env";
 import {formatMoney} from "@/lib/utils";
+import {MerchantNotifications} from "@/components/merchant-notifications";
 import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3,Palette,Plus,ChevronRight,Star} from "lucide-react";
 
 const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
@@ -104,7 +105,7 @@ export default async function DashboardPage(){
      </div>:<div className="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-9 text-center"><ShoppingBag size={24} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold">No orders yet</p><p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p></div>}
     </section>
 
-    <aside className="min-w-0 space-y-4">
+    <aside className="min-w-0 space-y-4">\n     <MerchantNotifications/>
      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.03)] sm:p-5">
       <h2 className="text-sm font-black">Quick actions</h2><p className="mt-1 text-xs text-slate-500">Shortcuts to run your store.</p>
       <div className="mt-3 space-y-1">
