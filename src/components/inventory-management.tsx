@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
-import {Search,Save,Boxes,AlertTriangle,PackageCheck} from "lucide-react";
+import {Search,Save,Boxes,AlertTriangle} from "lucide-react";
 type Product={id:string;name:string;stock_quantity:number;is_active:boolean;attributes:unknown};
 function getVariantMap(product:Product):Record<string,number>|null{
  const attrs=product.attributes&&typeof product.attributes==="object"?product.attributes as {stockByVariant?:unknown}:{};
