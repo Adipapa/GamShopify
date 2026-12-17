@@ -43,10 +43,9 @@ export function BillingActions({ plans, currentPlan, status, cancelAtPeriodEnd }
         <p className="mt-2 text-sm text-slate-300">Everything you need to run your online store.</p>
       </div>
       <div className="p-6 sm:p-8">
-        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-50 p-3 text-center">
           <div><p className="text-xl font-black text-slate-950">{products.toLocaleString()}</p><p className="mt-1 text-[11px] text-slate-500">Products</p></div>
           <div><p className="text-xl font-black text-slate-950">{stores}</p><p className="mt-1 text-[11px] text-slate-500">Store</p></div>
-          <div><p className="text-xl font-black text-slate-950">{staff}</p><p className="mt-1 text-[11px] text-slate-500">Staff accounts</p></div>
         </div>
         <ul className="mt-6 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
           {["Branded online storefront","Product sizes and colour variants","Order and inventory management","Customer reviews and ratings","Sales and revenue analytics","Customer receipts","Mobile-friendly dashboard","Customer notifications"].map(item=><li key={item} className="flex items-start gap-2"><span className="font-black text-emerald-600">✓</span>{item}</li>)}
