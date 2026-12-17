@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
     stage = "create_trial_subscription";
     const { error: subscriptionError } = await admin.from("subscriptions").upsert({
-      owner_id: userId, plan_code: "starter", status: "trialing",
+      owner_id: userId, plan_code: "standard", status: "trialing",
       trial_started_at: new Date().toISOString(),
       trial_ends_at: new Date(Date.now() + 14 * 86400000).toISOString()
     }, { onConflict: "owner_id" });
