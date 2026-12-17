@@ -14,22 +14,7 @@ alter table public.orders
   alter column reservation_expires_at set default (now() + interval '24 hours');
 
 create index if not exists orders_unpaid_reservation_expiry_idx
-  on public.orders (reservation_expires_at)
-  where payment_status::text = 'unpaid' and status::text = 'pending';
-
-create table if not exists public.order_status_history (
-  id uuid primary key default gen_random_uuid(),
-  order_id uuid not null references public.orders(id) on delete cascade,
-  owner_id uuid not null,
-  previous_status public.order_status,
-  new_status public.order_status not null,
-  reason text,
-  actor_id uuid,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists order_status_history_order_created_idx
-  on public.order_status_history(order_id, created_at desc);
+  on public.orders (reservation_expires_at, status, payment_status);
 
 alter table public.order_status_history enable row level security;
 drop policy if exists "Order owners can read status history" on public.order_status_history;
