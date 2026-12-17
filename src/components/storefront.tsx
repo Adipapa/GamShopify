@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Star } from "lucide-react";
 import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
+type ProductRating = { average: number; count: number };
 type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
@@ -14,7 +15,7 @@ function hasProductOptions(attributes: unknown) {
 }
 
 export function Storefront({ store, products, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
-  store: Store; products: Product[]; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
+  store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -78,7 +79,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
   const sortedProducts = [...filteredProducts].sort((a,b) => {
     if (sortBy === "price-low") return Number(a.price) - Number(b.price);
     if (sortBy === "price-high") return Number(b.price) - Number(a.price);
-    if (sortBy === "name") return a.name.localeCompare(b.name);
+    if (sortBy === "name") return a.name.localeCompare(b.name);\n    if (sortBy === "rating") return (productRatings[b.id]?.average ?? 0) - (productRatings[a.id]?.average ?? 0) || (productRatings[b.id]?.count ?? 0) - (productRatings[a.id]?.count ?? 0);
     if (sortBy === "stock") return b.stock_quantity - a.stock_quantity;
     return 0;
   });
@@ -154,7 +155,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
       <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label htmlFor="store-product-search" className="sr-only">Search products</label>
         <input id="store-product-search" type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search products, brands or categories…" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"/>
-        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600"><span className="whitespace-nowrap">Sort by</span><select aria-label="Sort products" value={sortBy} onChange={event => setSortBy(event.target.value)} className="min-h-10 min-w-0 border-0 bg-transparent py-1 text-sm font-bold text-slate-900 outline-none"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option><option value="stock">Availability</option></select></label>
+        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600"><span className="whitespace-nowrap">Sort by</span><select aria-label="Sort products" value={sortBy} onChange={event => setSortBy(event.target.value)} className="min-h-10 min-w-0 border-0 bg-transparent py-1 text-sm font-bold text-slate-900 outline-none"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option><option value="name">Name</option><option value="stock">Availability</option></select></label>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         {availableCategories.length > 0 ? <div className="flex max-w-full gap-2 overflow-x-auto pb-1">{["All", ...availableCategories].map(category => <button key={category} type="button" onClick={() => setSelectedCategory(category)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${selectedCategory===category?"border-transparent text-white":"border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`} style={selectedCategory===category?{backgroundColor:primary}:undefined}>{category}</button>)}</div> : <span className="text-xs text-slate-500">Browse all products</span>}
@@ -172,7 +173,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
             <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
               {inCart > 0 && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-800 shadow-sm">In cart · {inCart}</span>}
               {product.stock_quantity <= 0 && <span className="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white">Sold out</span>}
-              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}
+              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}\n              {(productRatings[product.id]?.average ?? 0) >= 4.5 && productRatings[product.id]?.count >= 2 && <span className="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black text-slate-950 shadow-sm">TOP RATED</span>}
             </div>
             {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
           </div>
@@ -181,7 +182,7 @@ export function Storefront({ store, products, editorMode = false, isOwner = fals
               <p className="truncate text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">{category || "General"}</p>
               {product.stock_quantity > 5 && <span className="shrink-0 text-[10px] font-semibold text-emerald-700">In stock</span>}
             </div>
-            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight text-white" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : "font-semibold text-slate-900"}`}>{product.name}</a>
+            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight text-white" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : "font-semibold text-slate-900"}`}>{product.name}</a>\n            {productRatings[product.id]?.count > 0 && <div className="mt-1.5 flex items-center gap-1.5 text-[11px]"><span className="inline-flex items-center gap-1 font-black text-amber-600"><Star size={12} fill="currentColor"/>{productRatings[product.id].average.toFixed(1)}</span><span className="text-slate-400">({productRatings[product.id].count} {productRatings[product.id].count===1?"review":"reviews"})</span></div>}
             <div className={`mt-3 flex flex-wrap items-end justify-between gap-2 border-t pt-3 ${isBold ? "border-white/20" : "border-slate-100"}`}>
               <div className="min-w-0"><p className={`text-[10px] font-medium uppercase tracking-wider ${isBold ? "text-white/60" : "text-slate-400"}`}>Price</p><p className={`mt-0.5 text-base font-black tracking-tight sm:text-lg ${isBold ? "text-white" : "text-slate-950"}`}>{money(Number(product.price))}</p></div>
               {hasSizes ? <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg px-3 py-2 text-[10px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Options</a> : <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:border-slate-400 sm:text-xs">Details</a>}
