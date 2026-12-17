@@ -3,8 +3,9 @@
 import {useEffect,useRef,useState} from "react";
 import {toPng} from "html-to-image";
 import {CheckCircle2,ArrowRight,Copy,Loader2,Download} from "lucide-react";
+import {ReviewForm} from "@/components/review-form";
 
-type Item={product_name:string;quantity:number;unit_price:number;line_total:number};
+type Item={product_id:string|null;product_name:string;quantity:number;unit_price:number;line_total:number};
 type Order={id:string;order_number:string;customer_name:string;status:string;payment_status:string;fulfillment_method:string;total:number;currency:string;created_at:string;items:Item[]};
 type Data={order:Order;store:{name:string;slug:string;logo_url:string|null;theme:unknown}|null};
 
@@ -62,6 +63,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <div className="mt-3 divide-y divide-slate-100">{order.items.map((item,i)=><div key={i} className="flex justify-between gap-4 py-3 text-sm"><div><p className="font-semibold">{item.product_name}</p><p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p></div><b className="shrink-0">{money(Number(item.line_total))}</b></div>)}</div>
     <div className="flex justify-between border-t border-slate-200 pt-4 text-lg font-black"><span>Total</span><span>{money(Number(order.total))}</span></div>
     {order.payment_status!=="paid"&&<div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="font-bold">Payment arranged directly with the store</p><p className="mt-1 text-sm text-slate-500">Your order is recorded as unpaid. The merchant will contact you to confirm the order and arrange payment.</p></div>}
+    {order.status==="completed"&&order.items.some(item=>item.product_id)&&<section className="mt-7 border-t border-slate-100 pt-6"><h2 className="text-lg font-black">How was your purchase?</h2><p className="mt-1 text-sm text-slate-500">Your feedback helps other customers make informed choices.</p><div className="mt-4 space-y-3">{order.items.filter(item=>item.product_id).map(item=><ReviewForm key={item.product_id} orderNumber={order.order_number} token={token} productId={item.product_id!} productName={item.product_name}/>)}</div></section>}
     <button type="button" onClick={downloadReceipt} disabled={downloading} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-black text-white shadow-sm transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60" style={{backgroundColor:primary}}>
      {downloading?<Loader2 size={17} className="animate-spin"/>:<Download size={17}/>} {downloading?"Preparing receipt image…":"Download receipt as image"}
     </button>
