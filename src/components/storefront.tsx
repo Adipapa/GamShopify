@@ -5,7 +5,7 @@ import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ProductRating = { average: number; count: number };
-type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
+type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
@@ -195,6 +195,46 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       })}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">{products.length ? "No products match these filters." : "Products will appear here soon."}</p>}
     </section>
 
+    <section id="store-information" className="border-t px-5 py-12 sm:py-16" style={{backgroundColor:background}}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-7">
+          <p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>The seller</p>
+          <h2 className="mt-2 text-2xl font-black sm:text-3xl" style={{color:primary}}>Store information</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Learn more about {store.name} and get in touch with the store directly.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              {store.logo_url ? <Image src={store.logo_url} alt="" width={52} height={52} className="h-13 w-13 rounded-xl object-contain" /> : <div className="grid h-12 w-12 place-items-center rounded-xl text-lg font-black text-white" style={{backgroundColor:primary}}>{store.name.slice(0,1).toUpperCase()}</div>}
+              <div className="min-w-0"><h3 className="truncate text-lg font-black text-slate-900">{store.name}</h3><p className="text-xs text-slate-500">{store.category || "Online store"}</p></div>
+            </div>
+            {store.description && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">{store.description}</p>}
+            <div className="mt-5 flex flex-wrap gap-2">
+              {store.delivery_enabled && <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">Delivery available</span>}
+              {store.pickup_enabled && <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">Store pickup</span>}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <h3 className="text-base font-black text-slate-900">Contact the store</h3>
+            <div className="mt-4 space-y-3">
+              {store.contact_phone && <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Phone</p><a href={"tel:"+store.contact_phone} className="mt-1 inline-flex font-semibold text-slate-800 hover:underline">{store.contact_phone}</a></div>}
+              {store.contact_email && <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</p><a href={"mailto:"+store.contact_email} className="mt-1 inline-flex break-all font-semibold text-slate-800 hover:underline">{store.contact_email}</a></div>}
+              {store.business_address && <div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Business / collection address</p><p className="mt-1 whitespace-pre-line text-sm font-medium leading-6 text-slate-700">{store.business_address}</p></div>}
+              {!store.contact_phone && !store.contact_email && !store.business_address && <p className="text-sm text-slate-500">The store has not published contact details yet.</p>}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {store.contact_phone && <a href={"tel:"+store.contact_phone} className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-bold text-white" style={{backgroundColor:primary}}>Call store</a>}
+              {store.contact_phone && /^(?:\+?220)?\d{7,8}$/.test(store.contact_phone.replace(/[\s()-]/g,"")) && <a target="_blank" rel="noreferrer" href={"https://wa.me/"+store.contact_phone.replace(/\D/g,"").replace(/^0/,"220")} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">WhatsApp</a>}
+              {store.contact_email && <a href={"mailto:"+store.contact_email} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700">Email store</a>}
+            </div>
+          </div>
+        </div>
+        {(store.return_policy || store.terms) && <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {store.return_policy && <details className="rounded-2xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer font-bold text-slate-800">Returns and refunds</summary><p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{store.return_policy}</p></details>}
+          {store.terms && <details className="rounded-2xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer font-bold text-slate-800">Terms and conditions</summary><p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{store.terms}</p></details>}
+        </div>}
+      </div>
+    </section>
     <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={`border-t px-5 py-8 text-center text-xs text-slate-400 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("footer")}`}>{store.name} · Powered by Vendora</footer>
   </main>;
 }
