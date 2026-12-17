@@ -19,7 +19,7 @@
 
 - Merchant storefronts use a platform subdomain, for example merchant.<your-verified-vendora-domain>. Custom domains are excluded from the initial release.
 - Modem Pay is the selected payment provider. Keep API keys and webhook secrets server-side. Do not collect Wave PINs or passwords.
-- The 14-day trial begins at account creation. Current monthly GMD plan prices are Starter D300, Growth D750 and Business D1,500.
+- The 14-day trial begins at account creation. Vendora launches with one public Standard plan at D500/month (GMD), one store and up to 500 products. Legacy plan rows remain inactive for historical references.
 - Subscription invoices and customer order payments are separate financial flows. A paid subscription invoice is required before an account is counted as a paying subscriber.
 - Monthly renewals are invoice-based. Do not assume automatic recurring wallet or card debit.
 - GMD is the default currency, but currency, locale and country must remain store-level settings.
