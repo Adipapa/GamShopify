@@ -7,7 +7,7 @@ type Store={id:string;name:string;slug:string;currency:string;theme:unknown};
 type Line={productId:string;quantity:number;size?:string;color?:string};
 export function CheckoutPage({store,products,buyNow,paymentEnabled=false}:{store:Store;products:Product[];buyNow?:Line|null;paymentEnabled?:boolean}){
  const theme=(store.theme&&typeof store.theme==="object"?store.theme:{}) as {template?:string;primaryColor?:string;accentColor?:string;backgroundColor?:string};
- const primary=theme.primaryColor||"#0755e8";const accent=theme.accentColor||"#ff9f1c";const background=theme.backgroundColor||"#ffffff";const legacy:Record<string,string>={modern:"lifestyle",minimal:"clean-commerce",classic:"atelier",bold:"impact"};const rawTemplate=theme.template||"lifestyle";const template=legacy[rawTemplate]||rawTemplate;
+ const primary=theme.primaryColor||"#0755e8";const accent=theme.accentColor||"#ff9f1c";const background=theme.backgroundColor||"#ffffff";const legacy:Record<string,string>={modern:"lifestyle",minimal:"clean-commerce",classic:"lifestyle",bold:"impact"};const rawTemplate=theme.template||"lifestyle";const resolvedTemplate=legacy[rawTemplate]||rawTemplate;const template=["impact","clean-commerce","lifestyle","electric"].includes(resolvedTemplate)?resolvedTemplate:"lifestyle";
  const isClassic=template==="atelier";const isMinimal=template==="clean-commerce";const isBold=template==="impact"||template==="electric";const isElectric=template==="electric";const isMosaic=template==="mosaic";const isModern=!isClassic&&!isMinimal&&!isBold&&!isMosaic;
  const key="vendora-cart-"+store.id;const legacyKey="gamshopify-cart-"+store.id;
  const [lines,setLines]=useState<Line[]>(buyNow?[buyNow]:[]);const [loaded,setLoaded]=useState(false);
