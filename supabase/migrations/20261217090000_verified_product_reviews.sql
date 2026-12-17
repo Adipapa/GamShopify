@@ -19,3 +19,6 @@ alter table public.product_reviews enable row level security;
 create policy product_reviews_public_approved on public.product_reviews for select to anon,authenticated using (status='approved');
 create policy product_reviews_merchant_read on public.product_reviews for select to authenticated using (exists(select 1 from public.stores s where s.id=store_id and s.owner_id=auth.uid()));
 create trigger product_reviews_set_updated_at before update on public.product_reviews for each row execute function public.set_updated_at();
+
+grant select on table public.product_reviews to anon, authenticated;
+grant all on table public.product_reviews to service_role;
