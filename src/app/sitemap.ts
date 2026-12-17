@@ -1,10 +1,11 @@
+export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
-import {createAdminClient} from "@/lib/supabase/admin";
+import {createClient} from "@/lib/supabase/server";
 
 const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
 const base="https://"+rootDomain;
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
-  const db=createAdminClient();
+  const db=await createClient();
   const {data:stores}=await db.from("stores").select("id,slug,updated_at").eq("status","published").limit(5000);
   const entries:MetadataRoute.Sitemap=[];
   for(const store of stores??[]){
