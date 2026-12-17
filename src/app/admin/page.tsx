@@ -164,6 +164,13 @@ export default async function AdminPage() {
       <style>{`
         @media(max-width:640px){
           .admin-data-table{display:block!important;min-width:0!important;width:100%}
+          #users .admin-users-table{display:block!important;min-width:0!important;width:100%}
+          #users .admin-users-table thead{display:none}
+          #users .admin-users-table tbody{display:grid;gap:10px}
+          #users .admin-users-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff}
+          #users .admin-users-table tbody td{display:flex;min-width:0;flex-direction:column;overflow-wrap:anywhere;border:0;padding:8px;font-size:12px}
+          #users .admin-users-table tbody td:before{margin-bottom:4px;color:#94a3b8;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+          #users .admin-users-table td:nth-child(1):before{content:"User"}#users .admin-users-table td:nth-child(2):before{content:"Business"}#users .admin-users-table td:nth-child(3):before{content:"Email status"}#users .admin-users-table td:nth-child(4):before{content:"Account"}#users .admin-users-table td:nth-child(5):before{content:"Joined"}#users .admin-users-table td:nth-child(6):before{content:"Action"}
           .admin-data-table thead{display:none}
           .admin-data-table tbody{display:grid;gap:10px}
           .admin-data-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff}
