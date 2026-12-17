@@ -24,6 +24,7 @@ export default function Home() {
         <nav className="hidden items-center gap-8 text-sm font-bold text-[#53617d] md:flex">
           <a href="#how-it-works" className="transition hover:text-[#0755e8]">How it works</a>
           <a href="#why-vendora" className="transition hover:text-[#0755e8]">Why Vendora</a>
+          <a href="#pricing" className="transition hover:text-[#0755e8]">Pricing</a>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/login" className="rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#10234f] hover:bg-blue-50">Log in</Link>
