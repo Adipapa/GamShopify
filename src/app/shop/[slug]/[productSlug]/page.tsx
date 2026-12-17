@@ -9,9 +9,9 @@ const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.ne
 export async function generateMetadata({params}:{params:Promise<{slug:string;productSlug:string}>}):Promise<Metadata>{
  const {slug,productSlug}=await params;
  const db=await createClient();
- const {data:store}=await db.from("stores").select("name,slug").eq("slug",slug).eq("status","published").maybeSingle();
+ const {data:store}=await db.from("stores").select("id,name,slug").eq("slug",slug).eq("status","published").maybeSingle();
  if(!store)return {title:"Product not found"};
- const {data:product}=await db.from("products").select("name,description,price,currency,images").eq("store_id",(await db.from("stores").select("id").eq("slug",slug).eq("status","published").maybeSingle()).data?.id??"").eq("slug",productSlug).eq("is_active",true).maybeSingle();
+ const {data:product}=await db.from("products").select("name,description,price,images").eq("store_id",store.id).eq("slug",productSlug).eq("is_active",true).maybeSingle();
  if(!product)return {title:"Product not found"};
  const description=(product.description||"Shop "+product.name+" from "+store.name+" on Vendora.").slice(0,300);
  const url="https://"+rootDomain+"/shop/"+store.slug+"/"+productSlug;
