@@ -85,7 +85,7 @@ export default async function AdminPage() {
     };
   });
 
-  const monthKeys = Array.from({length:12},(_,index)=>{const date=new Date(revenueSince);date.setMonth(revenueSince.getMonth()+index);return date.toISOString().slice(0,7);});
+  const monthKeys = Array.from({length:12},(_,index)=>{const date=new Date(revenueSince.getTime());date.setMonth(revenueSince.getMonth()+index);return date.toISOString().slice(0,7);});
   const monthLabels = monthKeys.map(key=>new Intl.DateTimeFormat("en-GB",{month:"short"}).format(new Date(key+"-01T12:00:00Z")));
   const revenueByCurrency = new Map<string,Map<string,number>>();
   for(const payment of revenueHistoryResult.data??[]){const currency=payment.currency||"GMD";const key=new Date(payment.paid_at??payment.created_at).toISOString().slice(0,7);if(!monthKeys.includes(key))continue;const monthly=revenueByCurrency.get(currency)??new Map<string,number>();monthly.set(key,(monthly.get(key)??0)+Number(payment.amount||0));revenueByCurrency.set(currency,monthly);}
