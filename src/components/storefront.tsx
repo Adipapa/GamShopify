@@ -122,7 +122,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       </div>}
     </section>
     {extraSections.map((section, index) => {
-      const sectionProducts = products.slice(0,4);
+      const sectionProducts = Array.isArray(section.productIds) ? products.filter(product => section.productIds!.includes(product.id)) : products.slice(0,4);
       const isBanner = section.type === "image_banner" || section.type === "promo";
       return <section key={index} onClick={editorMode ? () => onSelectSection?.("content-" + index) : undefined} className={`mx-auto max-w-6xl px-5 py-8 sm:py-10 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("content-" + index)}`}>
         {["collections","categories"].includes(section.type) ? <div className="rounded-3xl bg-slate-50 p-5 sm:p-8">
