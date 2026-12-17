@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         due_date: due,
         invoice_number: invoiceNumber,
         notes: "Vendora " + plan.name + " monthly subscription",
-        callback_url: env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "") + "/api/webhooks/modempay/subscriptions"
+        callback_url: new URL("/api/webhooks/modempay/subscriptions", request.url).toString()
       } })
     });
     const result = await response.json().catch(() => ({})) as { data?: { id?: string; payment_link?: string }; id?: string; payment_link?: string; error?: { message?: string } };
