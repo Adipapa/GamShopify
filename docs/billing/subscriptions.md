@@ -1,10 +1,29 @@
 # Monthly Subscription and Trial Model
 
-- Every new merchant starts with a 14-day trial when their first store is created.
-- Plans are monthly. Trial status and period fields are stored in the `subscriptions` table.
-- A protected scheduled endpoint should mark expired trials and notify merchants before access changes.
-- Plan pricing remains configurable and must be approved before paid billing is activated.
+- Every new merchant receives a 14-day trial at account creation.
+- Plans are monthly and priced in GMD: Starter D300, Growth D750, Business D1,500.
+- The active plan catalogue is stored in `subscription_plans`; the admin dashboard reads the live catalogue rather than hard-coding prices.
+- Merchants select a plan and receive a Modem Pay hosted invoice. A subscription becomes active only after a verified `paymentrequest.success` webhook.
+- Renewals are monthly invoice payments. Do not describe this as automatic card or wallet debit: Modem Pay's current invoice-based subscription guidance uses a new invoice for each billing period.
+- Paid invoices are the source of truth for collected subscription revenue. MRR is the monthly list price of paid, in-period subscriptions. Outstanding invoices and trials are excluded from MRR.
+- The hourly Netlify scheduled function calls the protected lifecycle endpoint to expire trials, mark overdue paid periods as past due, and complete scheduled cancellations.
 
-## Wave renewal constraint
+## Modem Pay setup
 
-Wave's published Checkout API creates individual checkout sessions. Do not claim automatic recurring debit unless Wave separately approves a recurring-payment capability for Vendora. The safe initial billing design is monthly manual renewal through a new hosted Wave checkout session, with reminders and an expiry/grace policy.
+Configure these server-side Netlify environment variables:
+
+- `MODEMPAY_SECRET_KEY`: Modem Pay API secret key.
+- `MODEMPAY_PLATFORM_WEBHOOK_SECRET`: webhook signing secret from Modem Pay Developers → Webhooks.
+- `CRON_SECRET`: long random secret used only by the scheduled lifecycle job.
+- `NEXT_PUBLIC_APP_URL`: canonical production app URL; used to build the invoice callback URL.
+
+Register `https://<production-app-host>/api/webhooks/modempay/subscriptions` as a Modem Pay webhook endpoint and enable invoice events `paymentrequest.success` and `invoice.overdue`. The webhook validates `x-modem-signature` using HMAC-SHA512 before changing subscription records.
+
+## Accounting definitions
+
+- **Collected subscription income:** gross invoice amounts with status `paid`.
+- **MRR:** active subscriptions whose paid period has not ended, multiplied by their current monthly plan price.
+- **Trial conversion:** subscription records with `trial_converted_at` set after a successful invoice payment during trial.
+- **Outstanding:** invoices in `not_paid` or `overdue`.
+- **Cancellations:** subscriptions with a cancellation timestamp or cancelled status.
+- **Net settlement:** not inferred from gross invoices. Reconcile Modem Pay processing fees and actual settlement reports separately.
