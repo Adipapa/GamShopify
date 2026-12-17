@@ -13,7 +13,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   const content=(store.content&&typeof store.content==="object"?store.content:{}) as {heroImage?:string};
   const description=(store.description||"Shop products from "+store.name+" on Vendora.").slice(0,300);
   const url="https://"+rootDomain+"/shop/"+store.slug;
-  const {data:featuredProduct}=await db.from("products").select("images").eq("store_id",store.id).eq("is_active",true).order("created_at",{ascending:false}).limit(3).maybeSingle();
+  const {data:featuredProduct}=await db.from("products").select("images").eq("store_id",store.id).eq("is_active",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
   const image=content.heroImage||featuredProduct?.images?.[0]||store.logo_url;
   return {
     title:store.name,
