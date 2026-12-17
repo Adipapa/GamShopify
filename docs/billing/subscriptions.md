@@ -15,7 +15,6 @@ Configure these server-side Netlify environment variables:
 - `MODEMPAY_SECRET_KEY`: Modem Pay API secret key.
 - `MODEMPAY_PLATFORM_WEBHOOK_SECRET`: webhook signing secret from Modem Pay Developers → Webhooks.
 - `CRON_SECRET`: long random secret used only by the scheduled lifecycle job.
-- `NEXT_PUBLIC_APP_URL`: canonical production app URL; used to build the invoice callback URL.
 
 Register `https://<production-app-host>/api/webhooks/modempay/subscriptions` as a Modem Pay webhook endpoint and enable invoice events `paymentrequest.success` and `invoice.overdue`. The webhook validates `x-modem-signature` using HMAC-SHA512 before changing subscription records.
 
