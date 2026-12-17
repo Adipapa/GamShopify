@@ -55,14 +55,14 @@ export function AdminUserManagement({ initialUsers }: { initialUsers: AdminUser[
     } finally { setBusy(false); }
   }
 
-  return <section id="users" className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  return <section id="users" className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-8 sm:p-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Access control</p><h2 className="mt-1 text-xl font-black">User management</h2><p className="mt-1 text-sm text-slate-500">Edit account details, business profiles and account access.</p></div>
       <span className="text-sm text-slate-500">{filtered.length} of {users.length} users</span>
     </div>
     <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name, email, business or phone…" className="mt-5 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-600" />
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-sm">
+      <table className="admin-users-table w-full min-w-[760px] text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">User</th><th className="px-4 py-3">Business</th><th className="px-4 py-3">Email status</th><th className="px-4 py-3">Account</th><th className="px-4 py-3">Joined</th><th className="px-4 py-3">Action</th></tr></thead>
         <tbody className="divide-y divide-slate-100">
           {filtered.map(user => {
