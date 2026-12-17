@@ -78,6 +78,20 @@ export default function Home() {
       <div className="mt-8 grid gap-4 md:grid-cols-3">{[{n:"01",t:"Create your store",d:"Register, choose your store name and select a design."},{n:"02",t:"Add your products",d:"Upload photos, descriptions and prices."},{n:"03",t:"Publish and share",d:"Preview your shop, publish it and share your link."}].map(item=><div key={item.n} className="flex gap-4 rounded-2xl border border-[#e8edf6] bg-white p-5"><span className="text-lg font-black text-[#f49a16]">{item.n}</span><div><h3 className="font-black text-[#10234f]">{item.t}</h3><p className="mt-1 text-sm leading-6 text-[#68758d]">{item.d}</p></div></div>)}</div>
     </section>
 
+    <section id="pricing" className="border-y border-[#e9edf5] bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Straightforward pricing</p><h2 className="mt-3 text-3xl font-black tracking-tight text-[#10234f] sm:text-4xl">One plan. Everything you need.</h2><p className="mt-3 text-sm leading-6 text-[#68758d]">No confusing tiers. Start with a 14-day free trial.</p></div>
+        <article className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-3xl border border-[#dce5f5] bg-[#fffdf9] shadow-xl shadow-blue-950/5">
+          <div className="bg-[#10234f] px-7 py-7 text-white sm:px-9"><p className="text-xs font-black uppercase tracking-[.18em] text-orange-300">Vendora Standard</p><div className="mt-3 flex items-end gap-2"><span className="text-5xl font-black">D500</span><span className="pb-1 text-sm text-blue-100">/ month</span></div><p className="mt-2 text-sm text-blue-100">14 days free. Cancel when you need to.</p></div>
+          <div className="p-7 sm:p-9"><div className="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 text-center"><div><p className="text-2xl font-black text-[#10234f]">500</p><p className="text-xs text-[#68758d]">Products</p></div><div><p className="text-2xl font-black text-[#10234f]">1</p><p className="text-xs text-[#68758d]">Online store</p></div></div>
+            <ul className="mt-6 grid gap-3 text-sm text-[#53617d] sm:grid-cols-2">{["Branded online storefront","Product sizes and colour variants","Order and inventory management","Customer reviews and ratings","Sales and revenue analytics","Customer receipts","Mobile-friendly dashboard","Customer notifications"].map(item=><li key={item} className="flex items-start gap-2"><Check size={17} className="mt-0.5 shrink-0 text-[#0755e8]"/>{item}</li>)}</ul>
+            <Link href="/signup" className="mt-7 flex items-center justify-center rounded-xl bg-[#0755e8] px-6 py-4 font-black text-white transition hover:bg-blue-700">Start your 14-day free trial <ArrowRight className="ml-2" size={17}/></Link>
+            <p className="mt-3 text-center text-xs leading-5 text-[#748099]">Billed monthly in Gambian dalasi. Monthly renewals are paid by invoice; automatic recurring debit is not enabled.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section className="mx-5 mb-14 overflow-hidden rounded-[1.7rem] bg-[#10234f] sm:mx-8 sm:mb-20">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-9 sm:flex-row sm:items-center sm:px-10 sm:py-12"><div><p className="text-xs font-black uppercase tracking-[.2em] text-orange-300">Your next step starts here</p><h2 className="mt-3 max-w-xl text-3xl font-black leading-tight text-white sm:text-4xl">Ready to put your business online?</h2><p className="mt-3 text-sm text-blue-100/80">Start with a 14-day free trial.</p></div><Link href="/signup" className="inline-flex shrink-0 items-center rounded-xl bg-[#f49a16] px-6 py-4 font-black text-[#10234f] transition hover:bg-[#ffb13e]">Get started <ArrowRight className="ml-2" size={17}/></Link></div>
     </section>
