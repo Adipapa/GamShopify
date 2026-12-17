@@ -34,7 +34,7 @@ export function BillingActions({ plans, currentPlan, status, cancelAtPeriodEnd }
   if (!plan) return <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">The Vendora subscription plan is temporarily unavailable. Please contact support.</p>;
   const products = Number(plan.features?.product_limit ?? 500);
   const stores = Number(plan.features?.store_limit ?? 1);
-  const staff = Number(plan.features?.staff_limit ?? 3);
+  
   return <div className="mt-8">
     <article className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-sm">
       <div className="bg-slate-950 px-6 py-6 text-white sm:px-8">
