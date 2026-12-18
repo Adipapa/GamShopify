@@ -6,7 +6,7 @@ import {createClient} from "@/lib/supabase/server";
 import {platformAdminEmails} from "@/lib/env";
 import {formatMoney} from "@/lib/utils";
 import {MerchantNotifications} from "@/components/merchant-notifications";
-import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3,Palette,Plus,ChevronRight,Star} from "lucide-react";
+import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3,Palette,Plus,ChevronRight,Star,ShieldCheck} from "lucide-react";
 
 const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
 
@@ -114,6 +114,7 @@ export default async function DashboardPage(){
        <Link href="/dashboard/appearance" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700"><Palette size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Customize your store</span><span className="mt-0.5 block text-[10px] text-slate-400">Design and branding</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
        <Link href="/dashboard/orders" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><ShoppingBag size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Manage orders</span><span className="mt-0.5 block text-[10px] text-slate-400">Review and fulfil sales</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
        <Link href="/dashboard/reviews" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><Star size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Customer reviews</span><span className="mt-0.5 block text-[10px] text-slate-400">Approve ratings and feedback</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
+       <Link href="/dashboard/verification" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><ShieldCheck size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Business verification</span><span className="mt-0.5 block text-[10px] text-slate-400">Apply for your Verified Business badge</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
       </div>
      </section>
      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
