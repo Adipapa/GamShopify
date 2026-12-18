@@ -31,28 +31,5 @@ create policy "verification documents owner read" on storage.objects for select 
 using (bucket_id='verification-documents' and (storage.foldername(name))[1]=auth.uid()::text);
 create policy "verification documents owner delete" on storage.objects for delete to authenticated
 using (bucket_id='verification-documents' and (storage.foldername(name))[1]=auth.uid()::text);
-create or replace function public.is_trusted_seller(p_store_id uuid)
-returns boolean language sql stable security definer set search_path = public as $$
-  with store_data as (
-    select s.id, s.owner_id, s.verified_business, s.created_at from public.stores s
-    where s.id = p_store_id and s.status = 'published'
-  ), order_data as (
-    select count(*) filter (where o.status = 'completed') as completed,
-           count(*) filter (where o.status <> 'cancelled') as eligible,
-           count(*) filter (where o.status = 'cancelled') as cancelled,
-           count(*) as total
-    from public.orders o join store_data s on s.id = o.store_id
-  ), review_data as (
-    select coalesce(avg(r.rating),0) as rating
-    from public.product_reviews r join public.products p on p.id = r.product_id
-    join store_data s on s.id = p.store_id where r.status = 'approved'
-  )
-  select coalesce((select s.verified_business
-    and extract(epoch from (now()-s.created_at))/86400 >= 60
-    and o.completed >= 20 and o.eligible > 0
-    and o.completed::numeric / o.eligible >= 0.95
-    and (case when o.total=0 then 0 else o.cancelled::numeric/o.total end) < 0.05
-    and r.rating >= 4.5
-    from store_data s cross join order_data o cross join review_data r),false);
-$$;
-grant execute on function public.is_trusted_seller(uuid) to anon, authenticated;
+
+grant select, insert, update on public.store_verifications to authenticated;
