@@ -96,13 +96,13 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + (line.color ? " (Colour " + line.color + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
-  const nav = content.navigation?.length ? content.navigation : [{ label: "Home", href: "#top" }, { label: "Shop", href: "#products" }, { label: "Contact", href: "#footer" }];
+  const nav = [{ label: "Home", href: "#top" }, { label: "Products", href: "#products" }, { label: "About", href: "#store-information" }];
   return <main data-store-template={template} className={`min-h-screen ${isClassic ? "font-serif" : "font-sans"}`} style={{ backgroundColor: background }}>
     {!isMinimal && !isClassic && <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>{isBold ? "THE IMPACT DROP · SHOP THE LATEST" : isElectric ? "FRESH PICKS · TURN UP THE COLOUR" : isMosaic ? "DISCOVER MORE · " + store.name : isModern ? "A CONSIDERED COLLECTION · " + store.name : "Welcome to " + store.name}</div>}
     <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b-2 border-double bg-[#f8fafc]" : isMinimal ? "border-b border-slate-100 bg-white" : (isBold || isElectric) ? "border-b-4 bg-white" : isMosaic ? "border-b border-slate-200 bg-[#f4f5f7]" : "border-b border-slate-100 bg-white"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:accent} : isBold ? {borderColor:primary} : undefined}>
       <div className={`mx-auto flex max-w-7xl items-center gap-4 px-5 ${isClassic ? "flex-col py-8" : isMinimal ? "justify-between py-7" : (isBold || isElectric) ? "justify-between py-5" : isMosaic ? "justify-between py-4" : "justify-between py-6"}`}>
         <div className={`flex min-w-0 items-center gap-3 ${isClassic ? "text-2xl font-serif tracking-wide" : (isBold || isElectric) ? "text-2xl font-black uppercase tracking-tight" : isMosaic ? "text-lg font-black tracking-tight" : "text-xl font-black"}`}>{store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={144} height={40} sizes="144px" className="h-10 w-auto max-w-36 object-contain" /> : <span className="truncate">{store.name}</span>}</div>
-        <nav className={`hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
+        <nav className={`flex items-center gap-3 text-xs font-semibold text-slate-600 sm:gap-6 sm:text-sm ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
         <div className="ml-auto flex shrink-0 items-center gap-2"><a href={"/shop/"+store.slug+"/cart"} aria-label={"View cart, "+(selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0))+" items"} className="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-400 hover:shadow-sm"><ShoppingCart size={19}/>{(selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0))>0&&<span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-black text-white" style={{backgroundColor:primary}}>{selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0)}</span>}</a></div>
       </div>
     </header>
@@ -199,8 +199,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       <div className="mx-auto max-w-6xl">
         <div className="mb-7">
           <p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>The seller</p>
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl" style={{color:primary}}>Store information</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Learn more about {store.name} and get in touch with the store directly.</p>
+          <h2 className="mt-2 text-2xl font-black sm:text-3xl" style={{color:primary}}>About {store.name}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Get to know the store, review its shopping information and contact the team directly.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -209,9 +209,16 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
               <div className="min-w-0"><h3 className="truncate text-lg font-black text-slate-900">{store.name}</h3><p className="text-xs text-slate-500">{store.category || "Online store"}</p></div>
             </div>
             {store.description && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">{store.description}</p>}
-            <div className="mt-5 flex flex-wrap gap-2">
-              {store.delivery_enabled && <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">Delivery available</span>}
-              {store.pickup_enabled && <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">Store pickup</span>}
+            <div className="mt-5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Store information & trust</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {store.delivery_enabled && <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800"><span aria-hidden="true">✓</span> Delivery available</span>}
+                {store.pickup_enabled && <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800"><span aria-hidden="true">✓</span> Store pickup</span>}
+                {store.return_policy?.trim() && <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"><span aria-hidden="true">✓</span> Returns policy published</span>}
+                {(store.contact_phone || store.contact_email) && <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"><span aria-hidden="true">✓</span> Direct store contact</span>}
+                {Object.values(productRatings).some(rating => rating.count > 0) && <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800"><span aria-hidden="true">★</span> Customer reviews</span>}
+              </div>
+              <p className="mt-2 text-[11px] leading-5 text-slate-400">These indicators reflect information the store has published. Vendora does not mark a store as verified unless its business details have been independently checked.</p>
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
