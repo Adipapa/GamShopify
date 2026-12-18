@@ -5,7 +5,7 @@ import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ProductRating = { average: number; count: number };
-type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
+type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null; verified_business?: boolean };
 type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
@@ -15,8 +15,8 @@ function hasProductOptions(attributes: unknown) {
   return (Array.isArray(options.sizes) && options.sizes.length > 0) || (Array.isArray(options.colors) && options.colors.length > 0);
 }
 
-export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection }: {
-  store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void;
+export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection, trustedSeller = false }: {
+  store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void; trustedSeller?: boolean;
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -218,7 +218,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
                 {(store.contact_phone || store.contact_email) && <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700"><span aria-hidden="true">✓</span> Direct store contact</span>}
                 {Object.values(productRatings).some(rating => rating.count > 0) && <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800"><span aria-hidden="true">★</span> Customer reviews</span>}
               </div>
-              <p className="mt-2 text-[11px] leading-5 text-slate-400">These indicators reflect information the store has published. Vendora does not mark a store as verified unless its business details have been independently checked.</p>
+              <p className="mt-2 text-[11px] leading-5 text-slate-400">Verified Business means Vendora has reviewed the business documents. Trusted Seller is earned through completed orders, strong fulfilment and customer ratings.</p>
             </div>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
