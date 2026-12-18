@@ -35,5 +35,6 @@ export default async function PublicStore({params}:{params:Promise<{slug:string}
  const ratingTotals=new Map<string,{sum:number;count:number}>();
  for(const review of reviews??[]){const current=ratingTotals.get(review.product_id)??{sum:0,count:0};current.sum+=review.rating;current.count+=1;ratingTotals.set(review.product_id,current);}
  const productRatings=Object.fromEntries([...ratingTotals.entries()].map(([id,value])=>[id,{average:value.sum/value.count,count:value.count}]));
- const {data:trustedSeller}=await supabase.rpc("is_trusted_seller",{p_store_id:store.id});\n return <Storefront store={store} products={products??[]} productRatings={productRatings} isOwner={isOwner} trustedSeller={trustedSeller===true}/>;
+ const {data:trustedSeller}=await supabase.rpc("is_trusted_seller",{p_store_id:store.id});
+ return <Storefront store={store} products={products??[]} productRatings={productRatings} isOwner={isOwner} trustedSeller={trustedSeller===true}/>;
 }
