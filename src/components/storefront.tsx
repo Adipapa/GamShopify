@@ -5,7 +5,7 @@ import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ProductRating = { average: number; count: number };
-type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null; verified_business?: boolean };
+type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null; verified_business?: boolean; trusted_seller?: boolean };
 type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
