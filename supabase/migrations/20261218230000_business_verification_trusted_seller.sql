@@ -34,18 +34,18 @@ using (bucket_id='verification-documents' and (storage.foldername(name))[1]=auth
 create or replace function public.is_trusted_seller(p_store_id uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   with store_data as (
-    select s.owner_id, s.verified_business, s.created_at from public.stores s
+    select s.id, s.owner_id, s.verified_business, s.created_at from public.stores s
     where s.id = p_store_id and s.status = 'published'
   ), order_data as (
     select count(*) filter (where o.status = 'completed') as completed,
            count(*) filter (where o.status <> 'cancelled') as eligible,
            count(*) filter (where o.status = 'cancelled') as cancelled,
            count(*) as total
-    from public.orders o join store_data s on s.owner_id = o.owner_id
+    from public.orders o join store_data s on s.id = o.store_id
   ), review_data as (
     select coalesce(avg(r.rating),0) as rating
     from public.product_reviews r join public.products p on p.id = r.product_id
-    join store_data s on s.owner_id = p.owner_id where r.status = 'approved'
+    join store_data s on s.id = p.store_id where r.status = 'approved'
   )
   select coalesce((select s.verified_business
     and extract(epoch from (now()-s.created_at))/86400 >= 60
