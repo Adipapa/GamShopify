@@ -1,13 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
-import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 import {Upload,Loader2} from "lucide-react";
 type Verification={id:string;business_type:string;legal_business_name:string;registration_number:string|null;tin_number:string|null;document_paths:string[];status:string;admin_notes:string|null;submitted_at:string|null};
 const docs=[{key:"registration",label:"Business registration certificate",hint:"Sole proprietor: Business Registration Certificate. Company: Certificate of Incorporation and Company Extract. Partnership: registration certificate or registered deed."},{key:"owner_id",label:"Owner / director identification",hint:"National ID, passport or accepted driving licence. Company applicants should upload the director's or authorised representative's ID."},{key:"tin",label:"TIN certificate",hint:"Upload your business or applicable proprietor TIN certificate."},{key:"address",label:"Business address evidence",hint:"Lease / tenancy agreement, utility bill or another document showing the business address."},{key:"licence",label:"Trading or industry licence (if applicable)",hint:"Required only where your business activity is regulated or requires a licence."}];
 export function VerificationForm({storeId,initial}:{storeId:string;initial:Verification|null}){
- const db=createClient();const [record,setRecord]=useState(initial);const [userId,setUserId]=useState("");const [businessType,setBusinessType]=useState(initial?.business_type||"sole_proprietor");const [legalName,setLegalName]=useState(initial?.legal_business_name||"");const [registration,setRegistration]=useState(initial?.registration_number||"");const [tin,setTin]=useState(initial?.tin_number||"");const [files,setFiles]=useState<Record<string,File>>({});const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [db]=useState(()=>createClient());const [record,setRecord=useState(initial);const [userId,setUserId]=useState("");const [businessType,setBusinessType]=useState(initial?.business_type||"sole_proprietor");const [legalName,setLegalName]=useState(initial?.legal_business_name||"");const [registration,setRegistration]=useState(initial?.registration_number||"");const [tin,setTin]=useState(initial?.tin_number||"");const [files,setFiles]=useState<Record<string,File>>({});const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  useEffect(()=>{db.auth.getUser().then(({data})=>{if(data.user)setUserId(data.user.id);});},[db]);
+ const hasDoc=(key:string)=>!!files[key]||!!record?.document_paths?.some(p=>p.includes("/"+key+"-"));
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{
    if(!userId)throw new Error("Please sign in again.");
    const paths=[...(record?.document_paths||[])];
@@ -21,7 +21,7 @@ export function VerificationForm({storeId,initial}:{storeId:string;initial:Verif
   {record?.admin_notes&&<p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Admin note: {record.admin_notes}</p>}
   {record?.status&&<p className="text-xs text-slate-500">Current status: <strong className="capitalize">{record.status.replaceAll("_"," ")}</strong></p>}
   {message&&<p role="status" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{message}</p>}
-  <button disabled={busy||!legalName.trim()||!userId||!(files.registration||record?.document_paths?.some(p=>p.includes("/registration-")))} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy?<Loader2 size={16} className="animate-spin"/>:<Upload size={16}/>}Submit for verification</button>
+  <button disabled={busy||!legalName.trim()||!userId||!hasDoc("registration")||!hasDoc("owner_id")||!hasDoc("address")} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy?<Loader2 size={16} className="animate-spin"/>:<Upload size={16}/>}Submit for verification</button>
   <p className="text-[11px] leading-5 text-slate-400">Documents are stored privately and reviewed only by authorised Vendora administrators. They are never displayed to shoppers. Verification is free and cannot be purchased.</p>
  </form>;
 }
