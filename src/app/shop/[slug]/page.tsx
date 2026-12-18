@@ -8,7 +8,7 @@ const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.ne
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
   const {slug}=await params;
   const db=await createClient();
-  const {data:store}=await db.from("stores").select("name,slug,description,category,logo_url,content").eq("slug",slug).eq("status","published").maybeSingle();
+  const {data:store}=await db.from("stores").select("id,name,slug,description,category,logo_url,content").eq("slug",slug).eq("status","published").maybeSingle();
   if(!store)return {title:"Store not found"};
   const content=(store.content&&typeof store.content==="object"?store.content:{}) as {heroImage?:string};
   const description=(store.description||"Shop products from "+store.name+" on Vendora.").slice(0,300);
