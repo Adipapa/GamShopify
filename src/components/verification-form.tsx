@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {Upload,Loader2} from "lucide-react";
 type Verification={id:string;business_type:string;legal_business_name:string;registration_number:string|null;tin_number:string|null;document_paths:string[];status:string;admin_notes:string|null;submitted_at:string|null};
@@ -8,7 +8,7 @@ export function VerificationForm({storeId,initial}:{storeId:string;initial:Verif
  const [db]=useState(()=>createClient());const [record,setRecord=useState(initial);const [userId,setUserId]=useState("");const [businessType,setBusinessType]=useState(initial?.business_type||"sole_proprietor");const [legalName,setLegalName]=useState(initial?.legal_business_name||"");const [registration,setRegistration]=useState(initial?.registration_number||"");const [tin,setTin]=useState(initial?.tin_number||"");const [files,setFiles]=useState<Record<string,File>>({});const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  useEffect(()=>{db.auth.getUser().then(({data})=>{if(data.user)setUserId(data.user.id);});},[db]);
  const hasDoc=(key:string)=>!!files[key]||!!record?.document_paths?.some(p=>p.includes("/"+key+"-"));
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{
    if(!userId)throw new Error("Please sign in again.");
    const paths=[...(record?.document_paths||[])];
    for(const [key,file] of Object.entries(files)){if(file.size>10*1024*1024)throw new Error(file.name+" exceeds 10 MB.");if(!["application/pdf","image/jpeg","image/png"].includes(file.type))throw new Error("Use PDF, JPG or PNG documents.");const path=userId+"/"+storeId+"/"+key+"-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const {error}=await db.storage.from("verification-documents").upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;paths.push(path);}
