@@ -114,6 +114,7 @@ export default async function AdminPage() {
   });
   const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
     ...entry,
+    actor_email: entry.actor_id ? userEmails.get(entry.actor_id) ?? entry.actor_id.slice(0, 8) : "System",
     details: entry.details && typeof entry.details === "object" && !Array.isArray(entry.details)
       ? entry.details as Record<string, unknown>
       : {}
