@@ -8,7 +8,8 @@ export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"Check your contact details and order."},{status:400});
  try{
-  const input=parsed.data;if(input.fulfillmentMethod==="delivery"&&!input.address.trim())return NextResponse.json({error:"Enter your delivery address."},{status:400});\n  if(input.fulfillmentMethod==="delivery"&&!input.deliveryZoneId)return NextResponse.json({error:"Choose a delivery area."},{status:400});\n  if(input.fulfillmentMethod==="pickup"&&input.deliveryZoneId)return NextResponse.json({error:"Pickup orders cannot include a delivery area."},{status:400});
+  const input=parsed.data;if(input.fulfillmentMethod==="delivery"&&!input.address.trim())return NextResponse.json({error:"Enter your delivery address."},{status:400});
+  if(input.fulfillmentMethod==="delivery"&&!input.deliveryZoneId)return NextResponse.json({error:"Choose a delivery area."},{status:400});\n  if(input.fulfillmentMethod==="pickup"&&input.deliveryZoneId)return NextResponse.json({error:"Pickup orders cannot include a delivery area."},{status:400});
   const itemKeys=input.items.map(item=>item.productId+":"+(item.size??""));
   if(new Set(itemKeys).size!==itemKeys.length)return NextResponse.json({error:"The same product option appears more than once. Please review your cart."},{status:400});
   const db=createAdminClient();const {data:result,error}=await db.rpc("create_public_order",{p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items,p_delivery_zone_id:input.deliveryZoneId??null});
