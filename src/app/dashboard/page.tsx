@@ -8,7 +8,7 @@ import {formatMoney} from "@/lib/utils";
 import {MerchantNotifications} from "@/components/merchant-notifications";
 import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3,Palette,Plus,ChevronRight,Star,ShieldCheck} from "lucide-react";
 
-const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"vendora.gm";
 
 export default async function DashboardPage(){
  let supabase;
@@ -22,16 +22,16 @@ export default async function DashboardPage(){
   supabase.from("orders").select("*",{count:"exact",head:true}).eq("owner_id",user.id),
   supabase.from("orders").select("id,order_number,customer_name,total,currency,status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(6),
   supabase.from("orders").select("*",{count:"exact",head:true}).eq("owner_id",user.id).in("status",["pending","confirmed","processing","ready","out_for_delivery"]),
-  supabase.from("orders").select("total,currency,status").eq("owner_id",user.id)
+  supabase.from("orders").select("total,currency,status,payment_status").eq("owner_id",user.id)
  ]);
  if(!store||!store.setup_completed_at)redirect("/dashboard/setup");
 
  const storefrontUrl=`https://${rootDomain}/shop/${store.slug}`;
- const salesValue=(salesOrders??[]).filter(order=>order.status!=="cancelled").reduce((sum,order)=>sum+Number(order.total||0),0);
+ const salesValue=(salesOrders??[]).filter(order=>order.status!=="cancelled"&&order.payment_status==="paid").reduce((sum,order)=>sum+Number(order.total||0),0);
  const salesCurrency=store.currency||salesOrders?.[0]?.currency||"GMD";
  const nav=[{href:"/dashboard",label:"Overview",active:true},{href:"/dashboard/orders",label:"Orders"},{href:"/dashboard/products",label:"Products"},{href:"/dashboard/inventory",label:"Inventory"},{href:"/dashboard/appearance",label:"Store design"},{href:"/dashboard/reviews",label:"Reviews"},{href:"/dashboard/verification",label:"Verification"}];
  const stats=[
-  {label:"Sales value",value:formatMoney(salesValue,salesCurrency),note:"Non-cancelled orders · unpaid",href:"/dashboard/orders",action:"View sales",icon:Wallet,tone:"emerald"},
+  {label:"Sales value",value:formatMoney(salesValue,salesCurrency),note:"Payments successfully recorded",href:"/dashboard/orders",action:"View sales",icon:Wallet,tone:"emerald"},
   {label:"Total orders",value:String(orderCount??0),note:"All customer orders",href:"/dashboard/orders",action:"Manage orders",icon:ShoppingBag,tone:"blue"},
   {label:"Products",value:String(productCount??0),note:"In your catalogue",href:"/dashboard/products",action:"Manage products",icon:Package,tone:"violet"},
   {label:"Needs attention",value:String(pendingOrders??0),note:"Orders to process",href:"/dashboard/orders",action:"Review orders",icon:Clock3,tone:"amber"}
