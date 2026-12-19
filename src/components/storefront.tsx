@@ -202,18 +202,17 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
     {page === "about" && <>
     <section id="store-information" className="border-t px-5 py-12 sm:py-16" style={{backgroundColor:background}}>
       <div className="mx-auto max-w-6xl">
-        <div className="mb-7">
-          <p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>The seller</p>
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl" style={{color:primary}}>About {store.name}</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Get to know the store, review its shopping information and contact the team directly.</p>
+        <div className="mb-9 flex flex-col items-center text-center">
+          <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-white bg-white shadow-lg ring-1 ring-slate-200 sm:h-32 sm:w-32">
+            {store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={128} height={128} className="h-full w-full rounded-full object-contain p-2" /> : <span className="text-4xl font-black" style={{color:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
+          </div>
+          <h1 className="mt-5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{store.name}</h1>
+          <p className="mt-1 text-sm font-medium text-slate-500">{store.category || "Online store"}</p>
+          {store.description && <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-7 text-slate-600">{store.description}</p>}
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-            <div className="flex items-center gap-3">
-              {store.logo_url ? <Image src={store.logo_url} alt="" width={52} height={52} className="h-13 w-13 rounded-xl object-contain" /> : <div className="grid h-12 w-12 place-items-center rounded-xl text-lg font-black text-white" style={{backgroundColor:primary}}>{store.name.slice(0,1).toUpperCase()}</div>}
-              <div className="min-w-0"><h3 className="truncate text-lg font-black text-slate-900">{store.name}</h3><p className="text-xs text-slate-500">{store.category || "Online store"}</p></div>
-            </div>
-            {store.description && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">{store.description}</p>}
+            <h2 className="text-base font-black text-slate-900">Store information</h2>
             <div className="mt-5">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Store information & trust</p>
               <div className="mt-2 flex flex-wrap gap-2">
