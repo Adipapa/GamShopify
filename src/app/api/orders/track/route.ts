@@ -10,5 +10,6 @@ export async function GET(request:Request){
  if(error||!order)return NextResponse.json({error:"Order not found. Check your tracking link."},{status:404});
  const {data:items}=await db.from("order_items").select("product_id,product_name,quantity,unit_price,line_total").eq("order_id",order.id);
  const {data:store}=await db.from("stores").select("name,slug,logo_url,theme").eq("id",order.store_id).maybeSingle();
- return NextResponse.json({order:{...order,items:items??[]},store});
+ const {data:complaint}=await db.from("order_complaints").select("id,category,status,admin_resolution,created_at,updated_at").eq("order_id",order.id).maybeSingle();
+ return NextResponse.json({order:{...order,items:items??[]},store,complaint});
 }
