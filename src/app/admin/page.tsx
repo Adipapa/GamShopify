@@ -11,6 +11,7 @@ import { AdminUserManagement } from "@/components/admin-user-management";
 import { AdminSubscriptionFinance } from "@/components/admin-subscription-finance";
 import { AdminPlatformOperations } from "@/components/admin-platform-operations";
 import { AdminMarketplaceModeration } from "@/components/admin-marketplace-moderation";
+import { AdminStoreManagement } from "@/components/admin-store-management";
 
 const dateTime = (value?: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -67,7 +68,7 @@ export default async function AdminPage() {
     admin.from("payments").select("*", { count: "exact", head: true }).eq("status", "paid"),
     admin.from("ai_generations").select("*", { count: "exact", head: true }),
     admin.from("merchants").select("id,owner_id,business_name,phone,country_code,created_at").order("created_at", { ascending: false }).limit(1000),
-    admin.from("stores").select("id,owner_id,name,slug,status,currency,verified_business,trusted_seller,created_at").order("created_at", { ascending: false }).limit(8),
+    admin.from("stores").select("id,owner_id,name,slug,status,currency,verified_business,trusted_seller,created_at").order("created_at", { ascending: false }).limit(1000),
     admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,total,currency,status,payment_status,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_ends_at,current_period_end,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("payments").select("id,owner_id,store_id,order_id,amount,currency,status,provider,provider_reference,created_at").order("created_at", { ascending: false }).limit(8),
@@ -164,9 +165,10 @@ export default async function AdminPage() {
         {!revenueHistoryResult.error&&(revenueHistoryResult.data??[]).length===0&&<p className="mt-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">No paid payment records in the selected period. This is zero collected revenue, not missing sales data.</p>}
       </section>
       {errors.length > 0 && <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some platform data could not be loaded. Check that all database migrations have been applied and that the related tables exist.</div>}
-      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#subscription-finance","Subscription finance"],["#marketplace-moderation","Marketplace moderation"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
+      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#store-management","Store controls"],["#subscription-finance","Subscription finance"],["#marketplace-moderation","Marketplace moderation"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
 
       <AdminPlatformOperations/>
+      <AdminStoreManagement initialStores={(storesResult.data ?? []).map(store => ({ id: store.id, owner_id: store.owner_id, name: store.name, slug: store.slug, status: store.status, created_at: store.created_at }))} ownerEmails={Object.fromEntries(userEmails)}/>
       <AdminSubscriptionFinance/>\n\n      <AdminUserManagement initialUsers={adminUsers}/>
       <AdminMarketplaceModeration initialProducts={moderationProducts} auditEntries={auditEntries}/>
 
