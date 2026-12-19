@@ -28,8 +28,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Check your store details and colours." }, { status: 400 });
 
   const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage } = parsed.data;
-  const { data: current } = await supabase.from("stores").select("theme,content").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
+  const { data: current } = await supabase.from("stores").select("theme,content,status").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
+  if (current.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
 
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
   const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
