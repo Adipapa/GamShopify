@@ -45,6 +45,6 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: "Could not complete store publishing." }, { status: 500 });
   }
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "earnest-sherbet-5479e1.netlify.app";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
   return NextResponse.json({ ok: true, url: `https://${rootDomain}/shop/${store.slug}` });
 }
