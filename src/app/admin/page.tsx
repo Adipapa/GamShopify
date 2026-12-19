@@ -10,6 +10,7 @@ import { platformAdminEmails } from "@/lib/env";
 import { AdminUserManagement } from "@/components/admin-user-management";
 import { AdminSubscriptionFinance } from "@/components/admin-subscription-finance";
 import { AdminPlatformOperations } from "@/components/admin-platform-operations";
+import { AdminMarketplaceModeration } from "@/components/admin-marketplace-moderation";
 
 const dateTime = (value?: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -76,6 +77,15 @@ export default async function AdminPage() {
     admin.from("orders").select("total,currency").eq("payment_status","unpaid").neq("status","cancelled").limit(5000)
   ]);
 
+  const [moderationProductsResult, auditEntriesResult] = await Promise.all([
+    admin.from("products").select("id,store_id,owner_id,name,slug,price,stock_quantity,is_active,created_at").order("created_at", { ascending: false }).limit(150),
+    admin.from("audit_logs").select("id,actor_id,action,target_type,target_id,details,created_at").order("created_at", { ascending: false }).limit(30)
+  ]);
+  const moderationStoreIds = [...new Set((moderationProductsResult.data ?? []).map(product => product.store_id))];
+  const moderationStoresResult = moderationStoreIds.length
+    ? await admin.from("stores").select("id,name,slug,currency").in("id", moderationStoreIds)
+    : { data: [], error: null };
+  const moderationStores = new Map((moderationStoresResult.data ?? []).map(store => [store.id, store] as const));
   const userEmails = new Map<string, string>((usersResult.data?.users ?? []).map(account => [account.id, account.email ?? "No email"] as const));
   const merchantEmail = (ownerId: string) => userEmails.get(ownerId) ?? shortId(ownerId);
   const merchantByOwner = new Map((merchantsResult.data ?? []).map(merchant => [merchant.owner_id, merchant] as const));
@@ -93,6 +103,22 @@ export default async function AdminPage() {
     };
   });
 
+  const moderationProducts = (moderationProductsResult.data ?? []).map(product => {
+    const store = moderationStores.get(product.store_id);
+    return {
+      ...product,
+      store_name: store?.name ?? "Unknown store",
+      store_slug: store?.slug ?? "",
+      currency: store?.currency ?? "GMD"
+    };
+  });
+  const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
+    ...entry,
+    details: entry.details && typeof entry.details === "object" && !Array.isArray(entry.details)
+      ? entry.details as Record<string, unknown>
+      : {}
+  }));
+
   const monthKeys = Array.from({length:12},(_,index)=>{const date=new Date(revenueSince.getTime());date.setMonth(revenueSince.getMonth()+index);return date.toISOString().slice(0,7);});
   const monthLabels = monthKeys.map(key=>new Intl.DateTimeFormat("en-GB",{month:"short"}).format(new Date(key+"-01T12:00:00Z")));
   const revenueByCurrency = new Map<string,Map<string,number>>();
@@ -103,7 +129,7 @@ export default async function AdminPage() {
   for(const order of unpaidOrdersResult.data??[]){const currency=order.currency||"GMD";unpaidByCurrency.set(currency,(unpaidByCurrency.get(currency)??0)+Number(order.total||0));}
   const revenueCurrencies = [...new Set([...collectedByCurrency.keys(),...unpaidByCurrency.keys()])];
   const revenueCurrencyList = revenueCurrencies.length?revenueCurrencies:["GMD"];
-  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error].filter(Boolean);
+  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error, moderationProductsResult.error, auditEntriesResult.error, moderationStoresResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
     { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published`, icon: "S" },
@@ -137,10 +163,11 @@ export default async function AdminPage() {
         {!revenueHistoryResult.error&&(revenueHistoryResult.data??[]).length===0&&<p className="mt-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">No paid payment records in the selected period. This is zero collected revenue, not missing sales data.</p>}
       </section>
       {errors.length > 0 && <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some platform data could not be loaded. Check that all database migrations have been applied and that the related tables exist.</div>}
-      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#subscription-finance","Subscription finance"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
+      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#subscription-finance","Subscription finance"],["#marketplace-moderation","Marketplace moderation"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
 
       <AdminPlatformOperations/>
       <AdminSubscriptionFinance/>\n\n      <AdminUserManagement initialUsers={adminUsers}/>
+      <AdminMarketplaceModeration initialProducts={moderationProducts} auditEntries={auditEntries}/>
 
       <section id="merchants" className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-8 sm:p-5"><SectionTitle eyebrow="Accounts" title="Merchants" count={merchantsCount.count}/>
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Business</th><th className="px-4 py-3">Account email</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Country</th><th className="px-4 py-3">Joined</th></tr></thead><tbody className="divide-y divide-slate-100">{(merchantsResult.data ?? []).map(m => <tr key={m.id}><td className="px-4 py-3 font-semibold text-slate-900">{m.business_name}</td><td className="px-4 py-3 text-slate-600">{merchantEmail(m.owner_id)}</td><td className="px-4 py-3 text-slate-600">{m.phone || "—"}</td><td className="px-4 py-3 text-slate-600">{m.country_code || "—"}</td><td className="px-4 py-3 text-slate-500">{dateTime(m.created_at)}</td></tr>)}</tbody></Table>
