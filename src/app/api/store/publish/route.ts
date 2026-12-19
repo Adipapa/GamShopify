@@ -31,6 +31,10 @@ export async function POST(request: Request) {
   if (!store.delivery_enabled && !store.pickup_enabled) return NextResponse.json({ error: "Enable delivery or customer pickup before publishing." }, { status: 400 });
   if (!store.contact_email && !store.contact_phone) return NextResponse.json({ error: "Add a customer contact method before publishing." }, { status: 400 });
   if (store.delivery_enabled && !store.business_address) return NextResponse.json({ error: "Add a delivery or dispatch address before publishing." }, { status: 400 });
+  if (store.delivery_enabled) {
+    const { count: deliveryZoneCount } = await supabase.from("delivery_zones").select("*", { count: "exact", head: true }).eq("store_id", store.id).eq("owner_id", user.id).eq("is_active", true);
+    if (!deliveryZoneCount) return NextResponse.json({ error: "Add at least one active delivery area and delivery charge before publishing." }, { status: 400 });
+  }
   const { count: productCount } = await supabase.from("products").select("*", { count: "exact", head: true }).eq("owner_id", user.id).eq("is_active", true);
   if (!productCount || productCount < 1) return NextResponse.json({ error: "Add at least one active product before publishing." }, { status: 400 });
 
