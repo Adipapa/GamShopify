@@ -11,7 +11,8 @@ import { AdminUserManagement } from "@/components/admin-user-management";
 import { AdminSubscriptionFinance } from "@/components/admin-subscription-finance";
 import { AdminPlatformOperations } from "@/components/admin-platform-operations";
 import { AdminMarketplaceModeration } from "@/components/admin-marketplace-moderation";
-import { AdminStoreManagement } from "@/components/admin-store-management";\nimport { AdminComplaints } from "@/components/admin-complaints";
+import { AdminStoreManagement } from "@/components/admin-store-management";
+import { AdminComplaints } from "@/components/admin-complaints";
 
 const dateTime = (value?: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -113,7 +114,8 @@ export default async function AdminPage() {
       currency: store?.currency ?? "GMD"
     };
   });
-  const adminComplaints = (complaintsResult.data ?? []).map(complaint => ({ ...complaint, store_name: (storesResult.data ?? []).find(store => store.id === complaint.store_id)?.name ?? "Store " + shortId(complaint.store_id), owner_email: merchantEmail(complaint.owner_id) }));\n  const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
+  const adminComplaints = (complaintsResult.data ?? []).map(complaint => ({ ...complaint, store_name: (storesResult.data ?? []).find(store => store.id === complaint.store_id)?.name ?? "Store " + shortId(complaint.store_id), owner_email: merchantEmail(complaint.owner_id) }));
+  const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
     ...entry,
     actor_email: entry.actor_id ? userEmails.get(entry.actor_id) ?? entry.actor_id.slice(0, 8) : "System",
     details: entry.details && typeof entry.details === "object" && !Array.isArray(entry.details)
@@ -168,8 +170,11 @@ export default async function AdminPage() {
       <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#store-management","Store controls"],["#customer-complaints","Complaints"],["#subscription-finance","Subscription finance"],["#marketplace-moderation","Marketplace moderation"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
 
       <AdminPlatformOperations/>
-      <AdminStoreManagement initialStores={(storesResult.data ?? []).map(store => ({ id: store.id, owner_id: store.owner_id, name: store.name, slug: store.slug, status: store.status, created_at: store.created_at }))} ownerEmails={Object.fromEntries(userEmails)}/>\n      <AdminComplaints initialComplaints={adminComplaints}/>
-      <AdminSubscriptionFinance/>\n\n      <AdminUserManagement initialUsers={adminUsers}/>
+      <AdminStoreManagement initialStores={(storesResult.data ?? []).map(store => ({ id: store.id, owner_id: store.owner_id, name: store.name, slug: store.slug, status: store.status, created_at: store.created_at }))} ownerEmails={Object.fromEntries(userEmails)}/>
+      <AdminComplaints initialComplaints={adminComplaints}/>
+      <AdminSubscriptionFinance/>
+
+      <AdminUserManagement initialUsers={adminUsers}/>
       <AdminMarketplaceModeration initialProducts={moderationProducts} auditEntries={auditEntries}/>
 
       <section id="merchants" className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-8 sm:p-5"><SectionTitle eyebrow="Accounts" title="Merchants" count={merchantsCount.count}/>
