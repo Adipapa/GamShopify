@@ -5,7 +5,7 @@ import {createClient} from "@/lib/supabase/server";
 import {ProductDetail} from "@/components/product-detail";
 import {ProductReviews} from "@/components/product-reviews";
 
-const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"earnest-sherbet-5479e1.netlify.app";
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"vendora.gm";
 export async function generateMetadata({params}:{params:Promise<{slug:string;productSlug:string}>}):Promise<Metadata>{
  const {slug,productSlug}=await params;
  const db=await createClient();
