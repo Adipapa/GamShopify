@@ -28,8 +28,9 @@ export async function POST(request: Request) {
   const input = parsed.data;
 
   const { data: store } = await supabase.from("stores")
-    .select("id,name,slug,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled")
+    .select("id,name,slug,status,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled")
     .eq("owner_id", user.id).maybeSingle();
+  if (store?.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
   if (!store && (!input.name || !input.slug)) {
     return NextResponse.json({ error: "Add your store name and address first." }, { status: 400 });
   }
