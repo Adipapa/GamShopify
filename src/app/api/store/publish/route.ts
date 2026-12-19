@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
+  if (store.status === "suspended") return NextResponse.json({ error: "This store has been suspended by Vendora. Contact support to request restoration." }, { status: 403 });
   if (!store.setup_completed_at) return NextResponse.json({ error: "Complete your guided store setup before publishing." }, { status: 400 });
   const selectedTheme = store.theme as { template?: string } | null;
   if (!selectedTheme?.template || !["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric"].includes(selectedTheme.template)) {
