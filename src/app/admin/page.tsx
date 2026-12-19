@@ -81,7 +81,8 @@ export default async function AdminPage() {
 
   const [moderationProductsResult, auditEntriesResult, complaintsResult] = await Promise.all([
     admin.from("products").select("id,store_id,owner_id,name,slug,price,stock_quantity,is_active,created_at").order("created_at", { ascending: false }).limit(150),
-    admin.from("audit_logs").select("id,actor_id,action,target_type,target_id,details,created_at").order("created_at", { ascending: false }).limit(30)
+    admin.from("audit_logs").select("id,actor_id,action,target_type,target_id,details,created_at").order("created_at", { ascending: false }).limit(30),
+    admin.from("order_complaints").select("id,order_id,store_id,owner_id,order_number,customer_name,customer_phone,category,description,status,admin_resolution,admin_internal_note,created_at").order("created_at", { ascending: false }).limit(200)
   ]);
   const moderationStoreIds = [...new Set((moderationProductsResult.data ?? []).map(product => product.store_id))];
   const moderationStoresResult = moderationStoreIds.length
