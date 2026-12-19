@@ -6,7 +6,8 @@ import {CheckoutPage} from "@/components/checkout-page";
 export default async function ShopCheckout({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{productId?:string;quantity?:string;size?:string;color?:string}>}){
  const {slug}=await params;const query=await searchParams;const supabase=await createClient();
  const {data:store}=await supabase.from("stores").select("id,name,slug,currency,theme,delivery_enabled,pickup_enabled").eq("slug",slug).eq("status","published").maybeSingle();if(!store)notFound();
- const admin=createAdminClient();\n const {data:deliveryZones}=await admin.from("delivery_zones").select("id,name,charge").eq("store_id",store.id).eq("is_active",true).order("name");
+ const admin=createAdminClient();
+ const {data:deliveryZones}=await admin.from("delivery_zones").select("id,name,charge").eq("store_id",store.id).eq("is_active",true).order("name");
  const {data:products}=await supabase.from("products").select("id,name,slug,price,images,stock_quantity,attributes").eq("store_id",store.id).eq("is_active",true);
  const {data:paymentConnection}=await admin.from("payment_connections").select("status,provider_account_ref").eq("store_id",store.id).eq("provider","modem_pay").maybeSingle();
  const paymentEnabled=paymentConnection?.status==="connected"&&!!paymentConnection.provider_account_ref;
