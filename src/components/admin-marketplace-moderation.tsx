@@ -20,6 +20,7 @@ type Product = {
 type AuditEntry = {
   id: number;
   actor_id: string | null;
+  actor_email?: string;
   action: string;
   target_type: string | null;
   target_id: string | null;
@@ -113,7 +114,7 @@ export function AdminMarketplaceModeration({ initialProducts, auditEntries }: {
       <div className="flex flex-wrap items-end justify-between gap-2"><div><h3 className="text-sm font-black">Recent admin activity</h3><p className="mt-1 text-xs text-slate-500">Security and moderation actions recorded by the platform.</p></div><span className="text-xs text-slate-400">Latest {auditEntries.length}</span></div>
       <div className="mt-3 divide-y divide-slate-100">
         {auditEntries.map(entry => <div key={entry.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
-          <div className="min-w-0"><p className="break-all text-xs font-bold text-slate-800">{entry.action.replaceAll(".", " ").replaceAll("_", " ")}</p><p className="mt-1 text-[10px] text-slate-500">{entry.target_type || "Platform"} · {entry.target_id || "—"}{typeof entry.details?.reason === "string" ? " · " + entry.details.reason : ""}</p></div>
+          <div className="min-w-0"><p className="break-all text-xs font-bold text-slate-800">{entry.action.replaceAll(".", " ").replaceAll("_", " ")}</p><p className="mt-1 text-[10px] text-slate-500">By {entry.actor_email || "System"} · {entry.target_type || "Platform"} · {entry.target_id || "—"}{typeof entry.details?.reason === "string" ? " · " + entry.details.reason : ""}</p></div>
           <time className="shrink-0 text-[10px] text-slate-400">{dateTime(entry.created_at)}</time>
         </div>)}
         {auditEntries.length === 0 && <p className="py-5 text-center text-xs text-slate-500">No admin activity has been recorded yet.</p>}
