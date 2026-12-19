@@ -15,8 +15,8 @@ function hasProductOptions(attributes: unknown) {
   return (Array.isArray(options.sizes) && options.sizes.length > 0) || (Array.isArray(options.colors) && options.colors.length > 0);
 }
 
-export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection, trustedSeller = false }: {
-  store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void; trustedSeller?: boolean;
+export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection, trustedSeller = false, page = "home" }: {
+  store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void; trustedSeller?: boolean; page?: "home" | "products" | "about";
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -96,16 +96,17 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const cartWhatsappMessage = "Hello " + store.name + ", I would like to order:\\n" + [...selected.map(product => product.name + " x " + cart[product.id]), ...sizedCart.map(line => { const product = products.find(item => item.id === line.productId); return (product?.name || "Product") + (line.size ? " (Size " + line.size + ")" : "") + (line.color ? " (Colour " + line.color + ")" : "") + " x " + line.quantity; })].join("\\n") + "\\nSubtotal: " + money(total);
   const selectedClass = (section: string) => editorMode && selectedSection === section ? "outline outline-4 outline-amber-400 outline-offset-[-4px]" : "";
 
-  const nav = [{ label: "Home", href: "#top" }, { label: "Products", href: "#products" }, { label: "About", href: "#store-information" }];
+  const nav = [{ label: "Home", href: "/shop/"+store.slug }, { label: "Products", href: "/shop/"+store.slug+"/products" }, { label: "About", href: "/shop/"+store.slug+"/about" }];
   return <main data-store-template={template} className={`min-h-screen ${isClassic ? "font-serif" : "font-sans"}`} style={{ backgroundColor: background }}>
     {!isMinimal && !isClassic && <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>{isBold ? "THE IMPACT DROP · SHOP THE LATEST" : isElectric ? "FRESH PICKS · TURN UP THE COLOUR" : isMosaic ? "DISCOVER MORE · " + store.name : isModern ? "A CONSIDERED COLLECTION · " + store.name : "Welcome to " + store.name}</div>}
     <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b-2 border-double bg-[#f8fafc]" : isMinimal ? "border-b border-slate-100 bg-white" : (isBold || isElectric) ? "border-b-4 bg-white" : isMosaic ? "border-b border-slate-200 bg-[#f4f5f7]" : "border-b border-slate-100 bg-white"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:accent} : isBold ? {borderColor:primary} : undefined}>
       <div className={`mx-auto flex max-w-7xl items-center gap-4 px-5 ${isClassic ? "flex-col py-8" : isMinimal ? "justify-between py-7" : (isBold || isElectric) ? "justify-between py-5" : isMosaic ? "justify-between py-4" : "justify-between py-6"}`}>
         <div className={`flex min-w-0 items-center gap-3 ${isClassic ? "text-2xl font-serif tracking-wide" : (isBold || isElectric) ? "text-2xl font-black uppercase tracking-tight" : isMosaic ? "text-lg font-black tracking-tight" : "text-xl font-black"}`}>{store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={144} height={40} sizes="144px" className="h-10 w-auto max-w-36 object-contain" /> : <span className="truncate">{store.name}</span>}</div>
-        <nav className={`flex items-center gap-3 text-xs font-semibold text-slate-600 sm:gap-6 sm:text-sm ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href.startsWith("#") ? item.href : "#products"}>{item.label}</a>)}</nav>
+        <nav className={`flex items-center gap-3 text-xs font-semibold text-slate-600 sm:gap-6 sm:text-sm ${isClassic ? "order-3" : ""}`}>{nav.slice(0, 5).map(item => <a key={item.label} href={item.href}>{item.label}</a>)}</nav>
         <div className="ml-auto flex shrink-0 items-center gap-2"><a href={"/shop/"+store.slug+"/cart"} aria-label={"View cart, "+(selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0))+" items"} className="relative grid h-11 w-11 place-items-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-400 hover:shadow-sm"><ShoppingCart size={19}/>{(selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0))>0&&<span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-black text-white" style={{backgroundColor:primary}}>{selected.reduce((sum, product) => sum + cart[product.id], 0) + sizedCart.reduce((sum,line)=>sum+line.quantity,0)}</span>}</a></div>
       </div>
     </header>
+    {page === "home" && <>
     <section id="top" onClick={editorMode ? () => onSelectSection?.("hero") : undefined} className={`relative isolate overflow-hidden px-5 ${isMinimal ? "min-h-0 bg-white py-16 text-slate-900 sm:py-24" : isClassic ? "min-h-[390px] border-b-4 bg-[#f8fafc] py-16 text-slate-900 sm:min-h-[460px]" : isBold ? "min-h-[480px] py-20 text-white sm:min-h-[600px]" : isElectric ? "min-h-[460px] py-16 text-white sm:min-h-[560px]" : isMosaic ? "min-h-[360px] py-14 text-white sm:min-h-[440px]" : "min-h-[420px] py-16 text-white sm:min-h-[520px] sm:py-24"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("hero")}`}>
       {currentHero && !failedHeroImages.includes(currentHero.image) && <Image key={currentHero.image} src={currentHero.image} alt={currentHero.name ?? store.name} fill priority sizes="100vw" onError={() => setFailedHeroImages(current => current.includes(currentHero.image) ? current : [...current, currentHero.image])} className={`z-0 ${isMinimal ? "right-4 top-8 h-[75%] w-[36%] rounded-2xl object-cover sm:right-8 sm:w-[38%]" : isClassic ? "inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)] rounded-sm object-cover opacity-25" : isModern ? "right-0 top-0 h-full w-[58%] object-cover" : isMosaic ? "right-0 top-0 h-[82%] w-[54%] object-cover" : "inset-0 h-full w-full object-cover"}`} />}
       {!isMinimal && <div className="absolute inset-0 z-[1]" style={{ background: isClassic ? "linear-gradient(90deg, rgba(248,250,252,.94), rgba(248,250,252,.68))" : isModern ? `linear-gradient(90deg, ${primary} 0%, ${primary} 42%, rgba(2,6,23,.08) 100%)` : hasVisibleHeroImage ? (isElectric ? `linear-gradient(100deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 24%, transparent))` : isMosaic ? `linear-gradient(90deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 10%, transparent))` : "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))") : primary }} />}
@@ -114,7 +115,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold || isElectric ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : isMosaic ? "font-black leading-[.95] tracking-tight sm:text-7xl" : "font-black"}`}>{store.name}</h1>
         <p className={`mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{content.tagline?.trim() || (store.category ? "Discover our " + store.category.toLowerCase() + " collection." : "Discover something worth coming back for.")}</p>
         <p className={`mt-5 max-w-2xl text-lg leading-8 ${isMinimal || isClassic ? "text-slate-600" : "text-white/90"} ${isClassic ? "mx-auto" : ""}`}>{storeIntroduction}</p>
-        <a href="#products" onClick={event => event.stopPropagation()} className={`mt-8 inline-flex w-fit px-6 py-3.5 text-sm font-bold transition hover:-translate-y-0.5 ${isMinimal ? "border-b-2 px-0" : isClassic ? "mx-auto border bg-transparent" : isBold ? "rounded-md bg-white uppercase tracking-widest" : "rounded-none bg-white"}`} style={isMinimal ? { color: primary, borderColor: accent } : isClassic ? { color: primary, borderColor: accent } : { color: primary }}>Shop collection</a>
+        <a href={"/shop/"+store.slug+"/products"} onClick={event => event.stopPropagation()} className={`mt-8 inline-flex w-fit px-6 py-3.5 text-sm font-bold transition hover:-translate-y-0.5 ${isMinimal ? "border-b-2 px-0" : isClassic ? "mx-auto border bg-transparent" : isBold ? "rounded-md bg-white uppercase tracking-widest" : "rounded-none bg-white"}`} style={isMinimal ? { color: primary, borderColor: accent } : isClassic ? { color: primary, borderColor: accent } : { color: primary }}>Shop collection</a>
       </div>
       {heroSlides.length > 1 && !isMinimal && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
         <button type="button" aria-label="Previous featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">‹</button>
@@ -150,6 +151,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </div>}
       </section>;
     })}
+    </>}
+    {page === "products" && <>
     <section id="products" onClick={editorMode ? () => onSelectSection?.("products") : undefined} className={`mx-auto max-w-6xl px-3 py-9 sm:px-5 sm:py-14 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("products")}`}>
       <div className="flex flex-wrap items-end justify-between gap-3 px-1 sm:px-0"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{ color: accent }}>{templateLabel}</p><h2 className={`mt-2 text-3xl sm:text-4xl ${isMinimal || isClassic ? "font-medium" : "font-black tracking-tight"}`}>{isMinimal ? "The essentials" : isClassic ? "The collection" : isBold ? "Shop the impact drop" : isElectric ? "Shop what’s new" : isMosaic ? "Explore the mosaic" : "Pieces worth keeping"}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">{isMinimal ? "A thoughtful selection for your everyday ritual." : isClassic ? "Timeless pieces selected with care." : "Find your next favourite from the latest collection."}</p></div><span className="text-xs text-slate-500 sm:text-sm">{filteredProducts.length} of {products.length} products</span></div>
       <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -195,6 +198,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       })}</div> : <p className="mt-8 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">{products.length ? "No products match these filters." : "Products will appear here soon."}</p>}
     </section>
 
+    </>}
+    {page === "about" && <>
     <section id="store-information" className="border-t px-5 py-12 sm:py-16" style={{backgroundColor:background}}>
       <div className="mx-auto max-w-6xl">
         <div className="mb-7">
@@ -242,6 +247,11 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </div>}
       </div>
     </section>
+    </>}
+    {page === "home" && <section className="mx-auto max-w-6xl px-5 py-12">
+      <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{color:accent}}>Featured</p><h2 className="mt-2 text-3xl font-black">Popular products</h2></div><a href={"/shop/"+store.slug+"/products"} className="text-sm font-bold underline" style={{color:primary}}>View all products</a></div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{products.slice(0,4).map(product => <a key={product.id} href={"/shop/"+store.slug+"/"+product.slug} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="relative aspect-square bg-slate-100">{product.images?.[0] && <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover"/>}</div><div className="p-3"><p className="line-clamp-2 text-sm font-semibold text-slate-900">{product.name}</p><p className="mt-2 font-black text-slate-900">{money(Number(product.price))}</p></div></a>)}</div>
+    </section>}
     <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={`border-t px-5 py-8 text-center text-xs text-slate-400 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("footer")}`}>{store.name} · Powered by Vendora</footer>
   </main>;
 }
