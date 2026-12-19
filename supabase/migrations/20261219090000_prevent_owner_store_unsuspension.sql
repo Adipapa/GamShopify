@@ -9,7 +9,7 @@ as $$
 begin
   if old.status = 'suspended'
      and new.status <> 'suspended'
-     and coalesce(auth.role(), '') <> 'service_role' then
+     and current_user <> 'service_role' then
     raise exception 'This store is suspended by the platform. Contact Vendora support to request restoration.'
       using errcode = '42501';
   end if;
