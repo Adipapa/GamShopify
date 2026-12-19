@@ -260,7 +260,38 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
     </>}
     {page === "home" && <section className="mx-auto max-w-6xl px-5 py-12">
       <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{color:accent}}>Featured</p><h2 className="mt-2 text-3xl font-black">Popular products</h2></div><a href={"/shop/"+store.slug+"/products"} className="text-sm font-bold underline" style={{color:primary}}>View all products</a></div>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{products.slice(0,4).map(product => <a key={product.id} href={"/shop/"+store.slug+"/"+product.slug} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="relative aspect-square bg-slate-100">{product.images?.[0] && <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover"/>}</div><div className="p-3"><p className="line-clamp-2 text-sm font-semibold text-slate-900">{product.name}</p><p className="mt-2 font-black text-slate-900">{money(Number(product.price))}</p></div></a>)}</div>
+      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{products.slice(0,4).map((product,index) => {
+        const hasSizes = hasProductOptions(product.attributes);
+        const inCart = cart[product.id] ?? 0;
+        const category = productCategory(product);
+        const rating = productRatings[product.id];
+        return <article key={product.id} className={`group min-w-0 overflow-hidden rounded-3xl border-2 bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`} style={{borderColor:accent,color:primary}}>
+          <div className="relative overflow-hidden" style={isBold?{backgroundColor:background}:undefined}>
+            <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block aspect-square w-full overflow-hidden">
+              {product.images?.[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
+            </a>
+            <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
+              {inCart > 0 && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-slate-800 shadow-sm">In cart · {inCart}</span>}
+              {product.stock_quantity <= 0 && <span className="rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white">Sold out</span>}
+              {product.stock_quantity > 0 && product.stock_quantity <= 5 && <span className="rounded-md bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Only {product.stock_quantity} left</span>}
+              {(rating?.average ?? 0) >= 4.5 && (rating?.count ?? 0) >= 2 && <span className="rounded-md bg-amber-400 px-2 py-1 text-[10px] font-black text-slate-950 shadow-sm">TOP RATED</span>}
+            </div>
+            {!editorMode && !hasSizes && product.stock_quantity > 0 && <button type="button" aria-label={"Add "+product.name+" to cart"} onClick={() => setCart(current => ({ ...current, [product.id]: Math.min(product.stock_quantity, (current[product.id] ?? 0) + 1) }))} className="absolute bottom-2 right-2 grid h-10 w-10 place-items-center rounded-full bg-white text-slate-900 shadow-lg transition hover:scale-110 hover:text-white sm:bottom-3 sm:right-3 sm:h-11 sm:w-11" onMouseEnter={event => {event.currentTarget.style.backgroundColor=primary;}} onMouseLeave={event => {event.currentTarget.style.backgroundColor="#ffffff";}}><ShoppingCart size={18} strokeWidth={2.2}/></button>}
+          </div>
+          <div className={`p-3 sm:p-4 ${isClassic ? "bg-[#fbf6f0] text-[#49313a]" : isElectric ? "bg-violet-50/70" : ""}`} style={isBold?{backgroundColor:background,color:primary}:undefined}>
+            <div className="mb-2 flex min-h-4 items-center justify-between gap-2">
+              <p className="truncate text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">{category || "General"}</p>
+              {product.stock_quantity > 5 && <span className="shrink-0 text-[10px] font-semibold text-emerald-700">In stock</span>}
+            </div>
+            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : "font-semibold text-slate-900"}`} style={isBold?{color:primary}:undefined}>{product.name}</a>
+            {rating && rating.count > 0 && <div className="mt-1.5 flex items-center gap-1.5 text-[11px]"><span className="inline-flex items-center gap-1 font-black text-amber-600"><Star size={12} fill="currentColor"/>{rating.average.toFixed(1)}</span><span className="text-slate-400">({rating.count} {rating.count===1?"review":"reviews"})</span></div>}
+            <div className={`mt-3 flex flex-wrap items-end justify-between gap-2 border-t pt-3 ${isBold ? "" : "border-slate-100"}`} style={isBold?{borderColor:primary+"33"}:undefined}>
+              <div className="min-w-0"><p className={`text-[10px] font-medium uppercase tracking-wider ${isBold ? "" : "text-slate-400"}`} style={isBold?{color:accent}:undefined}>Price</p><p className="mt-0.5 text-base font-black tracking-tight sm:text-lg" style={{color:isBold?primary:"#0f172a"}}>{money(Number(product.price))}</p></div>
+              {hasSizes ? <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg px-3 py-2 text-[10px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Options</a> : <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg border px-3 py-2 text-[10px] font-bold transition hover:opacity-75 sm:text-xs" style={{borderColor:accent,color:primary}}>Details</a>}
+            </div>
+          </div>
+        </article>;
+      })}</div>
     </section>}
     <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={`border-t px-5 py-8 text-center text-xs text-slate-400 ${editorMode ? "cursor-pointer" : ""} ${selectedClass("footer")}`}>{store.name} · Powered by Vendora</footer>
   </main>;
