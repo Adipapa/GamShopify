@@ -113,7 +113,7 @@ export default async function AdminPage() {
       currency: store?.currency ?? "GMD"
     };
   });
-  const adminComplaints = (complaintsResult.data ?? []).map(complaint => ({ ...complaint, store_name: moderationStores.get(complaint.store_id)?.name ?? "Store " + shortId(complaint.store_id), owner_email: merchantEmail(complaint.owner_id) }));\n  const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
+  const adminComplaints = (complaintsResult.data ?? []).map(complaint => ({ ...complaint, store_name: (storesResult.data ?? []).find(store => store.id === complaint.store_id)?.name ?? "Store " + shortId(complaint.store_id), owner_email: merchantEmail(complaint.owner_id) }));\n  const auditEntries = (auditEntriesResult.data ?? []).map(entry => ({
     ...entry,
     actor_email: entry.actor_id ? userEmails.get(entry.actor_id) ?? entry.actor_id.slice(0, 8) : "System",
     details: entry.details && typeof entry.details === "object" && !Array.isArray(entry.details)
@@ -131,7 +131,7 @@ export default async function AdminPage() {
   for(const order of unpaidOrdersResult.data??[]){const currency=order.currency||"GMD";unpaidByCurrency.set(currency,(unpaidByCurrency.get(currency)??0)+Number(order.total||0));}
   const revenueCurrencies = [...new Set([...collectedByCurrency.keys(),...unpaidByCurrency.keys()])];
   const revenueCurrencyList = revenueCurrencies.length?revenueCurrencies:["GMD"];
-  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error, moderationProductsResult.error, auditEntriesResult.error, moderationStoresResult.error].filter(Boolean);
+  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error, moderationProductsResult.error, auditEntriesResult.error, moderationStoresResult.error, complaintsResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
     { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published`, icon: "S" },
