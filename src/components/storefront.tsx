@@ -198,10 +198,10 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
               <p className="truncate text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">{category || "General"}</p>
               {product.stock_quantity > 5 && <span className="shrink-0 text-[10px] font-semibold text-emerald-700">In stock</span>}
             </div>
-            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight text-white" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : isMinimal ? "font-medium text-slate-900" : isModern ? "font-semibold text-slate-900" : "font-semibold text-slate-900"}`} style={isBold?{color:primary}:undefined}>{product.name}</a>
+            <a href={"/shop/"+store.slug+"/"+product.slug} className={`line-clamp-2 min-h-10 text-[13px] leading-5 transition hover:opacity-65 sm:text-sm ${isBold ? "font-black uppercase tracking-tight text-white" : isClassic ? "font-serif text-[#49313a]" : isElectric ? "font-extrabold text-violet-950" : isMinimal ? "font-medium text-slate-900" : isModern ? "font-semibold text-slate-900" : "font-semibold text-slate-900"}`} style={isBold?{color:accent}:undefined}>{product.name}</a>
             {rating && rating.count > 0 && <div className="mt-1.5 flex items-center gap-1.5 text-[11px]"><span className="inline-flex items-center gap-1 font-black text-amber-600"><Star size={12} fill="currentColor"/>{rating.average.toFixed(1)}</span><span className="text-slate-400">({rating.count} {rating.count===1?"review":"reviews"})</span></div>}
             <div className={`mt-3 flex flex-wrap items-end justify-between gap-2 border-t pt-3 ${isBold ? "border-white/20" : "border-slate-100"}`} style={isBold?{borderColor:primary+"33"}:undefined}>
-              <div className="min-w-0"><p className={`text-[10px] font-medium uppercase tracking-wider ${isBold ? "" : "text-slate-400"}`} style={isBold?{color:accent}:undefined}>Price</p><p className="mt-0.5 text-base font-black tracking-tight sm:text-lg" style={{color:isBold?primary:"#0f172a"}}>{money(Number(product.price))}</p></div>
+              <div className="min-w-0"><p className={`text-[10px] font-medium uppercase tracking-wider ${isBold ? "" : "text-slate-400"}`} style={isBold?{color:accent}:undefined}>Price</p><p className="mt-0.5 text-base font-black tracking-tight sm:text-lg" style={{color:isBold?accent:"#0f172a"}}>{money(Number(product.price))}</p></div>
               {hasSizes ? <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg px-3 py-2 text-[10px] font-bold text-white transition hover:brightness-110 sm:text-xs" style={{backgroundColor:primary}}>Options</a> : <a href={"/shop/"+store.slug+"/"+product.slug} className="rounded-lg border px-3 py-2 text-[10px] font-bold transition hover:opacity-75 sm:text-xs" style={{borderColor:accent,color:primary}}>Details</a>}
             </div>
           </div>
@@ -271,7 +271,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
     </>}
     {page === "home" && <section className="mx-auto max-w-6xl px-5 py-12">
       <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{color:accent}}>Featured</p><h2 className="mt-2 text-3xl font-black">Popular products</h2></div><a href={"/shop/"+store.slug+"/products"} className="text-sm font-bold underline" style={{color:primary}}>View all products</a></div>
-      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{products.slice(0,4).map((product,index) => {
+      <div className={`mt-6 grid grid-cols-2 gap-2.5 sm:gap-4 ${isBold ? "sm:grid-cols-2 lg:grid-cols-3" : isMinimal ? "sm:grid-cols-3 lg:grid-cols-4" : isModern ? "sm:grid-cols-2 lg:grid-cols-3" : isElectric ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-4"}`}>{products.slice(0,4).map((product,index) => {
         const hasSizes = hasProductOptions(product.attributes);
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
