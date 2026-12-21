@@ -8,7 +8,7 @@ import {formatMoney} from "@/lib/utils";
 import {MerchantNotifications} from "@/components/merchant-notifications";
 import {ArrowUpRight,ExternalLink,Package,ShoppingBag,Settings,Truck,Wallet,Store,Clock3,Palette,Plus,ChevronRight,Star,ShieldCheck} from "lucide-react";
 
-const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"vendora.gm";
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"reliable-squirrel-92a058.netlify.app";
 
 export default async function DashboardPage(){
  let supabase;
