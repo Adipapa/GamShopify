@@ -11,8 +11,10 @@ type ModemWebhook = {
     amount?: number | string;
     currency?: string;
     status?: string;
+    paid_date?: string;
     test_mode?: boolean;
     metadata?: Record<string, unknown>;
+    [key: string]: unknown;
   };
 };
 
@@ -38,11 +40,68 @@ export async function POST(request: Request) {
   }
 
   const payload = event.payload;
-  if (!payload?.payment_intent_id || !event.event) {
-    return NextResponse.json({ received: true, ignored: true });
-  }
+  if (!payload || !event.event) return NextResponse.json({ received: true, ignored: true });
 
   const admin = createAdminClient();
+
+  // Keep Vendora subscription billing working through the same account-level webhook.
+  if (event.event === "paymentrequest.success" || event.event === "invoice.overdue") {
+    if (!payload.id) return NextResponse.json({ received: true, ignored: true });
+    const { data: invoice } = await admin.from("subscription_invoices")
+      .select("id,subscription_id,plan_code,status,trial_conversion,period_start,period_end")
+      .eq("provider_invoice_id", payload.id).maybeSingle();
+
+    if (!invoice) return NextResponse.json({ received: true, unmatched: true });
+
+    if (event.event === "invoice.overdue") {
+      if (invoice.status !== "paid") {
+        await admin.from("subscription_invoices")
+          .update({ status: "overdue", provider_payload: event })
+          .eq("id", invoice.id).neq("status", "paid");
+      }
+      return NextResponse.json({ received: true });
+    }
+
+    const paidAt = typeof payload.paid_date === "string" ? payload.paid_date : new Date().toISOString();
+    const { data: changed } = await admin.from("subscription_invoices")
+      .update({ status: "paid", paid_at: paidAt, provider_payload: event })
+      .eq("id", invoice.id).neq("status", "paid").select("id").maybeSingle();
+
+    if (!changed) return NextResponse.json({ received: true, duplicate: true });
+
+    const { data: subscription } = await admin.from("subscriptions")
+      .select("id,status,current_period_end").eq("id", invoice.subscription_id).maybeSingle();
+
+    if (subscription) {
+      const now = new Date();
+      const periodStart = subscription.current_period_end && new Date(subscription.current_period_end) > now
+        ? new Date(subscription.current_period_end) : now;
+      const periodEnd = new Date(periodStart);
+      periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
+      await admin.from("subscription_invoices").update({
+        period_start: periodStart.toISOString(), period_end: periodEnd.toISOString()
+      }).eq("id", invoice.id);
+      await admin.from("subscriptions").update({
+        plan_code: invoice.plan_code,
+        status: "active",
+        current_period_start: periodStart.toISOString(),
+        current_period_end: periodEnd.toISOString(),
+        trial_converted_at: invoice.trial_conversion ? paidAt : undefined,
+        past_due_since: null,
+        cancelled_at: null,
+        cancel_at_period_end: false,
+        updated_at: now.toISOString()
+      }).eq("id", subscription.id);
+    }
+    return NextResponse.json({ received: true });
+  }
+
+  // Customer order payments are confirmed only by charge webhooks, never by the return URL.
+  if (!["charge.succeeded", "charge.failed", "charge.cancelled", "charge.refunded"].includes(event.event)) {
+    return NextResponse.json({ received: true, ignored: true });
+  }
+  if (!payload.payment_intent_id) return NextResponse.json({ received: true, ignored: true });
+
   const { data: payment } = await admin.from("payments")
     .select("id,order_id,amount,currency,status")
     .eq("provider", "modem_pay")
