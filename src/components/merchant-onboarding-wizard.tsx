@@ -44,7 +44,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "reliable-squirrel-92a058.netlify.app";
 
   async function saveProgress(nextStep: number, complete = false) {
     setBusy(true); setError(""); setNotice("");
