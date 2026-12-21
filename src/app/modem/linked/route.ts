@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const state = url.searchParams.get("state");
   const accountId = url.searchParams.get("account_id");
   const linkId = url.searchParams.get("link_id");
-  const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://vendora.gm" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://reliable-squirrel-92a058.netlify.app" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/login", base));
