@@ -17,7 +17,7 @@ export async function POST() {
   // Vendora platform commission: 1.75% (175 basis points).
   // Modem Pay collects and credits this fee automatically when each payment succeeds.
   const feeTerms: Record<string, unknown> = { type: "percent", bps: 175 };
-  const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://vendora.gm" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const base = env.NEXT_PUBLIC_APP_URL.startsWith("http://localhost") ? "https://reliable-squirrel-92a058.netlify.app" : env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const response = await fetch(env.MODEMPAY_API_BASE_URL + "/platforms/onboarding-links", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY, "Content-Type": "application/json" },
