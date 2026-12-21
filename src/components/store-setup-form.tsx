@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Store = { id: string; name: string; slug: string; description: string | null } | null;
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "reliable-squirrel-92a058.netlify.app";
 
 export function StoreSetupForm({ initial }: { initial: Store }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -60,7 +60,7 @@ export function StoreSetupForm({ initial }: { initial: Store }) {
       <label className="block text-sm font-bold">Store web address
         <div className="mt-2 flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center">
           <input required minLength={3} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={e => setSlug(e.target.value.toLowerCase())} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 font-normal" />
-          <span className="break-all bg-slate-50 px-3 py-2 text-xs text-slate-600">https://{rootDomain}/store/{slug || "your-store"}</span>
+          <span className="break-all bg-slate-50 px-3 py-2 text-xs text-slate-600">https://{rootDomain}/shop/{slug || "your-store"}</span>
         </div>
         <p className="mt-2 text-xs font-normal text-slate-500">Your customers will visit this address to shop.</p>
       </label>
