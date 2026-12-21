@@ -9,8 +9,9 @@ export default async function ShopCheckout({params,searchParams}:{params:Promise
  const admin=createAdminClient();
  const {data:deliveryZones}=await admin.from("delivery_zones").select("id,name,charge").eq("store_id",store.id).eq("is_active",true).order("name");
  const {data:products}=await supabase.from("products").select("id,name,slug,price,images,stock_quantity,attributes").eq("store_id",store.id).eq("is_active",true);
- const {data:paymentConnection}=await admin.from("payment_connections").select("status,provider_account_ref").eq("store_id",store.id).eq("provider","modem_pay").maybeSingle();
- const paymentEnabled=paymentConnection?.status==="connected"&&!!paymentConnection.provider_account_ref;
+ const {data:paymentConnection}=await admin.from("payment_connections").select("status,provider_account_ref,metadata").eq("store_id",store.id).eq("provider","modem_pay").maybeSingle();
+ const paymentMetadata=(paymentConnection?.metadata??{}) as Record<string,unknown>;
+ const paymentEnabled=paymentConnection?.status==="connected"&&!!paymentConnection.provider_account_ref&&paymentMetadata.split_account===true;
  const product=query.productId?(products??[]).find(p=>p.id===query.productId):null;
  const buyNow=product?{productId:product.id,quantity:Math.max(1,Math.min(30,Number(query.quantity)||1)),...(query.size?{size:query.size}:{}),...(query.color?{color:query.color}:{})}:null;
  return <CheckoutPage store={store} products={products??[]} buyNow={buyNow} paymentEnabled={paymentEnabled} deliveryZones={deliveryZones??[]} deliveryEnabled={store.delivery_enabled} pickupEnabled={store.pickup_enabled}/>;
