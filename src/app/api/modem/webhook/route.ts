@@ -21,7 +21,7 @@ type ModemWebhook = {
 export async function POST(request: Request) {
   const raw = await request.text();
   const signature = request.headers.get("x-modem-signature") || "";
-  const secret = env.MODEMPAY_PLATFORM_WEBHOOK_SECRET;
+  const secret = env.MODEMPAY_WEBHOOK_SECRET;
 
   if (!secret || !signature) return NextResponse.json({ error: "Webhook is not configured." }, { status: 400 });
 
