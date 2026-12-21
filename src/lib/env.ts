@@ -9,6 +9,7 @@ const schema = z.object({
   PLATFORM_ADMIN_EMAILS: z.string().default(""),
   MODEMPAY_API_BASE_URL: z.string().url().default("https://api.modempay.com/v1"),
   MODEMPAY_SECRET_KEY: z.string().optional(),
+  MODEMPAY_WEBHOOK_SECRET: z.string().optional(),
   MODEMPAY_PLATFORM_WEBHOOK_SECRET: z.string().optional(),
 });
 
