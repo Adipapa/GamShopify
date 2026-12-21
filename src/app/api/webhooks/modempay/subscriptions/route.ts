@@ -6,10 +6,10 @@ import { env } from "@/lib/env";
 type ModemEvent = { event?: string; payload?: { id?: string; status?: string; paid_date?: string; [key: string]: unknown } };
 
 export async function POST(request: Request) {
-  if (!env.MODEMPAY_PLATFORM_WEBHOOK_SECRET) return NextResponse.json({ error: "Webhook is not configured" }, { status: 503 });
+  if (!env.MODEMPAY_WEBHOOK_SECRET) return NextResponse.json({ error: "Webhook is not configured" }, { status: 503 });
   const raw = await request.text();
   const signature = request.headers.get("x-modem-signature") ?? "";
-  const expected = createHmac("sha512", env.MODEMPAY_PLATFORM_WEBHOOK_SECRET).update(raw).digest("hex");
+  const expected = createHmac("sha512", env.MODEMPAY_WEBHOOK_SECRET).update(raw).digest("hex");
   const actualBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
   if (actualBuffer.length !== expectedBuffer.length || !timingSafeEqual(actualBuffer, expectedBuffer)) {
