@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type CurrentStore = { id: string; slug: string; name: string; status: string } | null;
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "reliable-squirrel-92a058.netlify.app";
 
 export default function PublishPage() {
   const [store, setStore] = useState<CurrentStore>(null);
