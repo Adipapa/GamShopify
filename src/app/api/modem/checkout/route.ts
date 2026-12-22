@@ -33,6 +33,9 @@ export async function POST(request: Request) {
   if (existingPayment?.payment_link) {
     return NextResponse.json({ ok: true, paymentUrl: existingPayment.payment_link, paymentIntentId: existingPayment.provider_reference });
   }
+  if (Number(order.online_transaction_fee || 0) <= 0) {
+    return NextResponse.json({ error: "Online payment was not enabled when this order was placed. Please contact the store to arrange payment or place a new order." }, { status: 409 });
+  }
 
   const response = await fetch(env.MODEMPAY_API_BASE_URL + "/payments", {
     method: "POST",
