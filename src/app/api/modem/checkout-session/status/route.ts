@@ -13,8 +13,8 @@ export async function GET(request:Request){
   return NextResponse.json({status:"expired"});
  }
  if(session.status!=="paid"||!session.order_id||!session.tracking_token)return NextResponse.json({status:session.status});
- const {data:order}=await db.from("orders").select("order_number").eq("id",session.order_id).maybeSingle();
- const {data:store}=await db.from("stores").select("slug").eq("id",session.order_id? (await db.from("orders").select("store_id").eq("id",session.order_id).single()).data?.store_id : "").maybeSingle();
+ const {data:order}=await db.from("orders").select("order_number,store_id").eq("id",session.order_id).maybeSingle();
+ const {data:store}=order?await db.from("stores").select("slug").eq("id",order.store_id).maybeSingle():{data:null};
  if(!order||!store)return NextResponse.json({error:"Paid order is being prepared. Refresh shortly."},{status:503});
  return NextResponse.json({status:"paid",orderUrl:"/shop/"+encodeURIComponent(store.slug)+"/order/"+encodeURIComponent(order.order_number)+"?key="+encodeURIComponent(session.tracking_token)});
 }
