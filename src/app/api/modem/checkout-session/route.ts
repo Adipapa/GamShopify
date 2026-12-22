@@ -24,8 +24,10 @@ export async function POST(request:Request){
   const keys=input.items.map(x=>x.productId+":"+(x.size??"")+":"+(x.color??""));
   if(new Set(keys).size!==keys.length)return NextResponse.json({error:"Remove duplicate product options from your cart."},{status:400});
   const db=createAdminClient();
-  const {data:store}=await db.from("stores").select("id,owner_id,name,slug,currency,status").eq("id",input.storeId).eq("status","published").maybeSingle();
+  const {data:store}=await db.from("stores").select("id,owner_id,name,slug,currency,status,delivery_enabled,pickup_enabled").eq("id",input.storeId).eq("status","published").maybeSingle();
   if(!store)return NextResponse.json({error:"This store is not accepting orders."},{status:404});
+  if(input.fulfillmentMethod==="delivery"&&!store.delivery_enabled)return NextResponse.json({error:"This store does not offer delivery."},{status:400});
+  if(input.fulfillmentMethod==="pickup"&&!store.pickup_enabled)return NextResponse.json({error:"This store does not offer pickup."},{status:400});
   let deliveryFee=0;
   if(input.fulfillmentMethod==="delivery"){
    const {data:zone}=await db.from("delivery_zones").select("id,charge").eq("id",input.deliveryZoneId!).eq("store_id",store.id).eq("owner_id",store.owner_id).eq("is_active",true).maybeSingle();
@@ -33,8 +35,18 @@ export async function POST(request:Request){
    deliveryFee=Number(zone.charge);
   }
   const productIds=[...new Set(input.items.map(x=>x.productId))];
-  const {data:products,error:productsError}=await db.from("products").select("id,price,is_active").eq("store_id",store.id).in("id",productIds);
+  const {data:products,error:productsError}=await db.from("products").select("id,price,is_active,attributes,track_inventory,stock_quantity").eq("store_id",store.id).in("id",productIds);
   if(productsError||!products||products.length!==productIds.length||products.some(p=>!p.is_active))return NextResponse.json({error:"One or more products are no longer available. Refresh your cart."},{status:409});
+  const productById=new Map(products.map(p=>[p.id,p]));
+  for(const item of input.items){
+   const product=productById.get(item.productId);
+   if(!product)return NextResponse.json({error:"A product is no longer available."},{status:409});
+   if(product.track_inventory&&Number(product.stock_quantity)<item.quantity)return NextResponse.json({error:"There is not enough stock for one of the items in your cart."},{status:409});
+   const attrs=(product.attributes??{}) as Record<string,unknown>;
+   const sizes=Array.isArray(attrs.sizes)?attrs.sizes.filter((x):x is string=>typeof x==="string"):[];
+   if(sizes.length&&!item.size)return NextResponse.json({error:"Please select a size for every required product."},{status:400});
+   if(item.size&&(!sizes.length||!sizes.includes(item.size)))return NextResponse.json({error:"A selected product size is no longer available."},{status:400});
+  }
   const priceById=new Map(products.map(p=>[p.id,Number(p.price)]));
   const subtotal=input.items.reduce((sum,item)=>sum+(priceById.get(item.productId)??0)*item.quantity,0);
   const {data:connection}=await db.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("provider","modem_pay").maybeSingle();
