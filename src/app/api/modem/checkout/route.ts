@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   const { data: store } = await admin.from("stores").select("slug").eq("id", order.store_id).maybeSingle();
   if (!store?.slug) return NextResponse.json({ error: "The store could not be found for this order." }, { status: 404 });
-  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\\/+$/, "");
+  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const returnUrl = `${appUrl}/shop/${encodeURIComponent(store.slug)}/order/${encodeURIComponent(order.order_number)}?key=${encodeURIComponent(parsed.data.trackingToken)}&payment=return`;
   const cancelUrl = `${appUrl}/shop/${encodeURIComponent(store.slug)}/order/${encodeURIComponent(order.order_number)}?key=${encodeURIComponent(parsed.data.trackingToken)}&payment=cancelled`;
 
