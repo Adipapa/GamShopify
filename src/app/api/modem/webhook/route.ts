@@ -47,6 +47,47 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
 
+  // Payment-first customer checkout: create the real order only after this signed event.
+  const checkoutSessionId = payload.metadata?.checkout_session_id || payload.metadata?.session_id;
+  if (checkoutSessionId && ["charge.succeeded","charge.failed","charge.cancelled"].includes(eventName)) {
+    if (!payload.payment_intent_id) return NextResponse.json({ received: true, ignored: true });
+    if (eventName === "charge.succeeded") {
+      if (platformFormat && payload.status !== "completed") return NextResponse.json({ received: true, ignored: true });
+      const eventId = event.id || request.headers.get("modempay-event-id") || null;
+      const { data: finalized, error: finalizeError } = await admin.rpc("finalize_paid_checkout_session", {
+        p_session_id: checkoutSessionId,
+        p_payment_intent_id: payload.payment_intent_id,
+        p_amount: Number(payload.amount),
+        p_currency: String(payload.currency || "GMD"),
+        p_event_id: eventId,
+        p_provider_payload: event
+      });
+      if (finalizeError || !finalized?.order_id) {
+        console.error("[modempay] paid checkout could not be finalized", { sessionId: checkoutSessionId, message: finalizeError?.message });
+        return NextResponse.json({ error: "Paid checkout could not be finalized." }, { status: 500 });
+      }
+      if (!finalized.already_paid) {
+        const totalText = new Intl.NumberFormat("en-GM", { style: "currency", currency: String(payload.currency || "GMD") }).format(Number(finalized.total));
+        const { error: noticeError } = await admin.from("merchant_notifications").insert({
+          owner_id: finalized.owner_id,
+          store_id: finalized.store_id,
+          order_id: finalized.order_id,
+          title: "New paid order " + finalized.order_number,
+          body: String(finalized.customer_name || "A customer") + " placed an order · " + totalText,
+          href: "/dashboard/orders"
+        });
+        if (noticeError) console.error("[notifications] paid order alert failed", noticeError);
+      }
+      return NextResponse.json({ received: true, orderCreated: true, duplicate: !!finalized.already_paid });
+    }
+    await admin.from("checkout_sessions").update({
+      status: eventName === "charge.cancelled" ? "cancelled" : "failed",
+      provider_payload: event,
+      updated_at: new Date().toISOString()
+    }).eq("id", checkoutSessionId).eq("provider_reference", payload.payment_intent_id).eq("status", "pending");
+    return NextResponse.json({ received: true, checkoutFailed: true });
+  }
+
   // Keep Vendora subscription billing working through the same account-level webhook.
   if (eventName === "paymentrequest.success" || eventName === "invoice.overdue") {
     if (!payload.id) return NextResponse.json({ received: true, ignored: true });
