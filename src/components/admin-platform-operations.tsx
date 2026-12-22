@@ -8,16 +8,17 @@ const badge=(status:string)=>status==="reconciled"?"bg-emerald-50 text-emerald-7
 export async function AdminPlatformOperations(){
  const db=createAdminClient();
  const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
- const [storesResult,merchantsResult,ordersResult,subscriptionsResult,paymentsResult,healthResult]=await Promise.all([
+ const [storesResult,merchantsResult,ordersResult,subscriptionsResult,paymentsResult,payoutsResult,healthResult]=await Promise.all([
   db.from("stores").select("id,owner_id,name,slug,status,created_at,updated_at").order("created_at",{ascending:false}).limit(3000),
   db.from("merchants").select("owner_id,business_name,phone,created_at").order("created_at",{ascending:false}).limit(3000),
   db.from("orders").select("id,store_id,owner_id,status,payment_status,created_at,total,currency").gte("created_at",since).limit(5000),
   db.from("subscriptions").select("id,owner_id,status").limit(5000),
   db.from("payments").select("id,owner_id,order_id,provider,provider_reference,amount,currency,status,paid_at,platform_fee_bps,platform_fee_amount,provider_fee_share_amount,vendora_net_commission_amount,merchant_net_amount,settlement_status,provider_settlement_reference,settlement_at,settlement_note").eq("status","paid").not("platform_fee_amount","is",null).order("paid_at",{ascending:false}).limit(1000),
+  db.from("vendor_payouts").select("id,order_id,owner_id,store_id,amount,currency,network,account_number_last4,provider_reference,status,error_message,created_at,paid_at").order("created_at",{ascending:false}).limit(30),
   db.from("stores").select("id",{count:"exact",head:true})
  ]);
- const errors=[storesResult.error,merchantsResult.error,ordersResult.error,subscriptionsResult.error,paymentsResult.error,healthResult.error].filter(Boolean);
- const stores=storesResult.data??[],merchants=merchantsResult.data??[],orders=ordersResult.data??[],subscriptions=subscriptionsResult.data??[],commissions=paymentsResult.data??[];
+ const errors=[storesResult.error,merchantsResult.error,ordersResult.error,subscriptionsResult.error,paymentsResult.error,payoutsResult.error,healthResult.error].filter(Boolean);
+ const stores=storesResult.data??[],merchants=merchantsResult.data??[],orders=ordersResult.data??[],subscriptions=subscriptionsResult.data??[],commissions=paymentsResult.data??[],payouts=payoutsResult.data??[];
  const orderCounts=new Map<string,number>(),lastOrder=new Map<string,string>();
  for(const order of orders){orderCounts.set(order.store_id,(orderCounts.get(order.store_id)??0)+1);const current=lastOrder.get(order.store_id);if(!current||new Date(order.created_at)>new Date(current))lastOrder.set(order.store_id,order.created_at);}
  const merchantNames=new Map(merchants.map(m=>[m.owner_id,m.business_name||"Unnamed merchant"] as const));
@@ -35,7 +36,7 @@ export async function AdminPlatformOperations(){
  const exceptions=commissions.filter(p=>p.settlement_status==="exception").length;
  const feeTotals=new Map<string,number>();
  for(const payment of commissions){const currency=payment.currency||"GMD";feeTotals.set(currency,(feeTotals.get(currency)??0)+Number(payment.platform_fee_amount||0));}
- const recent=commissions.slice(0,12);
+ const recent=commissions.slice(0,12);\n const pendingPayouts=payouts.filter(p=>["initiating","pending","pending_review","queued","held_minimum"].includes(p.status)).length;
  return <section id="platform-operations" className="mt-6 space-y-4">
   <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Operations</p><h2 className="mt-1 text-xl font-black">Platform activity & health</h2><p className="mt-1 text-xs text-slate-500">Merchant and store activity over the last 30 days.</p></div><span className={"rounded-full px-3 py-1.5 text-xs font-bold "+(errors.length?"bg-rose-50 text-rose-700":"bg-emerald-50 text-emerald-700")}>{errors.length?"Data check needs attention":"Database queries responding"}</span></div>
