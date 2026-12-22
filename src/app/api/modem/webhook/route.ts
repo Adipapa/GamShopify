@@ -100,7 +100,7 @@ export async function POST(request: Request) {
   }
 
   // Vendor payout lifecycle events are reconciled independently from order payments.
-  if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged"].includes(event.event)) {
+  if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged", "transfer.queued", "transfer.cancelled"].includes(event.event)) {
     const transferId = payload.id;
     if (!transferId && !payload.external_reference) return NextResponse.json({ received: true, ignored: true });
     let payoutQuery = admin.from("vendor_payouts").select("id,order_id,status");
@@ -109,11 +109,14 @@ export async function POST(request: Request) {
     const { data: payout } = await payoutQuery.maybeSingle();
     if (!payout) return NextResponse.json({ received: true, unmatched: true });
     const payoutStatus = event.event === "transfer.succeeded" ? "completed"
-      : event.event === "transfer.flagged" ? "pending_review" : "failed";
+      : event.event === "transfer.flagged" ? "pending_review"
+      : event.event === "transfer.queued" ? "queued" : "failed";
+    if (payout.status === "completed" && event.event !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
+    if (["failed", "cancelled"].includes(payout.status) && ["transfer.queued", "transfer.flagged"].includes(event.event)) return NextResponse.json({ received: true, stale: true });
     await admin.from("vendor_payouts").update({
       status: payoutStatus,
       provider_payload: event,
-      error_message: event.event === "transfer.failed" ? "Modem Pay reported a failed payout." : event.event === "transfer.reversed" ? "The payout was reversed by the provider." : null,
+      error_message: event.event === "transfer.failed" ? "Modem Pay reported a failed payout." : event.event === "transfer.reversed" ? "The payout was reversed by the provider." : event.event === "transfer.cancelled" ? "The queued payout was cancelled." : null,
       paid_at: payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null,
       updated_at: new Date().toISOString()
     }).eq("id", payout.id);
