@@ -3,6 +3,7 @@ import {randomBytes} from "node:crypto";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
 import webpush from "web-push";
+import {env} from "@/lib/env";
 const schema=z.object({storeId:z.string().uuid(),customerName:z.string().trim().min(2).max(100),customerPhone:z.string().trim().min(6).max(30),address:z.string().max(500).optional().default(""),fulfillmentMethod:z.enum(["delivery","pickup"]),deliveryZoneId:z.string().uuid().nullable().optional(),items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30),size:z.string().trim().min(1).max(40).optional(),color:z.string().trim().min(1).max(40).optional()})).min(1).max(30)});
 export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json().catch(()=>null));
@@ -15,9 +16,12 @@ export async function POST(request:Request){
   if(new Set(itemKeys).size!==itemKeys.length)return NextResponse.json({error:"The same product option appears more than once. Please review your cart."},{status:400});
   const db=createAdminClient();const {data:result,error}=await db.rpc("create_public_order",{p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items,p_delivery_zone_id:input.deliveryZoneId??null});
   if(error||!result?.length){console.error("[checkout] create_public_order failed",{code:error?.code,message:error?.message,details:error?.details,hint:error?.hint,storeId:input.storeId});return NextResponse.json({error:error?.message??"Could not create order. Please try again or contact the store."},{status:400});}
-  const {data:orderAmounts,error:amountsError}=await db.from("orders").select("subtotal,delivery_fee").eq("id",result[0].order_id).single();
+  const {data:orderAmounts,error:amountsError}=await db.from("orders").select("owner_id,subtotal,delivery_fee").eq("id",result[0].order_id).single();
   if(amountsError||!orderAmounts)return NextResponse.json({error:"Your order was created, but its total could not be verified. Contact the store before paying."},{status:500});
-  const onlineTransactionFee=Math.round(Number(orderAmounts.subtotal)*0.02*100)/100;
+  const {data:vendorPaymentConnection}=env.MODEMPAY_SECRET_KEY?await db.from("payment_connections").select("status,metadata").eq("store_id",input.storeId).eq("owner_id",orderAmounts.owner_id).eq("provider","modem_pay").maybeSingle():{data:null};
+  const vendorPayoutDetails=(vendorPaymentConnection?.metadata??{}) as Record<string,unknown>;
+  const onlinePaymentAvailable=vendorPaymentConnection?.status==="connected"&&typeof vendorPayoutDetails.payout_account_number==="string"&&!!vendorPayoutDetails.payout_account_number&&typeof vendorPayoutDetails.settlement_network_code==="string";
+  const onlineTransactionFee=onlinePaymentAvailable?Math.round(Number(orderAmounts.subtotal)*0.02*100)/100:0;
   const orderTotal=Number(orderAmounts.subtotal)+Number(orderAmounts.delivery_fee)+onlineTransactionFee;
   const {error:feeError}=await db.from("orders").update({online_transaction_fee:onlineTransactionFee,total:orderTotal}).eq("id",result[0].order_id);
   if(feeError){console.error("[checkout] online transaction fee save failed",feeError);return NextResponse.json({error:"Your order was created, but its online transaction fee could not be saved. Contact the store before paying."},{status:500});}
