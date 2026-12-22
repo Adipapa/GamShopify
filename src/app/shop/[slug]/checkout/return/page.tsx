@@ -1,14 +1,14 @@
 "use client";
 import {useEffect,useState} from "react";
-import {useParams,useSearchParams} from "next/navigation";
+import {useParams} from "next/navigation";
 import {Loader2,CheckCircle2,AlertCircle} from "lucide-react";
 export default function CheckoutReturnPage(){
  const params=useParams<{slug:string}>();
- const search=useSearchParams();
- const session=search.get("session")||"";
- const cancelled=search.get("payment")==="cancelled";
+ const [session,setSession]=useState("");
+ const [cancelled,setCancelled]=useState(false);
  const [status,setStatus]=useState(cancelled?"cancelled":"pending");
  const [message,setMessage]=useState(cancelled?"Payment was cancelled. No order has been created.":"We are confirming your payment with Modem Pay. Please keep this page open.");
+ useEffect(()=>{const query=new URLSearchParams(window.location.search);setSession(query.get("session")||"");setCancelled(query.get("payment")==="cancelled");},[]);
  useEffect(()=>{
   if(!session)return;
   let active=true;let attempts=0;
