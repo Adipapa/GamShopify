@@ -12,7 +12,7 @@ export default async function ShopCheckout({params,searchParams}:{params:Promise
  const {data:deliveryZones,error:deliveryZonesError}=await admin.from("delivery_zones").select("id,name,charge,is_active").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("is_active",true).order("name");
  if(deliveryZonesError)console.error("[checkout] Could not load active delivery areas",{storeId:store.id,code:deliveryZonesError.code,message:deliveryZonesError.message});
  const {data:products}=await supabase.from("products").select("id,name,slug,price,images,stock_quantity,attributes").eq("store_id",store.id).eq("is_active",true);
- const {data:paymentConnection}=await admin.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("provider","modem_pay").maybeSingle();
+ const {data:paymentConnection}=await admin.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("provider","modem_pay").maybeSingle();
  const paymentMetadata=(paymentConnection?.metadata??{}) as Record<string,unknown>;
  const paymentEnabled=!!env.MODEMPAY_SECRET_KEY&&paymentConnection?.status==="connected"&&typeof paymentMetadata.payout_account_number==="string"&&!!paymentMetadata.payout_account_number&&typeof paymentMetadata.settlement_network_code==="string";
  const product=query.productId?(products??[]).find(p=>p.id===query.productId):null;
