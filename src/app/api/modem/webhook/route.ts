@@ -14,7 +14,7 @@ type ModemWebhook = {
 
 export async function POST(request: Request) {
   const raw = await request.text();
-  const signature = request.headers.get("x-modem-signature") || "";
+  const signature = (request.headers.get("x-modem-signature") || "").trim();
 
   let event: ModemWebhook;
   try {
