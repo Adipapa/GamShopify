@@ -110,9 +110,11 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <div style={{fontSize:"12px",fontWeight:800,letterSpacing:"1.5px",color:primary,marginBottom:"14px"}}>ITEMS PURCHASED</div>
     {order.items.map((item,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",gap:"20px",padding:"13px 0",borderBottom:"1px solid #f1f5f9",fontSize:"15px"}}><div><div style={{fontWeight:700}}>{item.product_name}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"5px"}}>Quantity: {item.quantity} × {money(Number(item.unit_price))}</div></div><div style={{fontWeight:700,whiteSpace:"nowrap"}}>{money(Number(item.line_total))}</div></div>)}
    </div>
-   <div style={{borderTop:"2px solid "+primary,paddingTop:"20px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-    <div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div>
-    <div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div>
+   <div style={{borderTop:"2px solid "+primary,paddingTop:"18px"}}>
+    <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Subtotal</span><span>{money(Number(order.subtotal))}</span></div>
+    <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Delivery</span><span>{money(Number(order.delivery_fee))}</span></div>
+    {Number(order.online_transaction_fee)>0&&<div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Online Transaction Fee (2%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #e2e8f0",marginTop:"10px",paddingTop:"14px"}}><div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div><div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div></div>
    </div>
    <div style={{marginTop:"30px",paddingTop:"18px",borderTop:"1px solid #e2e8f0",textAlign:"center",fontSize:"12px",color:"#64748b"}}>Thank you for shopping with {store?.name||"us"}. Powered by Vendora.</div>
   </div>
