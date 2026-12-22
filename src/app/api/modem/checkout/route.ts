@@ -24,6 +24,12 @@ export async function POST(request: Request) {
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.payment_status === "paid") return NextResponse.json({ error: "This order is already paid." }, { status: 409 });
 
+  const { data: store } = await admin.from("stores").select("slug").eq("id", order.store_id).maybeSingle();
+  if (!store?.slug) return NextResponse.json({ error: "The store could not be found for this order." }, { status: 404 });
+  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\\/+$/, "");
+  const returnUrl = `${appUrl}/shop/${encodeURIComponent(store.slug)}/order/${encodeURIComponent(order.order_number)}?key=${encodeURIComponent(parsed.data.trackingToken)}&payment=return`;
+  const cancelUrl = `${appUrl}/shop/${encodeURIComponent(store.slug)}/order/${encodeURIComponent(order.order_number)}?key=${encodeURIComponent(parsed.data.trackingToken)}&payment=cancelled`;
+
   const { data: connection } = await admin.from("payment_connections")
     .select("status,metadata")
     .eq("store_id", order.store_id).eq("owner_id", order.owner_id).eq("provider", "modem_pay").maybeSingle();
@@ -54,6 +60,8 @@ export async function POST(request: Request) {
       currency: order.currency || "GMD",
       customer_name: order.customer_name,
       customer_phone: order.customer_phone,
+      return_url: returnUrl,
+      cancel_url: cancelUrl,
       metadata: { order_id: order.id, order_number: order.order_number, store_id: order.store_id, online_transaction_fee: Number(order.online_transaction_fee || 0), vendora_commission_bps: 200 },
       from_sdk: false
     } }),
