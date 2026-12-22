@@ -27,7 +27,7 @@ export async function GET(request:Request){
  // so a delayed/missed webhook cannot leave a genuinely paid checkout spinning.
  if(session.status==="pending"&&session.provider_reference&&env.MODEMPAY_SECRET_KEY){
   try{
-   const response=await fetch(env.MODEMPAY_API_BASE_URL.replace(/\\/+$/,"")+"/payments/"+encodeURIComponent(session.provider_reference),{
+   const response=await fetch(env.MODEMPAY_API_BASE_URL.replace(/\/+$/,"")+"/payments/"+encodeURIComponent(session.provider_reference),{
     method:"GET",
     headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY.trim(),"Content-Type":"application/json"},
     cache:"no-store"
