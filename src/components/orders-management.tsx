@@ -6,7 +6,7 @@ import {Search,ShoppingBag,Phone,MapPin,Copy,Check,Printer,MessageCircle,Clock3,
 
 type Item={order_id:string;product_name:string;quantity:number;unit_price:number;line_total:number;variant_size?:string|null;variant_color?:string|null};
 type History={order_id:string;previous_status:string|null;new_status:string;reason:string|null;created_at:string};
-type Order={id:string;order_number:string;customer_name:string;customer_phone:string;delivery_address:string|null;fulfillment_method:string;total:number;currency:string;status:string;payment_status:string;created_at:string;cancellation_reason?:string|null;cancelled_at?:string|null;reservation_expires_at?:string|null;items:Item[];history:History[]};
+type Order={id:string;order_number:string;customer_name:string;customer_phone:string;delivery_address:string|null;fulfillment_method:string;subtotal:number;delivery_fee:number;online_transaction_fee:number;total:number;currency:string;status:string;payment_status:string;created_at:string;cancellation_reason?:string|null;cancelled_at?:string|null;reservation_expires_at?:string|null;items:Item[];history:History[]};
 const statusLabel:Record<string,string>={pending:"New order",confirmed:"Confirmed",processing:"Processing",ready:"Ready",out_for_delivery:"Out for delivery",completed:"Completed",cancelled:"Cancelled"};
 const whatsappPhone=(value:string)=>{let digits=value.replace(/\D/g,"");if(digits.length===7)digits="220"+digits;return digits;};
 export function OrdersManagement({orders}:{orders:Order[]}){
