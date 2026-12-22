@@ -50,6 +50,6 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error: "Could not complete store publishing." }, { status: 500 });
   }
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "reliable-squirrel-92a058.netlify.app";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "dreamy-scone-c871c6.netlify.app";
   return NextResponse.json({ ok: true, url: `https://${rootDomain}/shop/${store.slug}` });
 }
