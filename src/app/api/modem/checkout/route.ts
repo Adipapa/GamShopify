@@ -8,7 +8,13 @@ const schema = z.object({ orderId: z.string().uuid(), trackingToken: z.string().
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
-  if (!env.MODEMPAY_SECRET_KEY) return NextResponse.json({ error: "Online payments are not configured yet. Please contact the store." }, { status: 503 });
+  if (!env.MODEMPAY_SECRET_KEY) return NextResponse.json({ error: "Vendora's Modem Pay secret key is not configured. Please try again later." }, { status: 503 });
+  // Modem Pay's server-side payment API requires a secret key (sk_live_ or sk_test_).
+  // A public key (pk_...) must never be sent from this server route.
+  if (!/^sk_(live|test)_/.test(env.MODEMPAY_SECRET_KEY.trim())) {
+    console.error("[modempay] MODEMPAY_SECRET_KEY has an invalid key type; expected sk_live_ or sk_test_.");
+    return NextResponse.json({ error: "Vendora's Modem Pay configuration is using a public key instead of a secret key. The store's order is saved, but payment cannot start yet. Please try again later." }, { status: 503 });
+  }
 
   const admin = createAdminClient();
   const { data: order } = await admin.from("orders")
@@ -57,7 +63,7 @@ export async function POST(request: Request) {
   const result = await response.json().catch(() => ({}));
   const intent = result?.data ?? result;
   if (!response.ok || !intent?.payment_intent_id || !intent?.payment_link) {
-    console.error("[modempay] split payment creation failed", response.status, result);
+    console.error("[modempay] payment intent creation failed", response.status, {status: result?.status, message: result?.message, error: result?.error});
     return NextResponse.json({ error: result?.message || "Could not start the Modem Pay payment. Your order is saved; please try again or contact the store." }, { status: 502 });
   }
 
