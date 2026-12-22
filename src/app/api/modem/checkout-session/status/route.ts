@@ -8,10 +8,6 @@ export async function GET(request:Request){
  const db=createAdminClient();
  const {data:session,error}=await db.from("checkout_sessions").select("status,order_id,tracking_token,expires_at").eq("id",id).maybeSingle();
  if(error||!session)return NextResponse.json({error:"Checkout session not found."},{status:404});
- if(session.status==="pending"&&new Date(session.expires_at)<new Date()){
-  await db.from("checkout_sessions").update({status:"expired",updated_at:new Date().toISOString()}).eq("id",id).eq("status","pending");
-  return NextResponse.json({status:"expired"});
- }
  if(session.status!=="paid"||!session.order_id||!session.tracking_token)return NextResponse.json({status:session.status});
  const {data:order}=await db.from("orders").select("order_number,store_id").eq("id",session.order_id).maybeSingle();
  const {data:store}=order?await db.from("stores").select("slug").eq("id",order.store_id).maybeSingle():{data:null};
