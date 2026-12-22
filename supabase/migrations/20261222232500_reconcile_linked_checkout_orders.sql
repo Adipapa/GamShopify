@@ -3,7 +3,7 @@ create or replace function public.finalize_paid_checkout_session(
   p_session_id uuid, p_payment_intent_id text, p_amount numeric, p_currency text,
   p_event_id text, p_provider_payload jsonb
 ) returns jsonb
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = extensions, public
 as $$
 declare
   v_session public.checkout_sessions%rowtype;
