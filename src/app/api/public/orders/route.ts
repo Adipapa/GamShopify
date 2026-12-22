@@ -15,7 +15,7 @@ export async function POST(request:Request){
   const itemKeys=input.items.map(item=>item.productId+":"+(item.size??""));
   if(new Set(itemKeys).size!==itemKeys.length)return NextResponse.json({error:"The same product option appears more than once. Please review your cart."},{status:400});
   const db=createAdminClient();
-  const {data:store,error:storeError}=await db.from("stores").select("owner_id").eq("id",input.storeId).eq("status","published").maybeSingle();
+  const {data:store,error:storeError}=await db.from("stores").select("owner_id,name").eq("id",input.storeId).eq("status","published").maybeSingle();
   if(storeError||!store)return NextResponse.json({error:"This store is not accepting orders."},{status:404});
   let deliveryFee=0;
   if(input.fulfillmentMethod==="delivery"){
@@ -39,7 +39,6 @@ export async function POST(request:Request){
   const trackingToken=randomBytes(32).toString("hex");
   const {error:tokenError}=await db.from("orders").update({tracking_token:trackingToken}).eq("id",result[0].order_id);
   if(tokenError){console.error("[checkout] tracking token save failed",tokenError);return NextResponse.json({error:"Your order was created, but its tracking link could not be prepared. Contact the store with order "+result[0].order_number+"."},{status:500});}
-  const {data:store}=await db.from("stores").select("owner_id,name").eq("id",input.storeId).maybeSingle();
   if(store){
    const title="New order "+result[0].order_number;
    const body=input.customerName+" placed an order · "+new Intl.NumberFormat("en-GM",{style:"currency",currency:"GMD"}).format(orderTotal);
