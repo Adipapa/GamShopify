@@ -25,9 +25,27 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
  const [complaintError,setComplaintError]=useState("");
  const receiptRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"})
-   .then(async r=>{const b=await r.json();if(!r.ok)throw new Error(b.error||"Could not load order.");setData(b);})
-   .catch(e=>setError(e.message));
+  let active=true;
+  let attempts=0;
+  const loadOrder=async()=>{
+   try{
+    const response=await fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"});
+    const body=await response.json();
+    if(!response.ok)throw new Error(body.error||"Could not load order.");
+    if(active){setData(body);setError("");}
+    return body;
+   }catch(value){
+    if(active&&!data)setError(value instanceof Error?value.message:"Could not load order.");
+    return null;
+   }
+  };
+  void loadOrder();
+  const timer=window.setInterval(async()=>{
+   attempts+=1;
+   const latest=await loadOrder();
+   if(latest?.order?.payment_status==="paid"||attempts>=36)window.clearInterval(timer);
+  },5000);
+  return()=>{active=false;window.clearInterval(timer);};
  },[orderNumber,token]);
  const theme=(data?.store?.theme&&typeof data.store.theme==="object"?data.store.theme:{}) as {primaryColor?:string;accentColor?:string};
  const primary=theme.primaryColor||"#0755e8";
