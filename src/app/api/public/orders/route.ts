@@ -15,13 +15,19 @@ export async function POST(request:Request){
   if(new Set(itemKeys).size!==itemKeys.length)return NextResponse.json({error:"The same product option appears more than once. Please review your cart."},{status:400});
   const db=createAdminClient();const {data:result,error}=await db.rpc("create_public_order",{p_store_id:input.storeId,p_customer_name:input.customerName,p_customer_phone:input.customerPhone,p_delivery_address:input.address,p_fulfillment_method:input.fulfillmentMethod,p_items:input.items,p_delivery_zone_id:input.deliveryZoneId??null});
   if(error||!result?.length){console.error("[checkout] create_public_order failed",{code:error?.code,message:error?.message,details:error?.details,hint:error?.hint,storeId:input.storeId});return NextResponse.json({error:error?.message??"Could not create order. Please try again or contact the store."},{status:400});}
+  const {data:orderAmounts,error:amountsError}=await db.from("orders").select("subtotal,delivery_fee").eq("id",result[0].order_id).single();
+  if(amountsError||!orderAmounts)return NextResponse.json({error:"Your order was created, but its total could not be verified. Contact the store before paying."},{status:500});
+  const onlineTransactionFee=Math.round(Number(orderAmounts.subtotal)*0.02*100)/100;
+  const orderTotal=Number(orderAmounts.subtotal)+Number(orderAmounts.delivery_fee)+onlineTransactionFee;
+  const {error:feeError}=await db.from("orders").update({online_transaction_fee:onlineTransactionFee,total:orderTotal}).eq("id",result[0].order_id);
+  if(feeError){console.error("[checkout] online transaction fee save failed",feeError);return NextResponse.json({error:"Your order was created, but its online transaction fee could not be saved. Contact the store before paying."},{status:500});}
   const trackingToken=randomBytes(32).toString("hex");
   const {error:tokenError}=await db.from("orders").update({tracking_token:trackingToken}).eq("id",result[0].order_id);
   if(tokenError){console.error("[checkout] tracking token save failed",tokenError);return NextResponse.json({error:"Your order was created, but its tracking link could not be prepared. Contact the store with order "+result[0].order_number+"."},{status:500});}
   const {data:store}=await db.from("stores").select("owner_id,name").eq("id",input.storeId).maybeSingle();
   if(store){
    const title="New order "+result[0].order_number;
-   const body=input.customerName+" placed an order · "+new Intl.NumberFormat("en-GM",{style:"currency",currency:"GMD"}).format(Number(result[0].order_total||0));
+   const body=input.customerName+" placed an order · "+new Intl.NumberFormat("en-GM",{style:"currency",currency:"GMD"}).format(orderTotal);
    const {error:noticeError}=await db.from("merchant_notifications").insert({owner_id:store.owner_id,store_id:input.storeId,order_id:result[0].order_id,title,body,href:"/dashboard/orders"});
    if(noticeError)console.error("[notifications] could not save order alert",noticeError);
    const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,privateKey=process.env.VAPID_PRIVATE_KEY;
@@ -33,6 +39,6 @@ export async function POST(request:Request){
     }catch(error){console.error("[notifications] push setup failed",error);}
    }
   }
-  return NextResponse.json({ok:true,orderId:result[0].order_id,orderNumber:result[0].order_number,orderTotal:result[0].order_total,trackingToken},{status:201});
+  return NextResponse.json({ok:true,orderId:result[0].order_id,orderNumber:result[0].order_number,orderTotal,trackingToken},{status:201});
  }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Order could not be placed."},{status:400});}
 }
