@@ -6,34 +6,14 @@ import { dispatchVendorPayout } from "@/lib/modempay/vendor-payout";
 
 type ModemWebhook = {
   event?: string;
-  payload?: {
-    id?: string;
-    payment_intent_id?: string;
-    amount?: number | string;
-    currency?: string;
-    status?: string;
-    paid_date?: string;
-    test_mode?: boolean;
-    metadata?: Record<string, unknown>;
-    external_reference?: string;
-    transfer_reference?: string;
-    [key: string]: unknown;
-  };
+  type?: string;
+  payload?: Record<string, any>;
+  data?: Record<string, any>;
 };
 
 export async function POST(request: Request) {
   const raw = await request.text();
   const signature = request.headers.get("x-modem-signature") || "";
-  const secret = env.MODEMPAY_WEBHOOK_SECRET;
-
-  if (!secret || !signature) return NextResponse.json({ error: "Webhook is not configured." }, { status: 400 });
-
-  const expected = createHmac("sha512", secret).update(raw).digest("hex");
-  const actualBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-  if (actualBuffer.length !== expectedBuffer.length || !timingSafeEqual(actualBuffer, expectedBuffer)) {
-    return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
-  }
 
   let event: ModemWebhook;
   try {
@@ -42,13 +22,33 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid event payload." }, { status: 400 });
   }
 
-  const payload = event.payload;
-  if (!payload || !event.event) return NextResponse.json({ received: true, ignored: true });
+  // Modem Pay sends standard account webhooks as { event, payload } and
+  // Platforms webhooks as { type, data }. Each format has its own signing secret.
+  const platformFormat = Boolean(event.type && event.data);
+  const secrets = platformFormat
+    ? [env.MODEMPAY_PLATFORM_WEBHOOK_SECRET, env.MODEMPAY_WEBHOOK_SECRET]
+    : [env.MODEMPAY_WEBHOOK_SECRET, env.MODEMPAY_PLATFORM_WEBHOOK_SECRET];
+  const validSignature = secrets.some(secret => {
+    if (!secret) return false;
+    const expected = createHmac("sha512", secret).update(raw).digest("hex");
+    const actualBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expected);
+    return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  });
+  if (!signature || !validSignature) {
+    return NextResponse.json({ error: "Invalid or unconfigured webhook signature." }, { status: 400 });
+  }
+
+  const eventName = platformFormat
+    ? ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[event.type!] || event.type!
+    : eventName;
+  const payload = platformFormat ? event.data : event.payload;
+  if (!payload || !eventName) return NextResponse.json({ received: true, ignored: true });
 
   const admin = createAdminClient();
 
   // Keep Vendora subscription billing working through the same account-level webhook.
-  if (event.event === "paymentrequest.success" || event.event === "invoice.overdue") {
+  if (eventName === "paymentrequest.success" || eventName === "invoice.overdue") {
     if (!payload.id) return NextResponse.json({ received: true, ignored: true });
     const { data: invoice } = await admin.from("subscription_invoices")
       .select("id,subscription_id,plan_code,status,trial_conversion,period_start,period_end")
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
     if (!invoice) return NextResponse.json({ received: true, unmatched: true });
 
-    if (event.event === "invoice.overdue") {
+    if (eventName === "invoice.overdue") {
       if (invoice.status !== "paid") {
         await admin.from("subscription_invoices")
           .update({ status: "overdue", provider_payload: event })
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
   }
 
   // Vendor payout lifecycle events are reconciled independently from order payments.
-  if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged", "transfer.queued", "transfer.cancelled"].includes(event.event)) {
+  if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged", "transfer.queued", "transfer.cancelled"].includes(eventName)) {
     const transferId = payload.id;
     if (!transferId && !payload.external_reference) return NextResponse.json({ received: true, ignored: true });
     let payoutQuery = admin.from("vendor_payouts").select("id,order_id,status");
@@ -108,15 +108,15 @@ export async function POST(request: Request) {
     else payoutQuery = payoutQuery.eq("idempotency_key", payload.external_reference!);
     const { data: payout } = await payoutQuery.maybeSingle();
     if (!payout) return NextResponse.json({ received: true, unmatched: true });
-    const payoutStatus = event.event === "transfer.succeeded" ? "completed"
-      : event.event === "transfer.flagged" ? "pending_review"
-      : event.event === "transfer.queued" ? "queued" : "failed";
-    if (payout.status === "completed" && event.event !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
-    if (["failed", "cancelled"].includes(payout.status) && ["transfer.queued", "transfer.flagged"].includes(event.event)) return NextResponse.json({ received: true, stale: true });
+    const payoutStatus = eventName === "transfer.succeeded" ? "completed"
+      : eventName === "transfer.flagged" ? "pending_review"
+      : eventName === "transfer.queued" ? "queued" : "failed";
+    if (payout.status === "completed" && eventName !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
+    if (["failed", "cancelled"].includes(payout.status) && ["transfer.queued", "transfer.flagged"].includes(eventName)) return NextResponse.json({ received: true, stale: true });
     await admin.from("vendor_payouts").update({
       status: payoutStatus,
       provider_payload: event,
-      error_message: event.event === "transfer.failed" ? "Modem Pay reported a failed payout." : event.event === "transfer.reversed" ? "The payout was reversed by the provider." : event.event === "transfer.cancelled" ? "The queued payout was cancelled." : null,
+      error_message: eventName === "transfer.failed" ? "Modem Pay reported a failed payout." : eventName === "transfer.reversed" ? "The payout was reversed by the provider." : eventName === "transfer.cancelled" ? "The queued payout was cancelled." : null,
       paid_at: payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null,
       updated_at: new Date().toISOString()
     }).eq("id", payout.id);
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
   }
 
   // Customer order payments are confirmed only by charge webhooks, never by the return URL.
-  if (!["charge.succeeded", "charge.failed", "charge.cancelled", "charge.refunded"].includes(event.event)) {
+  if (!["charge.succeeded", "charge.failed", "charge.cancelled", "charge.refunded"].includes(eventName)) {
     return NextResponse.json({ received: true, ignored: true });
   }
   if (!payload.payment_intent_id) return NextResponse.json({ received: true, ignored: true });
@@ -152,7 +152,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, mismatch: true });
   }
 
-  if (event.event === "charge.succeeded") {
+  if (eventName === "charge.succeeded") {
     if (payment.status !== "paid") {
       const now = new Date().toISOString();
       await admin.from("payments").update({ status: "paid", paid_at: now }).eq("id", payment.id);
@@ -160,12 +160,12 @@ export async function POST(request: Request) {
       const { data: paidOrder } = await admin.from("orders").select("status").eq("id", payment.order_id).maybeSingle();
       if (paidOrder?.status === "completed") await dispatchVendorPayout(payment.order_id);
     }
-  } else if (event.event === "charge.failed" || event.event === "charge.cancelled") {
+  } else if (eventName === "charge.failed" || eventName === "charge.cancelled") {
     if (payment.status === "pending") {
       await admin.from("payments").update({ status: "failed" }).eq("id", payment.id);
       await admin.from("orders").update({ payment_status: "failed" }).eq("id", payment.order_id);
     }
-  } else if (event.event === "charge.refunded") {
+  } else if (eventName === "charge.refunded") {
     await admin.from("payments").update({ status: "refunded" }).eq("id", payment.id);
     await admin.from("orders").update({ payment_status: "refunded" }).eq("id", payment.order_id);
   }
