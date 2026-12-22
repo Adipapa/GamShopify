@@ -1,0 +1,68 @@
+import {NextResponse} from "next/server";
+import {randomUUID} from "node:crypto";
+import {z} from "zod";
+import {createAdminClient} from "@/lib/supabase/admin";
+import {env} from "@/lib/env";
+
+const schema=z.object({
+ storeId:z.string().uuid(),
+ customerName:z.string().trim().min(2).max(100),
+ customerPhone:z.string().trim().min(6).max(30),
+ address:z.string().max(500).optional().default(""),
+ fulfillmentMethod:z.enum(["delivery","pickup"]),
+ deliveryZoneId:z.string().uuid().nullable().optional(),
+ items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30),size:z.string().trim().min(1).max(40).optional(),color:z.string().trim().min(1).max(40).optional()})).min(1).max(30)
+});
+export async function POST(request:Request){
+ const parsed=schema.safeParse(await request.json().catch(()=>null));
+ if(!parsed.success)return NextResponse.json({error:"Check your checkout details and try again."},{status:400});
+ if(!env.MODEMPAY_SECRET_KEY||!/^sk_(live|test)_/.test(env.MODEMPAY_SECRET_KEY.trim()))return NextResponse.json({error:"Online payment is temporarily unavailable. Please contact the store."},{status:503});
+ try{
+  const input=parsed.data;
+  if(input.fulfillmentMethod==="delivery"&&(!input.address.trim()||!input.deliveryZoneId))return NextResponse.json({error:"Choose a delivery area and enter your delivery address."},{status:400});
+  if(input.fulfillmentMethod==="pickup"&&input.deliveryZoneId)return NextResponse.json({error:"Pickup cannot include a delivery area."},{status:400});
+  const keys=input.items.map(x=>x.productId+":"+(x.size??"")+":"+(x.color??""));
+  if(new Set(keys).size!==keys.length)return NextResponse.json({error:"Remove duplicate product options from your cart."},{status:400});
+  const db=createAdminClient();
+  const {data:store}=await db.from("stores").select("id,owner_id,name,slug,currency,status").eq("id",input.storeId).eq("status","published").maybeSingle();
+  if(!store)return NextResponse.json({error:"This store is not accepting orders."},{status:404});
+  let deliveryFee=0;
+  if(input.fulfillmentMethod==="delivery"){
+   const {data:zone}=await db.from("delivery_zones").select("id,charge").eq("id",input.deliveryZoneId!).eq("store_id",store.id).eq("owner_id",store.owner_id).eq("is_active",true).maybeSingle();
+   if(!zone)return NextResponse.json({error:"That delivery area is no longer available. Please choose another."},{status:400});
+   deliveryFee=Number(zone.charge);
+  }
+  const productIds=[...new Set(input.items.map(x=>x.productId))];
+  const {data:products,error:productsError}=await db.from("products").select("id,price,is_active").eq("store_id",store.id).in("id",productIds);
+  if(productsError||!products||products.length!==productIds.length||products.some(p=>!p.is_active))return NextResponse.json({error:"One or more products are no longer available. Refresh your cart."},{status:409});
+  const priceById=new Map(products.map(p=>[p.id,Number(p.price)]));
+  const subtotal=input.items.reduce((sum,item)=>sum+(priceById.get(item.productId)??0)*item.quantity,0);
+  const {data:connection}=await db.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("provider","modem_pay").maybeSingle();
+  const payout=(connection?.metadata??{}) as Record<string,unknown>;
+  if(connection?.status!=="connected"||typeof payout.payout_account_number!=="string"||!payout.payout_account_number||typeof payout.settlement_network_code!=="string")return NextResponse.json({error:"This store has not completed its online payment setup. Please contact the store."},{status:409});
+  const onlineTransactionFee=Math.round(subtotal*0.02*100)/100;
+  const total=Math.round((subtotal+deliveryFee+onlineTransactionFee)*100)/100;
+  if(total<=0)return NextResponse.json({error:"The checkout total must be greater than zero."},{status:400});
+  const sessionId=randomUUID();
+  const checkoutData={customerName:input.customerName,customerPhone:input.customerPhone,address:input.address,fulfillmentMethod:input.fulfillmentMethod,deliveryZoneId:input.deliveryZoneId??null,items:input.items};
+  const {error:insertError}=await db.from("checkout_sessions").insert({id:sessionId,owner_id:store.owner_id,store_id:store.id,checkout_data:checkoutData,subtotal,delivery_fee:deliveryFee,online_transaction_fee:onlineTransactionFee,total,currency:store.currency||"GMD"});
+  if(insertError)throw new Error("Could not prepare secure checkout. Please try again.");
+  const appUrl=env.NEXT_PUBLIC_APP_URL.replace(/\/+$/,"");
+  const returnUrl=appUrl+"/shop/"+encodeURIComponent(store.slug)+"/checkout/return?session="+sessionId;
+  const cancelUrl=returnUrl+"&payment=cancelled";
+  const response=await fetch(env.MODEMPAY_API_BASE_URL+"/payments",{method:"POST",headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({data:{amount:total,currency:store.currency||"GMD",customer_name:input.customerName,customer_phone:input.customerPhone,return_url:returnUrl,cancel_url:cancelUrl,external_reference:"VS-"+sessionId,metadata:{checkout_session_id:sessionId,store_id:store.id,vendora_commission_bps:200},from_sdk:false}}),cache:"no-store"});
+  const result=await response.json().catch(()=>({}));
+  const intent=result?.data??result;
+  if(!response.ok||!intent?.payment_intent_id||!intent?.payment_link){
+   await db.from("checkout_sessions").update({status:"failed",updated_at:new Date().toISOString()}).eq("id",sessionId);
+   console.error("[modempay] checkout session intent creation failed",response.status,{message:result?.message,error:result?.error});
+   return NextResponse.json({error:result?.message||"Modem Pay could not start your payment. No order has been created."},{status:502});
+  }
+  const {error:saveError}=await db.from("checkout_sessions").update({provider_reference:intent.payment_intent_id,payment_link:intent.payment_link,updated_at:new Date().toISOString()}).eq("id",sessionId);
+  if(saveError)throw new Error("Payment link was created but could not be securely linked. Contact support before retrying.");
+  return NextResponse.json({ok:true,checkoutSessionId:sessionId,paymentUrl:intent.payment_link},{status:201});
+ }catch(error){
+  console.error("[checkout] payment-first checkout failed",error);
+  return NextResponse.json({error:error instanceof Error?error.message:"Could not prepare payment."},{status:400});
+ }
+}
