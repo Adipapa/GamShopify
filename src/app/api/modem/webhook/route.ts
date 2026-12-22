@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   const eventName = platformFormat
     ? ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[event.type!] || event.type!
-    : eventName;
+    : event.event;
   const payload = platformFormat ? event.data : event.payload;
   if (!payload || !eventName) return NextResponse.json({ received: true, ignored: true });
 
