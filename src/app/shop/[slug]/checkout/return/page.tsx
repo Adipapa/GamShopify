@@ -10,7 +10,7 @@ export default function CheckoutReturnPage(){
  const [status,setStatus]=useState(cancelled?"cancelled":"pending");
  const [message,setMessage]=useState(cancelled?"Payment was cancelled. No order has been created.":"We are confirming your payment with Modem Pay. Please keep this page open.");
  useEffect(()=>{
-  if(!session||cancelled)return;
+  if(!session)return;
   let active=true;let attempts=0;
   const check=async()=>{
    try{
@@ -20,6 +20,7 @@ export default function CheckoutReturnPage(){
     if(!active)return;
     setStatus(body.status||"pending");
     if(body.status==="paid"&&body.orderUrl){window.location.replace(body.orderUrl);return;}
+    if(cancelled&&body.status==="pending"){setStatus("cancelled");setMessage("Payment was cancelled or not completed. We are checking for a final provider confirmation. No order has been created yet.");}
     if(body.status==="failed"||body.status==="cancelled"||body.status==="expired"){
      setMessage(body.status==="expired"?"This payment session expired. No order was created. Please return to the store and try again.":"Payment was not completed. No order has been created. Please return to the store to try again.");
      return;
