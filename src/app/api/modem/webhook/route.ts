@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { dispatchVendorPayout } from "@/lib/modempay/vendor-payout";
 
 type ModemWebhook = {
+  id?: string;
   event?: string;
   type?: string;
   payload?: Record<string, any>;
