@@ -53,6 +53,43 @@ function StorePreview() {
   </div>;
 }
 
+
+function DashboardPreview() {
+  return <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
+    <div className="grid items-center gap-9 rounded-[1.8rem] border border-[#e5eaf3] bg-white p-5 shadow-[0_22px_70px_-42px_rgba(16,35,79,.35)] sm:p-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
+      <div className="max-w-md">
+        <p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Your business, organised</p>
+        <h2 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">Manage your store from one dashboard.</h2>
+        <p className="mt-4 text-sm leading-7 text-[#68758d]">Keep track of products, review customer orders and see how your store is performing without juggling different tools.</p>
+        <ul className="mt-5 grid gap-3 text-sm font-bold text-[#53617d]">
+          {["Manage products and stock","Review and update orders","Monitor sales and store activity"].map(x=><li key={x} className="flex items-center gap-2"><Check size={17} className="text-[#0755e8]"/>{x}</li>)}
+        </ul>
+      </div>
+      <div className="overflow-hidden rounded-2xl border border-[#e5eaf3] bg-[#f7f9fd]">
+        <div className="flex items-center justify-between border-b border-[#e5eaf3] bg-white px-4 py-3">
+          <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#f49a16]"/><span className="text-xs font-black text-[#10234f]">Merchant dashboard</span></div>
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[9px] font-black text-[#0755e8]">STORE CONTROL</span>
+        </div>
+        <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[145px_1fr]">
+          <aside className="space-y-2 border-r border-[#e5eaf3] bg-white p-3">
+            {["Overview","Products","Orders","Store design","Settings"].map((x,i)=><div key={x} className={`rounded-lg px-2 py-2 text-[10px] font-bold ${i===0?"bg-blue-50 text-[#0755e8]":"text-[#78849a]"}`}>{x}</div>)}
+          </aside>
+          <div className="min-w-0 p-3 sm:p-4">
+            <div className="flex items-center justify-between"><div><p className="text-[9px] font-bold text-[#8994a8]">YOUR STORE</p><p className="mt-1 text-sm font-black text-[#10234f]">Store overview</p></div><span className="rounded-lg bg-white px-2 py-1 text-[9px] font-bold text-[#68758d]">This month</span></div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {[["Orders","Manage incoming orders"],["Products","Update your catalogue"]].map(([a,b])=><div key={a} className="rounded-xl border border-[#e5eaf3] bg-white p-3"><p className="text-[10px] font-bold text-[#8994a8]">{a}</p><p className="mt-2 text-xs font-black text-[#10234f]">{b}</p><div className="mt-3 h-1.5 rounded-full bg-[#e9eef8]"><div className="h-1.5 w-2/3 rounded-full bg-[#0755e8]"/></div></div>)}
+            </div>
+            <div className="mt-3 rounded-xl border border-[#e5eaf3] bg-white p-3">
+              <div className="flex items-center justify-between"><p className="text-[10px] font-black text-[#10234f]">Recent activity</p><span className="text-[9px] font-bold text-[#0755e8]">View orders</span></div>
+              {["New customer order","Product details updated","Storefront published"].map((x,i)=><div key={x} className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-2"><span className={`h-2 w-2 rounded-full ${i===0?"bg-[#f49a16]":"bg-[#0755e8]"}`}/><span className="text-[9px] font-semibold text-[#68758d]">{x}</span></div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
 export default function Home() {
   return <main className="min-h-screen overflow-hidden bg-[#fffdf9] text-[#10234f]">
     <header className="sticky top-0 z-30 border-b border-[#10234f]/[0.07] bg-white/95 backdrop-blur-xl">
@@ -75,6 +112,8 @@ export default function Home() {
       </div>
       <StorePreview/>
     </section>
+
+    <DashboardPreview/>
 
     <section className="border-y border-[#e9edf5] bg-white py-8"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-5 text-center sm:grid-cols-4 sm:px-8"><div><Store className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Your own storefront</p></div><div><Package className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Product management</p></div><div><CreditCard className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Online payments</p></div><div><BarChart3 className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Sales overview</p></div></div></section>
 
