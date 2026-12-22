@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {toBlob} from "html-to-image";
-import {CheckCircle2,ArrowRight,Copy,Loader2,Download} from "lucide-react";
+import {CheckCircle2,ArrowRight,Copy,Loader2,Download,Share2} from "lucide-react";
 import {ReviewForm} from "@/components/review-form";
 
 type Item={product_id:string|null;product_name:string;quantity:number;unit_price:number;line_total:number};
@@ -134,7 +134,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
       {downloading?<Loader2 size={17} className="animate-spin"/>:<Download size={17}/>} {downloading?"Preparing image…":"Download receipt"}
      </button>
      <button type="button" onClick={shareReceipt} disabled={downloading||sharing} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-800 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60">
-      {sharing?<Loader2 size={17} className="animate-spin"/>:<Copy size={17}/>} {sharing?"Preparing share…":"Share receipt"}
+      {sharing?<Loader2 size={17} className="animate-spin"/>:<Share2 size={17}/>} {sharing?"Preparing share…":"Share receipt"}
      </button>
     </div>
     {receiptError&&<p role="alert" className="mt-2 text-center text-xs text-rose-600">{receiptError}</p>}
@@ -143,7 +143,8 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <a href={"/shop/"+slug} className="mt-7 flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold" style={{borderColor:primary,color:primary}}>{store?.name||"Back to store"} <ArrowRight size={16}/></a>
    </div>
   </div>
-  <div ref={receiptRef} aria-hidden="true" style={{position:"fixed",left:0,top:0,transform:"translateX(-105%)",width:"720px",padding:"36px",background:"#ffffff",color:"#0f172a",fontFamily:"Arial, sans-serif",pointerEvents:"none"}}>
+  <div aria-hidden="true" style={{position:"fixed",left:0,top:0,transform:"translateX(-105%)",pointerEvents:"none"}}>
+  <div ref={receiptRef} style={{position:"relative",width:"720px",padding:"36px",background:"#ffffff",color:"#0f172a",fontFamily:"Arial, sans-serif"}}>
    <div style={{borderBottom:"3px solid "+primary,paddingBottom:"24px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"24px"}}>
     <div style={{display:"flex",alignItems:"center",gap:"18px",minWidth:0}}>
      <div><div style={{fontSize:"26px",fontWeight:800,color:primary}}>{store?.name||"Store"}</div><div style={{fontSize:"13px",color:"#64748b",marginTop:"5px"}}>Customer order receipt</div></div>
@@ -165,6 +166,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #e2e8f0",marginTop:"10px",paddingTop:"14px"}}><div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div><div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div></div>
    </div>
    <div style={{marginTop:"30px",paddingTop:"18px",borderTop:"1px solid #e2e8f0",textAlign:"center",fontSize:"12px",color:"#64748b"}}>Thank you for shopping with {store?.name||"us"}. Powered by Vendora.</div>
+  </div>
   </div>
  </main>;
 }
