@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
+import { dispatchVendorPayout } from "@/lib/modempay/vendor-payout";
 
 type ModemWebhook = {
   event?: string;
@@ -14,6 +15,8 @@ type ModemWebhook = {
     paid_date?: string;
     test_mode?: boolean;
     metadata?: Record<string, unknown>;
+    external_reference?: string;
+    transfer_reference?: string;
     [key: string]: unknown;
   };
 };
@@ -96,6 +99,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
+  // Vendor payout lifecycle events are reconciled independently from order payments.
+  if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged"].includes(event.event)) {
+    const transferId = payload.id;
+    if (!transferId && !payload.external_reference) return NextResponse.json({ received: true, ignored: true });
+    let payoutQuery = admin.from("vendor_payouts").select("id,order_id,status");
+    if (transferId) payoutQuery = payoutQuery.eq("provider_reference", transferId);
+    else payoutQuery = payoutQuery.eq("idempotency_key", payload.external_reference!);
+    const { data: payout } = await payoutQuery.maybeSingle();
+    if (!payout) return NextResponse.json({ received: true, unmatched: true });
+    const payoutStatus = event.event === "transfer.succeeded" ? "completed"
+      : event.event === "transfer.flagged" ? "pending_review" : "failed";
+    await admin.from("vendor_payouts").update({
+      status: payoutStatus,
+      provider_payload: event,
+      error_message: event.event === "transfer.failed" ? "Modem Pay reported a failed payout." : event.event === "transfer.reversed" ? "The payout was reversed by the provider." : null,
+      paid_at: payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null,
+      updated_at: new Date().toISOString()
+    }).eq("id", payout.id);
+    return NextResponse.json({ received: true });
+  }
+
   // Customer order payments are confirmed only by charge webhooks, never by the return URL.
   if (!["charge.succeeded", "charge.failed", "charge.cancelled", "charge.refunded"].includes(event.event)) {
     return NextResponse.json({ received: true, ignored: true });
@@ -130,6 +154,8 @@ export async function POST(request: Request) {
       const now = new Date().toISOString();
       await admin.from("payments").update({ status: "paid", paid_at: now }).eq("id", payment.id);
       await admin.from("orders").update({ payment_status: "paid" }).eq("id", payment.order_id);
+      const { data: paidOrder } = await admin.from("orders").select("status").eq("id", payment.order_id).maybeSingle();
+      if (paidOrder?.status === "completed") await dispatchVendorPayout(payment.order_id);
     }
   } else if (event.event === "charge.failed" || event.event === "charge.cancelled") {
     if (payment.status === "pending") {
