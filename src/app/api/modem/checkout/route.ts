@@ -70,6 +70,7 @@ export async function POST(request: Request) {
     status: "pending",
     platform_fee_bps: 200,
     platform_fee_amount: Number(order.online_transaction_fee || 0),
+    vendora_net_commission_amount: Number(order.online_transaction_fee || 0),
     merchant_net_amount: Number(order.subtotal || 0) + Number(order.delivery_fee || 0)
   });
 
