@@ -27,15 +27,17 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
  useEffect(()=>{
   let active=true;
   let attempts=0;
+  let firstLoad=true;
   const loadOrder=async()=>{
    try{
     const response=await fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"});
     const body=await response.json();
     if(!response.ok)throw new Error(body.error||"Could not load order.");
     if(active){setData(body);setError("");}
+    firstLoad=false;
     return body;
    }catch(value){
-    if(active&&!data)setError(value instanceof Error?value.message:"Could not load order.");
+    if(active&&firstLoad)setError(value instanceof Error?value.message:"Could not load order.");
     return null;
    }
   };
