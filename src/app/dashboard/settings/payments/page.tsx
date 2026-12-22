@@ -49,7 +49,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
         {!ready ? <p className="mt-6 rounded-xl bg-orange-50 p-4 text-sm text-orange-900">Vendora's central Modem Pay API key must be configured before payout details can be saved.</p> : (
           <form action="/api/modem/sub-account" method="post" className="mt-7 space-y-4">
             <div><label htmlFor="settlement_code" className="mb-2 block text-sm font-bold text-[#10234f]">Wallet provider</label>
-              <select id="settlement_code" name="settlement_code" required defaultValue={typeof metadata.settlement_code === "string" ? metadata.settlement_code : "1001"} className="w-full rounded-xl border border-[#dce4f0] bg-white px-4 py-3 text-sm text-[#10234f]">
+              <select id="settlement_code" name="settlement_code" required defaultValue={metadata.settlement_code === "1002" || metadata.settlement_code === "afrimoney" ? "1002" : "1001"} className="w-full rounded-xl border border-[#dce4f0] bg-white px-4 py-3 text-sm text-[#10234f]">
                 <option value="1001">Wave</option><option value="1002">Afrimoney</option>
               </select>
             </div>
