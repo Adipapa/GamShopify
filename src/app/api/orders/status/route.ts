@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createClient} from "@/lib/supabase/server";
+import {dispatchVendorPayout} from "@/lib/modempay/vendor-payout";
 
 const schema=z.object({
   orderId:z.string().uuid(),
@@ -23,5 +24,6 @@ export async function POST(request:Request){
     p_cancellation_reason:parsed.data.cancellationReason??null
   });
   if(error)return NextResponse.json({error:error.message||"Could not update order."},{status:400});
-  return NextResponse.json({ok:true});
+  const payout = parsed.data.status === "completed" ? await dispatchVendorPayout(parsed.data.orderId) : null;
+  return NextResponse.json({ok:true,payoutStatus:payout?.status??null});
 }
