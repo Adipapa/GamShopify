@@ -12,20 +12,18 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   const { data: order } = await admin.from("orders")
-    .select("id,owner_id,store_id,order_number,customer_name,customer_phone,total,currency,payment_status")
+    .select("id,owner_id,store_id,order_number,customer_name,customer_phone,subtotal,delivery_fee,online_transaction_fee,total,currency,payment_status")
     .eq("id", parsed.data.orderId).eq("tracking_token", parsed.data.trackingToken).maybeSingle();
 
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.payment_status === "paid") return NextResponse.json({ error: "This order is already paid." }, { status: 409 });
 
   const { data: connection } = await admin.from("payment_connections")
-    .select("provider_account_ref,status,metadata")
+    .select("status,metadata")
     .eq("store_id", order.store_id).eq("owner_id", order.owner_id).eq("provider", "modem_pay").maybeSingle();
-
-  const metadata = (connection?.metadata ?? {}) as Record<string, unknown>;
-  const subAccountId = connection?.provider_account_ref;
-  if (!subAccountId || connection?.status !== "connected" || metadata.split_account !== true) {
-    return NextResponse.json({ error: "This store has not configured its Modem Pay settlement account yet. Please contact the store." }, { status: 409 });
+  const payoutDetails = (connection?.metadata ?? {}) as Record<string, unknown>;
+  if (connection?.status !== "connected" || typeof payoutDetails.payout_account_number !== "string" || !payoutDetails.payout_account_number || typeof payoutDetails.settlement_network_code !== "string") {
+    return NextResponse.json({ error: "This store has not configured its vendor payout wallet yet. Please contact the store." }, { status: 409 });
   }
 
   const { data: existingPayment } = await admin.from("payments")
@@ -47,8 +45,7 @@ export async function POST(request: Request) {
       currency: order.currency || "GMD",
       customer_name: order.customer_name,
       customer_phone: order.customer_phone,
-      sub_account: subAccountId,
-      metadata: { order_id: order.id, order_number: order.order_number, store_id: order.store_id },
+      metadata: { order_id: order.id, order_number: order.order_number, store_id: order.store_id, online_transaction_fee: Number(order.online_transaction_fee || 0), vendora_commission_bps: 200 },
       from_sdk: false
     } }),
     cache: "no-store"
@@ -71,7 +68,9 @@ export async function POST(request: Request) {
     amount: order.total,
     currency: order.currency || "GMD",
     status: "pending",
-    platform_fee_bps: 175
+    platform_fee_bps: 200,
+    platform_fee_amount: Number(order.online_transaction_fee || 0),
+    merchant_net_amount: Number(order.subtotal || 0) + Number(order.delivery_fee || 0)
   });
 
   if (error) {
