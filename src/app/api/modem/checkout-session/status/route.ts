@@ -15,7 +15,7 @@ export async function GET(request:Request){
  const id=new URL(request.url).searchParams.get("session")||"";
  if(!schema.safeParse(id).success)return NextResponse.json({error:"Invalid checkout session."},{status:400});
  const db=createAdminClient();
- const {data:session,error}=await db.from("checkout_sessions").select("id,status,order_id,tracking_token,provider_reference,total,currency,owner_id,store_id,customer_name").eq("id",id).maybeSingle();
+ const {data:session,error}=await db.from("checkout_sessions").select("id,status,order_id,tracking_token,provider_reference,total,currency,owner_id,store_id").eq("id",id).maybeSingle();
  if(error||!session)return NextResponse.json({error:"Checkout session not found."},{status:404});
 
  if(session.status==="paid"&&session.order_id&&session.tracking_token){
