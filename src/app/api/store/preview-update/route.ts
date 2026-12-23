@@ -33,7 +33,13 @@ export async function POST(request: Request) {
   if (current.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
 
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
-  const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
+  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(previousTheme.template ?? ""));
+  if (!isPremiumTemplate && (contentSections !== undefined || heroImage !== undefined)) {
+    return NextResponse.json({ error: "Storefront section editing is available with premium templates." }, { status: 403 });
+  }
+  const theme = isPremiumTemplate
+    ? { ...previousTheme, primaryColor, accentColor, backgroundColor }
+    : { ...previousTheme, primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF" };
   const update: Record<string, unknown> = { name, description, theme };
   if (contentSections !== undefined || heroImage !== undefined) {
     const previousContent = current.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};

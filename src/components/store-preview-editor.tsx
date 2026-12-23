@@ -34,6 +34,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
 
   const dynamicSections = contentSections.map((section, index) => ({ id: "content-" + index, label: section.heading || section.type.replaceAll("_", " "), detail: "Generated page section" }));
   const previewContent = store.content && typeof store.content === "object" ? store.content as Record<string, unknown> : {};
+  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(initialTheme.template ?? ""));
   const previewStore = {
     ...store, name, description,
     theme: { ...initialTheme, primaryColor, accentColor, backgroundColor },
@@ -137,7 +138,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <Storefront store={previewStore} products={products} editorMode selectedSection={selected} onSelectSection={setSelected} />
       </div></div>
     </section>
-    <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
+    {isPremiumTemplate && <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5">
       <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Store editor</p>
       <h2 className="mt-1 text-xl font-black">Choose what to edit</h2>
       <div className="mt-4 rounded-xl border border-dashed border-blue-200 bg-blue-50/50 p-3">
@@ -189,6 +190,6 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       {message && <p role="status" className="mt-3 text-sm text-emerald-700">{message}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
       <Link href="/dashboard/publish" className="mt-4 block text-center text-sm font-bold text-emerald-700 underline">Review publishing options</Link>
-    </aside>
+</aside>}ide>
   </div>;
 }

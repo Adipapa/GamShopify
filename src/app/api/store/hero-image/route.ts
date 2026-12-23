@@ -19,8 +19,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Use JPG, PNG, WebP or AVIF up to 5 MB." }, { status: 400 });
   }
 
-  const { data: store } = await supabase.from("stores").select("id").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,theme").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
+  const theme = store.theme && typeof store.theme === "object" ? store.theme as Record<string, unknown> : {};
+  if (!["impact", "clean-commerce", "lifestyle"].includes(String(theme.template ?? ""))) return NextResponse.json({ error: "Hero image editing is available with premium templates." }, { status: 403 });
 
   const admin = createAdminClient();
   const path = user.id + "/" + storeId + "/hero/" + crypto.randomUUID() + "." + allowed.get(file.type);

@@ -29,7 +29,7 @@ export default async function DashboardPage(){
  const storefrontUrl=`https://${rootDomain}/shop/${store.slug}`;
  const salesValue=(salesOrders??[]).filter(order=>order.status!=="cancelled"&&order.payment_status==="paid").reduce((sum,order)=>sum+Number(order.total||0),0);
  const salesCurrency=store.currency||salesOrders?.[0]?.currency||"GMD";
- const nav=[{href:"/dashboard",label:"Overview",active:true},{href:"/dashboard/orders",label:"Orders"},{href:"/dashboard/complaints",label:"Complaints"},{href:"/dashboard/products",label:"Products"},{href:"/dashboard/inventory",label:"Inventory"},{href:"/dashboard/appearance",label:"Store design"},{href:"/dashboard/reviews",label:"Reviews"},{href:"/dashboard/verification",label:"Verification"}];
+ const nav=[{href:"/dashboard",label:"Overview",active:true},{href:"/dashboard/orders",label:"Orders"},{href:"/dashboard/products",label:"Products"},{href:"/dashboard/preview",label:"My Store"},{href:"/dashboard/settings",label:"Settings"}];
  const stats=[
   {label:"Sales value",value:formatMoney(salesValue,salesCurrency),note:"Payments successfully recorded",href:"/dashboard/orders",action:"View sales",icon:Wallet,tone:"emerald"},
   {label:"Total orders",value:String(orderCount??0),note:"All customer orders",href:"/dashboard/orders",action:"Manage orders",icon:ShoppingBag,tone:"blue"},
@@ -105,27 +105,24 @@ export default async function DashboardPage(){
      </div>:<div className="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-9 text-center"><ShoppingBag size={24} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold">No orders yet</p><p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p></div>}
     </section>
 
-    <aside className="min-w-0 space-y-4">\n     <MerchantNotifications/>
+    <aside className="min-w-0 space-y-4">
+     <MerchantNotifications/>
      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.03)] sm:p-5">
       <h2 className="text-sm font-black">Quick actions</h2><p className="mt-1 text-xs text-slate-500">Shortcuts to run your store.</p>
       <div className="mt-3 space-y-1">
        <Link href="/dashboard/products" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Plus size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Add a product</span><span className="mt-0.5 block text-[10px] text-slate-400">Grow your catalogue</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
-       <Link href="/dashboard/inventory" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Package size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Manage inventory</span><span className="mt-0.5 block text-[10px] text-slate-400">Update stock and low-stock items</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
+       
        <Link href="/dashboard/appearance" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700"><Palette size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Customize your store</span><span className="mt-0.5 block text-[10px] text-slate-400">Design and branding</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
        <Link href="/dashboard/orders" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><ShoppingBag size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Manage orders</span><span className="mt-0.5 block text-[10px] text-slate-400">Review and fulfil sales</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
-       <Link href="/dashboard/complaints" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-700"><ShieldCheck size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Complaints & disputes</span><span className="mt-0.5 block text-[10px] text-slate-400">Respond to customer concerns</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
-       <Link href="/dashboard/reviews" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><Star size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Customer reviews</span><span className="mt-0.5 block text-[10px] text-slate-400">Approve ratings and feedback</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
-       <Link href="/dashboard/verification" className="flex min-h-12 items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-slate-50"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><ShieldCheck size={17}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-bold">Business verification</span><span className="mt-0.5 block text-[10px] text-slate-400">Apply for your Verified Business badge</span></span><ChevronRight size={15} className="text-slate-400"/></Link>
+       
+       
+       
       </div>
      </section>
      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
       <div className="flex items-center gap-2"><Settings size={16} className="text-slate-500"/><h2 className="text-sm font-black">Store settings</h2></div>
       <p className="mt-1 text-xs text-slate-500">Manage how your business operates.</p>
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-       <Link href="/dashboard/settings/payments" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Wallet className="mr-2 inline" size={14}/>Payments</span><ChevronRight size={14}/></Link>
-       <Link href="/dashboard/settings/delivery" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Truck className="mr-2 inline" size={14}/>Delivery</span><ChevronRight size={14}/></Link>
-       <Link href="/dashboard/billing" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Settings className="mr-2 inline" size={14}/>Billing</span><ChevronRight size={14}/></Link>
-      </div>
+      <Link href="/dashboard/settings" className="mt-4 flex min-h-11 items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 hover:bg-blue-100">Manage all settings <ChevronRight size={16}/></Link>
      </section>
     </aside>
    </div>

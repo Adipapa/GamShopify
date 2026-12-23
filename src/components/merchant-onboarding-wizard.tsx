@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ProductForm } from "@/components/product-form";
-import { StoreBrandingForm } from "@/components/store-branding-form";
 
 type Store = {
   id: string; name: string; slug: string; description: string | null;
@@ -14,10 +13,7 @@ type Store = {
 };
 type Merchant = { business_name: string; phone: string | null } | null;
 
-const steps = [
-  "Store details", "Appearance", "Products", "Payments",
-  "Delivery", "Business information", "Review"
-];
+const steps = ["Store details", "Products", "Delivery & contact", "Review & publish"];
 const categories = [
   "Clothing & Fashion", "Electronics", "Beauty & Personal Care", "Food & Groceries",
   "Home & Furniture", "Health & Wellness", "Automotive", "Arts & Crafts",
@@ -27,7 +23,7 @@ const categories = [
 export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
   store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number;
 }) {
-  const [step, setStep] = useState(Math.min(6, Math.max(0, initialStep ?? store.setup_step ?? 0)));
+  const [step, setStep] = useState(Math.min(3, Math.max(0, initialStep ?? (store.setup_step >= 6 ? 3 : store.setup_step >= 4 ? 2 : store.setup_step >= 2 ? 1 : 0))));
   const [productCount, setProductCount] = useState(initialProductCount);
   const [name, setName] = useState(store.name ?? merchant?.business_name ?? "");
   const [slug, setSlug] = useState(store.slug ?? "");
@@ -93,16 +89,13 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
       setError("Enter your business or dispatch address when delivery is enabled.");
       return;
     }
-    void saveProgress(5);
-  }
-
-  function continueFromContact() {
     if (!contactEmail.trim() && !contactPhone.trim()) {
       setError("Add at least one customer contact method: email or phone.");
       return;
     }
-    void saveProgress(6);
+    void saveProgress(3);
   }
+
 
   return (
     <section className="mt-4 sm:mt-8">
@@ -110,7 +103,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         <p className="text-sm font-semibold text-slate-600">Step {step + 1} of {steps.length}</p>
         <p className="text-sm font-bold text-blue-700">{Math.round(((step + 1) / steps.length) * 100)}% setup</p>
       </div>
-      <div className="mb-5 grid grid-cols-7 gap-1.5 sm:mb-8" aria-label="Store setup progress">
+      <div className="mb-5 grid grid-cols-4 gap-1.5 sm:mb-8" aria-label="Store setup progress">
         {steps.map((label, index) => (
           <button key={label} type="button" onClick={() => index < step && setStep(index)}
             title={label} aria-label={label} aria-current={step === index ? "step" : undefined}
@@ -121,7 +114,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Prepare your webshop</p>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">{steps[step]}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">Your progress is saved as you move through the setup. You can leave and continue later.</p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">Add the essentials first. Payment connections and detailed business policies can be completed later in Settings.</p>
 
         {step === 0 && <div className="mt-7 grid gap-5">
           <label className="block text-sm font-bold">Store name
@@ -145,11 +138,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           </label>
         </div>}
 
-        {step === 1 && <div className="mt-4">
-          <StoreBrandingForm storeId={store.id} storeName={name} initialTemplate={store.theme?.template ?? "modern"} initialLogo={store.logo_url} redirectTo="/dashboard/setup?step=2" />
-        </div>}
-
-        {step === 2 && <div className="mt-5">
+        {step === 1 && <div className="mt-5">
           <div className="mb-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
             Add your first product to make your webshop ready for customers. You can add and manage more products later.
             <p className="mt-2 font-bold">{productCount} product{productCount === 1 ? "" : "s"} added</p>
@@ -157,17 +146,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           <ProductForm storeId={store.id} onSaved={() => setProductCount(count => count + 1)} />
         </div>}
 
-        {step === 3 && <div className="mt-7 rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-5 sm:p-6">
-          <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#10234f] text-white text-lg font-black">M</div>
-            <div><h2 className="font-black text-[#10234f]">Modem Pay payments</h2><p className="text-xs text-slate-500">Connect your own merchant account securely.</p></div>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-slate-600">Customers can pay using supported Gambian mobile money, bank and card methods. Payments settle to your own Modem Pay account. Vendora never holds your sales money.</p>
-          <Link href="/dashboard/settings/payments" className="mt-4 inline-flex rounded-xl bg-[#0755e8] px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/10">Connect Modem Pay ↗</Link>
-          <p className="mt-3 text-xs text-slate-500">You can finish store setup and connect payments later.</p>
-        </div>}
-
-        {step === 4 && <div className="mt-7 space-y-5">
+        {step === 2 && <div className="mt-7 space-y-5">
           <p className="text-sm text-slate-600">Choose how customers can receive their orders. You can change these settings later.</p>
           <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4">
             <input type="checkbox" checked={deliveryEnabled} onChange={e => setDeliveryEnabled(e.target.checked)} className="mt-1 h-4 w-4" />
@@ -182,22 +161,16 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           </label>}
         </div>}
 
-        {step === 5 && <div className="mt-7 grid gap-5">
+        {step === 2 && <div className="mt-7 grid gap-5">
           <label className="block text-sm font-bold">Customer support email
             <input type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="hello@yourbusiness.com" />
           </label>
           <label className="block text-sm font-bold">Customer support phone
             <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="+220 XXX XXXX" />
           </label>
-          <label className="block text-sm font-bold">Return and refund policy (optional)
-            <textarea rows={3} maxLength={3000} value={returnPolicy} onChange={e => setReturnPolicy(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="Explain your return and refund terms." />
-          </label>
-          <label className="block text-sm font-bold">Terms and conditions (optional)
-            <textarea rows={3} maxLength={3000} value={terms} onChange={e => setTerms(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="Add any terms customers should know." />
-          </label>
         </div>}
 
-        {step === 6 && <div className="mt-7 space-y-4">
+        {step === 3 && <div className="mt-7 space-y-4">
           <div className="rounded-xl border border-slate-200 p-4">
             <h2 className="font-bold">Store details</h2>
             <p className="mt-2 text-sm text-slate-600">{name} · {category}</p>
@@ -223,12 +196,12 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         <div className="mt-6 grid grid-cols-2 gap-2 border-t border-slate-100 pt-5 sm:mt-8 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:pt-6">
           <button type="button" disabled={step === 0 || busy} onClick={() => setStep(current => current - 1)} className="min-h-12 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40 sm:w-auto">Back</button>
           {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Saving…" : "Save and continue"}</button>}
-          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to products</button>}
-          {step === 2 && <button type="button" disabled={busy} onClick={() => void saveProgress(3)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to payments</button>}
-          {step === 3 && <button type="button" disabled={busy} onClick={() => void saveProgress(4)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to delivery</button>}
-          {step === 4 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and continue</button>}
-          {step === 5 && <button type="button" disabled={busy} onClick={continueFromContact} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and review</button>}
-          {step === 6 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Completing setup…" : "Complete store setup"}</button>}
+          
+          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to delivery</button>}
+          
+          {step === 2 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and review</button>}
+          
+          {step === 3 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Completing setup…" : "Complete store setup"}</button>}
         </div>
       </div>
       <p className="mt-5 text-center text-xs text-slate-400">You can update your products, design, payments and delivery settings at any time.</p>

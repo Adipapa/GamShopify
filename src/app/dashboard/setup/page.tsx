@@ -27,7 +27,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     const fullName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "My";
     const slug = (slugify(fullName) || "my-shop") + "-" + user.id.slice(0, 6);
     const { data: created, error } = await supabase.from("stores").insert({
-      owner_id: user.id, name: fullName + "'s Store", slug, currency: "GMD", status: "draft", setup_step: 0
+      owner_id: user.id, name: fullName + "'s Store", slug, currency: "GMD", status: "draft", setup_step: 0,
+      theme: { template: "electric", primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF", fontStyle: "display" }
     }).select("id,name,slug,description,category,contact_email,contact_phone,business_address,delivery_enabled,pickup_enabled,return_policy,terms,logo_url,theme,setup_step,setup_completed_at").single();
     if (error || !created) {
       console.error("[onboarding] Store creation failed", {

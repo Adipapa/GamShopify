@@ -14,6 +14,8 @@ export async function POST(request: Request) {
     const name = String(form.get("name") ?? "").trim().slice(0, 100);
     const email = String(form.get("email") ?? "").trim().toLowerCase();
     const password = String(form.get("password") ?? "");
+    const allowedPaymentMethods = new Set(["modem_pay", "cash_on_delivery", "cash_on_pickup"]);
+    const preferredPaymentMethods = form.getAll("preferredPaymentMethods").map(value => String(value)).filter(value => allowedPaymentMethods.has(value));
     if (!name || !email || password.length < 10) {
       return NextResponse.redirect(new URL("/signup?error=invalid", request.url), 303);
     }
@@ -45,7 +47,8 @@ export async function POST(request: Request) {
     stage = "create_store";
     const { error: storeError } = await admin.from("stores").insert({
       owner_id: userId, name: name + "'s Store", slug, status: "draft", currency: "GMD",
-      setup_step: 0, onboarding_step: "store_details"
+      setup_step: 0, onboarding_step: "store_details", preferred_payment_methods: [...new Set(preferredPaymentMethods)],
+      theme: { template: "electric", primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF", fontStyle: "display" }
     });
     if (storeError) {
       console.error("[auth/signup] Store insert failed", { message: storeError.message, code: storeError.code, details: storeError.details });

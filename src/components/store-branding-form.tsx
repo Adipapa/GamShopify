@@ -8,10 +8,10 @@ type Template = {
 };
 
 const templates: Template[] = [
-  { id: "impact", name: "Impact", eyebrow: "BOLD / HIGH CONTRAST", description: "A dramatic, campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "Fashion · Sneakers · Streetwear" },
-  { id: "clean-commerce", name: "Clean Commerce", eyebrow: "BRIGHT / PRODUCT FIRST", description: "A calm, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "Electronics · Grocery · Everyday retail" },
-  { id: "lifestyle", name: "Lifestyle", eyebrow: "IMMERSIVE / CAMPAIGN", description: "A full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "Home · Fashion · Travel · Wellness" },
-  { id: "electric", name: "Electric", eyebrow: "ENERGETIC / PLAYFUL", description: "A vivid, fast-moving layout with colour-blocked categories, bold promotions and highly visible product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Tech · Gaming · Beauty · Youth brands" },
+  { id: "electric", name: "Electric", eyebrow: "FREE / DEFAULT", description: "Your free starting storefront: a vivid, mobile-friendly layout with colour-blocked categories, bold promotions and clear product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Free template · Included with every store" },
+  { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
+  { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
+  { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
 ];
 
 function PreviewArt({ template }: { template: Template }) {
@@ -62,12 +62,12 @@ function MiniStorePreview({ template, selected, storeName, logo, products }: { t
   </div>;
 }
 
-export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
-  storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
+export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, purchasedTemplates = [], redirectTo = "/dashboard/setup" } : {
+  storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; purchasedTemplates?: string[]; redirectTo?: string;
 }) {
-  const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "lifestyle", bold: "impact" };
+  const legacy: Record<string, string> = { modern: "electric", minimal: "clean-commerce", classic: "lifestyle", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
-  const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "lifestyle");
+  const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "electric");
   const initialPalette = templates.find(item => item.id === startingTemplate) ?? templates[0];
   const [primaryColor, setPrimaryColor] = useState(initialPrimaryColor ?? initialPalette.primary);
   const [accentColor, setAccentColor] = useState(initialAccentColor ?? initialPalette.accent);
@@ -75,6 +75,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState(initialLogo ?? "");
   const [busy, setBusy] = useState(false);
+  const [purchaseBusy, setPurchaseBusy] = useState("");
   const [error, setError] = useState("");
   const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
@@ -84,6 +85,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
   function chooseTemplate(nextTemplate: string) {
     const next = templates.find(item => item.id === nextTemplate);
     if (!next) return;
+    if (nextTemplate !== "electric" && !purchasedTemplates.includes(nextTemplate)) { setError("Unlock this premium template with a one-time D250 payment first."); return; }
     // Template selection changes layout only. Preserve the merchant's brand palette.
     setTemplate(nextTemplate);
   }
@@ -128,7 +130,18 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
     image.src = objectUrl;
   }
 
+  async function unlockTemplate(templateId: string) {
+    setPurchaseBusy(templateId); setError("");
+    try {
+      const response = await fetch("/api/modem/template-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ storeId, templateId }) });
+      const body = await response.json();
+      if (!response.ok || !body.paymentUrl) throw new Error(body.error ?? "Could not start template payment.");
+      window.location.href = body.paymentUrl;
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not start template payment."); setPurchaseBusy(""); }
+  }
+
   async function save() {
+    if (template !== "electric" && !purchasedTemplates.includes(template)) { setError("Pay the one-time D250 fee to unlock this template."); return; }
     setBusy(true); setError("");
     try {
       const data = new FormData();
@@ -161,7 +174,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         return <div key={item.id} role="button" tabIndex={0} onClick={() => chooseTemplate(item.id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseTemplate(item.id); } }} aria-pressed={chosen} className={"group relative cursor-pointer rounded-2xl border-2 p-2 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 " + (chosen ? "border-blue-600 bg-blue-50/40 shadow-lg shadow-blue-900/10" : "border-slate-200 bg-white hover:border-slate-400")}>
           <MiniStorePreview template={{ ...item, primary: primaryColor, accent: accentColor, background: backgroundColor }} selected={chosen} storeName={storeName} logo={preview} products={products}/>
           <button type="button" onClick={event => { event.stopPropagation(); setExpandedTemplate(item.id); }} className="absolute right-4 top-4 z-10 rounded-full border border-white/70 bg-white/95 px-3 py-1.5 text-[10px] font-black text-slate-800 shadow-md transition hover:bg-slate-900 hover:text-white">⤢ EXPAND</button>
-          <div className="px-2 pb-2 pt-4"><span className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:item.accent === "#E8FF3B" ? "#687700" : item.accent}}>{item.eyebrow}</span><div className="mt-1 flex items-center justify-between gap-2"><span className="text-base font-black text-slate-900">{item.name}</span><span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-black " + (chosen ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent")}>✓</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">{item.category}</p></div>
+          <div className="px-2 pb-2 pt-4"><span className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:item.accent === "#E8FF3B" ? "#687700" : item.accent}}>{item.eyebrow}</span><div className="mt-1 flex items-center justify-between gap-2"><span className="text-base font-black text-slate-900">{item.name}</span><span className={"grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-xs font-black " + (chosen ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-transparent")}>✓</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-3 text-[9px] font-bold uppercase tracking-wider text-slate-400">{item.category}</p>{item.id !== "electric" && <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-xs font-bold text-slate-700">{purchasedTemplates.includes(item.id) ? "Unlocked for this store" : "D250 · one-time"}</span>{purchasedTemplates.includes(item.id) ? <span className="rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-black text-emerald-700">UNLOCKED</span> : <button type="button" disabled={!!purchaseBusy} onClick={event => { event.stopPropagation(); void unlockTemplate(item.id); }} className="rounded-lg bg-slate-950 px-3 py-2 text-[10px] font-black text-white disabled:opacity-50">{purchaseBusy === item.id ? "Opening…" : "Unlock template"}</button>}</div>}</div>
         </div>;
       })}
     </div>
@@ -207,9 +220,9 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
     })()}
     <div className="mx-4 mb-6 rounded-2xl border p-4 sm:mx-6 sm:p-5" style={{borderColor:active.accent+"88",background:active.background}}>
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:active.primary}}>Your chosen direction</p><h3 className="mt-1 text-lg font-black" style={{color:active.primary}}>{active.name}</h3><p className="mt-1 text-xs" style={{color:active.primary}}>Your colours will be applied to the live storefront, product pages and checkout.</p></div><div className="flex gap-1.5">{[primaryColor,accentColor,backgroundColor].map(color=><span key={color} className="h-7 w-7 rounded-full border border-black/10 shadow-sm" style={{background:color}}/>)}</div></div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      {template !== "electric" && <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {[{label:"Primary colour",value:primaryColor,set:setPrimaryColor},{label:"Accent colour",value:accentColor,set:setAccentColor},{label:"Background",value:backgroundColor,set:setBackgroundColor}].map(colour=><label key={colour.label} className="flex items-center gap-3 rounded-xl border border-black/10 bg-white/70 p-3 text-xs font-bold text-slate-700"><input type="color" aria-label={colour.label} value={colour.value} onChange={event=>colour.set(event.target.value)} className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent p-0"/><span>{colour.label}<span className="mt-1 block font-mono text-[10px] font-normal text-slate-500">{colour.value.toUpperCase()}</span></span></label>)}
-      </div>
+      </div>}
     </div>
     <div className="border-t border-slate-100 p-6 sm:p-8">
       <h3 className="font-bold">Store logo</h3><p className="mt-1 text-sm text-slate-500">Upload a square or horizontal PNG, JPG or WebP logo (maximum 2 MB).</p>

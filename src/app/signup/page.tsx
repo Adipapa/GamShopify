@@ -31,6 +31,13 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
           <form action="/auth/signup" method="post" className="mt-8 space-y-4">
             <label className="block text-sm font-bold text-[#243657]">Your name<input name="name" required autoComplete="name" placeholder="Your full name" className="mt-2 w-full rounded-xl border border-[#dce3f0] bg-[#fffdf9] px-4 py-3.5 text-sm outline-none transition focus:border-[#0755e8] focus:ring-4 focus:ring-blue-100"/></label>
             <label className="block text-sm font-bold text-[#243657]">Email address<input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="mt-2 w-full rounded-xl border border-[#dce3f0] bg-[#fffdf9] px-4 py-3.5 text-sm outline-none transition focus:border-[#0755e8] focus:ring-4 focus:ring-blue-100"/></label>
+            <fieldset className="rounded-xl border border-[#dce3f0] bg-[#fffdf9] p-4">
+              <legend className="px-1 text-sm font-bold text-[#243657]">Payment preferences (optional)</legend>
+              <p className="mb-3 text-xs leading-5 text-[#68758d]">Tell us how you expect customers to pay. You can configure payment settings later; selecting an option does not activate it.</p>
+              <label className="flex items-center gap-3 py-1.5 text-sm font-medium text-[#243657]"><input type="checkbox" name="preferredPaymentMethods" value="modem_pay" defaultChecked className="h-4 w-4"/> Online payments through Modem Pay</label>
+              <label className="flex items-center gap-3 py-1.5 text-sm font-medium text-[#243657]"><input type="checkbox" name="preferredPaymentMethods" value="cash_on_delivery" className="h-4 w-4"/> Cash / direct payment on delivery</label>
+              <label className="flex items-center gap-3 py-1.5 text-sm font-medium text-[#243657]"><input type="checkbox" name="preferredPaymentMethods" value="cash_on_pickup" className="h-4 w-4"/> Cash / direct payment on pickup</label>
+            </fieldset>
             <label className="block text-sm font-bold text-[#243657]">Password<input name="password" type="password" minLength={10} required autoComplete="new-password" placeholder="At least 10 characters" className="mt-2 w-full rounded-xl border border-[#dce3f0] bg-[#fffdf9] px-4 py-3.5 text-sm outline-none transition focus:border-[#0755e8] focus:ring-4 focus:ring-blue-100"/><span className="mt-1.5 block text-xs font-medium text-[#8994a8]">Use at least 10 characters.</span></label>
             <button className="w-full rounded-xl bg-[#f49a16] py-4 text-sm font-black text-[#10234f] shadow-lg shadow-orange-900/10 transition hover:-translate-y-0.5 hover:bg-[#ffad35]">Create account & start setup <span aria-hidden="true">→</span></button>
           </form>
