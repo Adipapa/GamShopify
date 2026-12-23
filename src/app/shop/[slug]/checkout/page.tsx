@@ -6,7 +6,7 @@ import {CheckoutPage} from "@/components/checkout-page";
 import {env} from "@/lib/env";
 export default async function ShopCheckout({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{productId?:string;quantity?:string;size?:string;color?:string}>}){
  const {slug}=await params;const query=await searchParams;const supabase=await createClient();
- const {data:store}=await supabase.from("stores").select("id,owner_id,name,slug,currency,theme,delivery_enabled,pickup_enabled").eq("slug",slug).eq("status","published").maybeSingle();if(!store)notFound();
+ const {data:store}=await supabase.from("stores").select("id,owner_id,name,slug,currency,theme,accepting_orders,delivery_enabled,pickup_enabled").eq("slug",slug).eq("status","published").maybeSingle();if(!store)notFound();
  const admin=createAdminClient();
  // Match the same store-owner scope used by the merchant delivery settings and order API.
  const {data:deliveryZones,error:deliveryZonesError}=await admin.from("delivery_zones").select("id,name,charge,is_active").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("is_active",true).order("name");
