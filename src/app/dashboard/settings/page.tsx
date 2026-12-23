@@ -10,7 +10,8 @@ const settings = [
   { href: "/dashboard/settings/delivery", title: "Delivery", description: "Set delivery areas, charges and pickup availability.", icon: Truck },
   { href: "/dashboard/settings/orders", title: "Order settings", description: "Pause new orders or manage delivery and pickup options.", icon: ShoppingBag },
   { href: "/dashboard/billing", title: "Billing", description: "Review your Vendora plan and subscription.", icon: Receipt },
-  { href: "/dashboard/inventory", title: "Inventory", description: "Review stock levels and low-stock products.", icon: Boxes },\n  { href: "/dashboard/verification", title: "Business verification", description: "Apply for a Verified Business badge.", icon: ShieldCheck },
+  { href: "/dashboard/inventory", title: "Inventory", description: "Review stock levels and low-stock products.", icon: Boxes },
+  { href: "/dashboard/verification", title: "Business verification", description: "Apply for a Verified Business badge.", icon: ShieldCheck },
   { href: "/dashboard/reviews", title: "Customer reviews", description: "Manage ratings and customer feedback.", icon: Star },
   { href: "/dashboard/complaints", title: "Complaints and disputes", description: "Respond to customer concerns.", icon: MessageSquareWarning }
 ];
