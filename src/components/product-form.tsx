@@ -25,7 +25,7 @@ export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:P
  const fileInput=useRef<HTMLInputElement>(null);
  const colorPalette=[["Black","#111827"],["White","#FFFFFF"],["Grey","#9CA3AF"],["Navy","#1E3A8A"],["Blue","#2563EB"],["Sky blue","#38BDF8"],["Red","#DC2626"],["Burgundy","#7F1D1D"],["Pink","#EC4899"],["Purple","#9333EA"],["Green","#16A34A"],["Olive","#65743A"],["Yellow","#EAB308"],["Orange","#EA580C"],["Brown","#92400E"],["Beige","#D6C2A1"],["Cream","#FFFDD0"],["Gold","#D4A017"],["Silver","#C0C0C0"]];
  const toggleColor=(hex:string)=>setColors(current=>current.includes(hex)?current.filter(value=>value!==hex):[...current,hex]);
- const variantCombinations=useMemo(()=>sizes.length||colors.length?(sizes.length?sizes:[null]).flatMap(size=>(colors.length?colors:[null]).map(color=>({size,color,key:(size??"~")+"|"+(color??"~")}))):[],[sizes,colors]);
+ const variantCombinations=useMemo(()=>{const applicableSizes=sizeRelevant?sizes:[];return applicableSizes.length||colors.length?(applicableSizes.length?applicableSizes:[null]).flatMap(size=>(colors.length?colors:[null]).map(color=>({size,color,key:(size??"~")+"|"+(color??"~")}))):[];},[sizes,colors,sizeRelevant]);
  const useVariantStock=trackVariantStock&&variantCombinations.length>0;
  const variantTotal=variantCombinations.reduce((sum,variant)=>sum+Math.max(0,Math.floor(Number(variantStock[variant.key])||0)),0);
  function enableVariantStock(enabled:boolean){setTrackVariantStock(enabled);if(enabled){setVariantStock(current=>{const next={...current};variantCombinations.forEach((variant,index)=>{if(next[variant.key]===undefined)next[variant.key]=String(index===0?Number(stock)||0:0);});return next;});}}
