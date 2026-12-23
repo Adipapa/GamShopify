@@ -6,7 +6,7 @@ const templates = {
  impact:{template:"impact",primaryColor:"#111111",accentColor:"#E8FF3B",backgroundColor:"#F5F5F2",fontStyle:"display"},
  "clean-commerce":{template:"clean-commerce",primaryColor:"#193A35",accentColor:"#B6D9C8",backgroundColor:"#F7FAF8",fontStyle:"clean"},
  lifestyle:{template:"lifestyle",primaryColor:"#263B32",accentColor:"#D7A76D",backgroundColor:"#F3F0E8",fontStyle:"editorial"},
- electric:{template:"electric",primaryColor:"#3513A6",accentColor:"#FF6B35",backgroundColor:"#F7F3FF",fontStyle:"display"}
+ electric:{template:"electric",primaryColor:"#000000",accentColor:"#000000",backgroundColor:"#FFFFFF",fontStyle:"display"}
 } as const;
 
 export async function POST(request:Request){
@@ -17,11 +17,6 @@ export async function POST(request:Request){
  let primaryColor=String(form.get("primaryColor")??templates[template as keyof typeof templates]?.primaryColor??"");
  let accentColor=String(form.get("accentColor")??templates[template as keyof typeof templates]?.accentColor??"");
  let backgroundColor=String(form.get("backgroundColor")??templates[template as keyof typeof templates]?.backgroundColor??"");
- if(template==="electric"){
-  primaryColor=templates.electric.primaryColor;
-  accentColor=templates.electric.accentColor;
-  backgroundColor=templates.electric.backgroundColor;
- }
  if(!/^[0-9a-f-]{36}$/i.test(storeId)||!(template in templates)||![primaryColor,accentColor,backgroundColor].every(color=>colorPattern.test(color)))return NextResponse.json({error:"Choose a valid template and brand colours."},{status:400});
  const {data:store}=await supabase.from("stores").select("id,logo_url").eq("id",storeId).eq("owner_id",user.id).maybeSingle();
  if(!store)return NextResponse.json({error:"Store not found."},{status:404});
