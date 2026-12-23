@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Template = {
   id: string; name: string; eyebrow: string; description: string;
@@ -8,7 +8,7 @@ type Template = {
 };
 
 const templates: Template[] = [
-  { id: "electric", name: "Basic", eyebrow: "FREE / DEFAULT", description: "A clean, mobile-friendly starting storefront with bold promotions, clear product actions and your brand identity.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Free template · Included with every store" },
+  { id: "electric", name: "Basic", eyebrow: "FREE / DEFAULT", description: "A clean, mobile-friendly starting storefront with bold promotions, clear product actions and your brand identity.", primary: "#000000", accent: "#000000", background: "#FFFFFF", category: "Free template · Included with every store" },
   { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
   { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
   { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
@@ -32,9 +32,9 @@ function PreviewArt({ template }: { template: Template }) {
     <div className="relative min-h-[150px] overflow-hidden p-4 text-white" style={{background:"linear-gradient(105deg,rgba(23,45,36,.88),rgba(23,45,36,.12)),linear-gradient(145deg,#b8a18a,#526e5d 55%,#d6c5aa)"}}><div className="max-w-[58%]"><span className="text-[7px] font-bold tracking-[.2em] text-white/80">THE SLOW LIVING EDIT</span><div className="mt-2 font-serif text-[22px] leading-[.98]">Live well.<br/><i>Feel more.</i></div><span className="mt-3 inline-block border border-white/80 px-3 py-1.5 text-[7px] tracking-widest">EXPLORE THE STORY</span></div><div className="absolute bottom-3 right-3 h-20 w-16 rounded-t-full border-4 border-white/30 bg-gradient-to-b from-amber-100/60 to-emerald-950/50"/></div>
     <div className="grid grid-cols-2 gap-2 p-3"><div className="h-14 rounded-md" style={{background:"linear-gradient(135deg,#c8b59d,#7c8b73)"}}/><div className="flex flex-col justify-center"><span className="text-[7px] tracking-widest text-amber-800">MADE FOR MOMENTS</span><b className="mt-1 font-serif text-[12px] text-slate-800">The weekend edit</b></div></div>
   </div>;
-  if (template.id === "electric") return <div className="overflow-hidden bg-[#f7f3ff]">
-    <div className="relative min-h-[145px] overflow-hidden p-4 text-white" style={{background:"linear-gradient(115deg,#3513a6 0%,#5425d5 60%,#ff6b35 100%)"}}><span className="text-[7px] font-black tracking-[.2em]">HOT PICKS / RIGHT NOW</span><div className="mt-2 text-[27px] font-black uppercase leading-[.82] tracking-[-.05em]">LEVEL<br/>UP.</div><span className="mt-3 inline-block rounded-full bg-[#ffdf4d] px-3 py-1.5 text-[7px] font-black text-[#25106d]">SHOP NOW ↗</span><div className="absolute -right-2 top-4 h-28 w-24 rotate-12 rounded-2xl border-4 border-white/50 bg-gradient-to-br from-cyan-200 via-violet-400 to-fuchsia-600 shadow-xl"/></div>
-    <div className="grid grid-cols-3 gap-1.5 p-2">{["TECH","STYLE","BEAUTY"].map((x,i)=><div key={x} className="rounded-lg px-1 py-3 text-center text-[7px] font-black text-white" style={{background:["#3513a6","#ff6b35","#ed3e8a"][i]}}>{x}</div>)}</div>
+  if (template.id === "electric") return <div className="overflow-hidden" style={{background:template.background}}>
+    <div className="relative min-h-[145px] overflow-hidden p-4 text-white" style={{background:`linear-gradient(115deg,${template.primary} 0%,${template.primary} 65%,${template.accent} 100%)`}}><span className="text-[7px] font-black tracking-[.2em]">HOT PICKS / RIGHT NOW</span><div className="mt-2 text-[27px] font-black uppercase leading-[.82] tracking-[-.05em]">LEVEL<br/>UP.</div><span className="mt-3 inline-block rounded-full px-3 py-1.5 text-[7px] font-black" style={{background:template.accent,color:template.primary}}>SHOP NOW ↗</span><div className="absolute -right-2 top-4 h-28 w-24 rotate-12 rounded-2xl border-4 border-white/50 shadow-xl" style={{background:`linear-gradient(135deg,${template.background},${template.accent})`}}/></div>
+    <div className="grid grid-cols-3 gap-1.5 p-2">{["TECH","STYLE","BEAUTY"].map(x=><div key={x} className="rounded-lg px-1 py-3 text-center text-[7px] font-black text-white" style={{background:template.primary}}>{x}</div>)}</div>
   </div>;
   if (template.id === "mosaic") return <div className="bg-[#f4f5f7] p-2.5">
     <div className="grid h-[155px] grid-cols-5 grid-rows-3 gap-1.5"><div className="col-span-3 row-span-2 flex items-end rounded-md p-2 text-white" style={{background:"linear-gradient(145deg,#7f93a7,#24344a)"}}><span className="text-[14px] font-black leading-none">FIND<br/>YOUR<br/>NEXT.</span></div><div className="col-span-2 row-span-2 rounded-md" style={{background:"linear-gradient(145deg,#e6c9a3,#a76c4c)"}}/><div className="col-span-2 rounded-md" style={{background:"linear-gradient(145deg,#c9d5d0,#718b82)"}}/><div className="col-span-3 flex items-center rounded-md px-2 text-[7px] font-black tracking-widest text-white" style={{background:template.primary}}>DISCOVER THE COLLECTION ↗</div></div>
@@ -56,7 +56,7 @@ function MiniStorePreview({ template, selected, storeName, logo, products }: { t
     <PreviewArt template={template}/>
     <div className="bg-white px-3 pb-3 pt-2">
       <div className="mb-2 flex items-center justify-between"><span className="text-[8px] font-black tracking-[.16em] text-slate-800">FEATURED PICKS</span><span className="text-[7px] text-slate-400">VIEW ALL →</span></div>
-      <div className="grid grid-cols-3 gap-2">{[0,1,2].map((item) => { const product = products[item]; return <div key={product?.id ?? item} className="min-w-0"><div className={`h-12 overflow-hidden ${template.id==="impact"?"rounded-none":template.id==="clean-commerce"?"rounded-none border border-slate-200":template.id==="lifestyle"?"rounded-xl":"rounded-xl ring-2 ring-violet-100"} bg-slate-100`}>{product?.images?.[0] ? <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][item]}}/>}</div><div className="mt-1 truncate text-[7px] font-semibold text-slate-700">{product?.name ?? "Your product"}</div><div className="mt-1 text-[7px] font-black" style={{color:template.primary}}>{product ? Number(product.price).toFixed(2) : "Add products"}</div></div>; })}</div>
+      <div className="grid grid-cols-3 gap-2">{[0,1,2].map((item) => { const product = products[item]; return <div key={product?.id ?? item} className="min-w-0"><div className={`h-12 overflow-hidden ${template.id==="impact"?"rounded-none":template.id==="clean-commerce"?"rounded-none border border-slate-200":template.id==="lifestyle"?"rounded-xl":"rounded-xl"} bg-slate-100`}>{product?.images?.[0] ? <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover"/> : <div className="h-full w-full" style={{background:["linear-gradient(145deg,#ead7c7,#a77961)","linear-gradient(145deg,#d9e1e0,#778e8a)","linear-gradient(145deg,#e8dfc9,#a79a75)"][item]}}/>}</div><div className="mt-1 truncate text-[7px] font-semibold text-slate-700">{product?.name ?? "Your product"}</div><div className="mt-1 text-[7px] font-black" style={{color:template.primary}}>{product ? Number(product.price).toFixed(2) : "Add products"}</div></div>; })}</div>
     </div>
     {selected && <span className="absolute right-2 top-2 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-black uppercase tracking-wider text-white shadow">Selected ✓</span>}
   </div>;
@@ -78,6 +78,42 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
   const [purchaseBusy, setPurchaseBusy] = useState("");
   const [error, setError] = useState("");
   const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
+
+  // Existing logos should drive the palette too, not only logos uploaded during this edit.
+  useEffect(() => {
+    if (!initialLogo) return;
+    const image = new window.Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 96; canvas.height = 96;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return;
+        context.drawImage(image, 0, 0, 96, 96);
+        const pixels = context.getImageData(0, 0, 96, 96).data;
+        const buckets = new Map<string, { count: number; r: number; g: number; b: number; saturation: number; brightness: number }>();
+        for (let i = 0; i < pixels.length; i += 16) {
+          if (pixels[i + 3] < 150) continue;
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+          const max = Math.max(r,g,b), min = Math.min(r,g,b);
+          const saturation = max === 0 ? 0 : (max-min)/max;
+          const brightness = (r+g+b)/3;
+          const key = [Math.round(r/24)*24,Math.round(g/24)*24,Math.round(b/24)*24].join(",");
+          const item = buckets.get(key) ?? {count:0,r:0,g:0,b:0,saturation:0,brightness:0};
+          item.count++; item.r+=r; item.g+=g; item.b+=b; item.saturation+=saturation; item.brightness+=brightness;
+          buckets.set(key,item);
+        }
+        const colors = [...buckets.values()].map(v => ({...v, sat:v.saturation/v.count, bright:v.brightness/v.count, hex:"#"+[v.r/v.count,v.g/v.count,v.b/v.count].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("")}));
+        const vivid = colors.filter(v=>v.sat>.28 && v.bright>45 && v.bright<235).sort((a,b)=>(b.count*(b.sat+.15))-(a.count*(a.sat+.15)))[0];
+        const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
+        if (!vivid && !dark) return;
+        const primary = vivid?.hex ?? dark?.hex ?? "#000000";
+        setPrimaryColor(primary); setAccentColor(vivid?.hex ?? "#000000"); setBackgroundColor("#FFFFFF");
+      } catch { /* Keep the saved or template-default palette if the logo cannot be sampled. */ }
+    };
+    image.src = initialLogo;
+  }, [initialLogo]);
 
   const selectedTemplate = templates.find(item => item.id === template) ?? templates[0];
   const active = { ...selectedTemplate, primary: primaryColor, accent: accentColor, background: backgroundColor };
@@ -122,8 +158,8 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         const colors = [...buckets.values()].map(v => ({...v, sat:v.saturation/v.count, bright:v.brightness/v.count, hex:"#"+[v.r/v.count,v.g/v.count,v.b/v.count].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("")}));
         const vivid = colors.filter(v=>v.sat>.28 && v.bright>45 && v.bright<235).sort((a,b)=>(b.count*(b.sat+.15))-(a.count*(a.sat+.15)))[0];
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
-        const primary = dark?.hex ?? vivid?.hex ?? "#10234f";
-        const accent = vivid?.hex ?? "#f49a16";
+        const primary = vivid?.hex ?? dark?.hex ?? "#000000";
+        const accent = vivid?.hex ?? "#000000";
         setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor("#fffdf9");
       } catch { /* Keep the selected template palette if the image cannot be sampled. */ }
     };
@@ -220,9 +256,9 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
     })()}
     <div className="mx-4 mb-6 rounded-2xl border p-4 sm:mx-6 sm:p-5" style={{borderColor:active.accent+"88",background:active.background}}>
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em]" style={{color:active.primary}}>Your chosen direction</p><h3 className="mt-1 text-lg font-black" style={{color:active.primary}}>{active.name}</h3><p className="mt-1 text-xs" style={{color:active.primary}}>Your colours will be applied to the live storefront, product pages and checkout.</p></div><div className="flex gap-1.5">{[primaryColor,accentColor,backgroundColor].map(color=><span key={color} className="h-7 w-7 rounded-full border border-black/10 shadow-sm" style={{background:color}}/>)}</div></div>
-      {template !== "electric" && <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {[{label:"Primary colour",value:primaryColor,set:setPrimaryColor},{label:"Accent colour",value:accentColor,set:setAccentColor},{label:"Background",value:backgroundColor,set:setBackgroundColor}].map(colour=><label key={colour.label} className="flex items-center gap-3 rounded-xl border border-black/10 bg-white/70 p-3 text-xs font-bold text-slate-700"><input type="color" aria-label={colour.label} value={colour.value} onChange={event=>colour.set(event.target.value)} className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent p-0"/><span>{colour.label}<span className="mt-1 block font-mono text-[10px] font-normal text-slate-500">{colour.value.toUpperCase()}</span></span></label>)}
-      </div>}
+      </div>
     </div>
     <div className="border-t border-slate-100 p-6 sm:p-8">
       <h3 className="font-bold">Store logo</h3><p className="mt-1 text-sm text-slate-500">Upload a square or horizontal PNG, JPG or WebP logo (maximum 2 MB).</p>
