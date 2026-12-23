@@ -3,10 +3,12 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CreditCard, Truck, ShoppingBag, Receipt, ShieldCheck, Star, MessageSquareWarning, Boxes } from "lucide-react";
+import { CreditCard, Truck, ShoppingBag, Receipt, ShieldCheck, Star, MessageSquareWarning, Boxes, Palette, Share2 } from "lucide-react";
 
 const settings = [
   { href: "/dashboard/settings/payments", title: "Payments", description: "Connect Modem Pay and manage your payout details.", icon: CreditCard },
+  { href: "/dashboard/settings/social", title: "Social media links", description: "Add your website, Instagram, Facebook, TikTok, YouTube and WhatsApp.", icon: Share2 },
+  { href: "/dashboard/appearance", title: "Store appearance", description: "Choose your storefront template, logo and brand colours.", icon: Palette },
   { href: "/dashboard/settings/delivery", title: "Delivery", description: "Set delivery areas, charges and pickup availability.", icon: Truck },
   { href: "/dashboard/settings/orders", title: "Order settings", description: "Pause new orders or manage delivery and pickup options.", icon: ShoppingBag },
   { href: "/dashboard/billing", title: "Billing", description: "Review your Vendora plan and subscription.", icon: Receipt },
@@ -21,7 +23,7 @@ export default async function SettingsPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   return <main className="min-h-screen bg-[#f5f7fb] px-4 py-6 text-slate-900 sm:px-6 sm:py-10">
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <Link href="/dashboard" className="text-sm font-bold text-blue-700">← Dashboard</Link>
       <p className="mt-7 text-xs font-black uppercase tracking-widest text-blue-700">Merchant workspace</p>
       <h1 className="mt-2 text-3xl font-black">Settings</h1>
