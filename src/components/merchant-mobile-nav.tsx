@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {Home,ShoppingBag,Package,Store,Settings} from "lucide-react";
-const items=[{href:"/dashboard",label:"Overview",icon:Home},{href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},{href:"/dashboard/products",label:"Products",icon:Package},{href:"/dashboard/preview",label:"My Store",icon:Store},{href:"/dashboard/settings/orders",label:"Settings",icon:Settings}];
+const items=[{href:"/dashboard",label:"Overview",icon:Home},{href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},{href:"/dashboard/products",label:"Products",icon:Package},{href:"/dashboard/preview",label:"My Store",icon:Store},{href:"/dashboard/settings",label:"Settings",icon:Settings}];
 export function MerchantMobileNav(){
  const pathname=usePathname();
  if(pathname==="/dashboard/setup") return null;
