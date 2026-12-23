@@ -8,7 +8,7 @@ type Template = {
 };
 
 const templates: Template[] = [
-  { id: "electric", name: "Electric", eyebrow: "FREE / DEFAULT", description: "Your free starting storefront: a vivid, mobile-friendly layout with colour-blocked categories, bold promotions and clear product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Free template · Included with every store" },
+  { id: "electric", name: "Basic", eyebrow: "FREE / DEFAULT", description: "A clean, mobile-friendly starting storefront with bold promotions, clear product actions and your brand identity.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Free template · Included with every store" },
   { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
   { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
   { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
