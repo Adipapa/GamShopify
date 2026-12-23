@@ -48,6 +48,39 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
 
+  // One-time premium storefront template purchases are separate from customer orders.
+  const templatePurchaseId = payload.metadata?.template_purchase_id;
+  if (templatePurchaseId && ["charge.succeeded", "charge.failed", "charge.cancelled"].includes(eventName)) {
+    const { data: purchase } = await admin.from("store_template_purchases")
+      .select("id,status,provider_reference,amount,currency,store_id,template_id")
+      .eq("id", templatePurchaseId).maybeSingle();
+    if (!purchase) return NextResponse.json({ received: true, unmatched: true });
+    if (purchase.status === "paid") return NextResponse.json({ received: true, duplicate: true });
+    const amountMatches = Number(payload.amount) === Number(purchase.amount);
+    const currencyMatches = String(payload.currency || "").toUpperCase() === String(purchase.currency || "GMD").toUpperCase();
+    const referenceMatches = !purchase.provider_reference || purchase.provider_reference === payload.payment_intent_id;
+    if (!amountMatches || !currencyMatches || !referenceMatches) {
+      console.error("[template-purchase] webhook mismatch", { purchaseId: purchase.id, amount: payload.amount, currency: payload.currency });
+      return NextResponse.json({ received: true, mismatch: true });
+    }
+    if (eventName === "charge.succeeded") {
+      if (platformFormat && payload.status !== "completed") return NextResponse.json({ received: true, ignored: true });
+      const { data: updated, error } = await admin.from("store_template_purchases").update({
+        status: "paid", paid_at: new Date().toISOString(), provider_payload: event, updated_at: new Date().toISOString()
+      }).eq("id", purchase.id).eq("status", "pending").select("id").maybeSingle();
+      if (error) {
+        console.error("[template-purchase] entitlement update failed", error);
+        return NextResponse.json({ error: "Template payment could not be recorded." }, { status: 500 });
+      }
+      return NextResponse.json({ received: true, templateUnlocked: !!updated, duplicate: !updated });
+    }
+    await admin.from("store_template_purchases").update({
+      status: eventName === "charge.cancelled" ? "cancelled" : "failed",
+      provider_payload: event, updated_at: new Date().toISOString()
+    }).eq("id", purchase.id).eq("status", "pending");
+    return NextResponse.json({ received: true, templatePaymentFailed: true });
+  }
+
   // Payment-first customer checkout: create the real order only after this signed event.
   const checkoutSessionId = payload.metadata?.checkout_session_id || payload.metadata?.session_id;
   if (checkoutSessionId && ["charge.succeeded","charge.failed","charge.cancelled"].includes(eventName)) {
