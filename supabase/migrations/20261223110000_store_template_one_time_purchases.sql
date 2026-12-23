@@ -27,8 +27,15 @@ create policy "Owners can view their store template purchases"
 
 -- Existing stores already using a premium design keep it without paying again.
 insert into public.store_template_purchases (store_id, owner_id, template_id, amount, currency, status, paid_at)
-select s.id, s.owner_id, s.theme->>'template', 0, coalesce(s.currency,'GMD'), 'paid', now()
+select s.id, s.owner_id,
+  case s.theme->>'template'
+    when 'minimal' then 'clean-commerce'
+    when 'classic' then 'lifestyle'
+    when 'bold' then 'impact'
+    else s.theme->>'template'
+  end,
+  0, coalesce(s.currency,'GMD'), 'paid', now()
 from public.stores s
-where s.theme->>'template' in ('impact','clean-commerce','lifestyle')
+where s.theme->>'template' in ('impact','clean-commerce','lifestyle','minimal','classic','bold')
 on conflict (store_id, template_id) do update
-set status='paid', amount=0, paid_at=coalesce(public.store_template_purchases.paid_at, now()), updated_at=now();
+set status='paid', amount=0, paid_at=coalesce(store_template_purchases.paid_at, now()), updated_at=now();
