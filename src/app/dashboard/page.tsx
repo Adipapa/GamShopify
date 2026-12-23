@@ -29,7 +29,7 @@ export default async function DashboardPage(){
  const storefrontUrl=`https://${rootDomain}/shop/${store.slug}`;
  const salesValue=(salesOrders??[]).filter(order=>order.status!=="cancelled"&&order.payment_status==="paid").reduce((sum,order)=>sum+Number(order.total||0),0);
  const salesCurrency=store.currency||salesOrders?.[0]?.currency||"GMD";
- const nav=[{href:"/dashboard",label:"Overview",active:true},{href:"/dashboard/orders",label:"Orders"},{href:"/dashboard/products",label:"Products"},{href:"/dashboard/preview",label:"My Store"},{href:"/dashboard/settings/orders",label:"Settings"}];
+ const nav=[{href:"/dashboard",label:"Overview",active:true},{href:"/dashboard/orders",label:"Orders"},{href:"/dashboard/products",label:"Products"},{href:"/dashboard/preview",label:"My Store"},{href:"/dashboard/settings",label:"Settings"}];
  const stats=[
   {label:"Sales value",value:formatMoney(salesValue,salesCurrency),note:"Payments successfully recorded",href:"/dashboard/orders",action:"View sales",icon:Wallet,tone:"emerald"},
   {label:"Total orders",value:String(orderCount??0),note:"All customer orders",href:"/dashboard/orders",action:"Manage orders",icon:ShoppingBag,tone:"blue"},
