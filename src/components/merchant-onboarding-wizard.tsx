@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ProductForm } from "@/components/product-form";
-import { StoreBrandingForm } from "@/components/store-branding-form";
 
 type Store = {
   id: string; name: string; slug: string; description: string | null;
