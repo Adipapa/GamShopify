@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  const { data: store } = await admin.from("stores").select("id,name,slug,owner_id,currency")
+  const { data: store } = await admin.from("stores").select("id,name,slug,owner_id,currency,contact_phone")
     .eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
 
@@ -55,6 +55,7 @@ export async function POST(request: Request) {
     headers: { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ data: {
       amount: PRICE, currency: CURRENCY, customer_name: store.name,
+      customer_phone: store.contact_phone || user.phone || user.user_metadata?.phone_number,
       return_url: returnUrl, cancel_url: returnUrl,
       external_reference: "VT-" + purchase.id,
       metadata: { template_purchase_id: purchase.id, store_id: store.id, template_id: templateId, purchase_type: "store_template" },
