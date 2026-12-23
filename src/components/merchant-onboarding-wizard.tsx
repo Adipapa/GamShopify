@@ -24,8 +24,8 @@ const categories = [
   "Sports & Outdoors", "Other"
 ];
 
-export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
-  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number;
+export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep, purchasedTemplates = [] }: {
+  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number; purchasedTemplates?: string[];
 }) {
   const [step, setStep] = useState(Math.min(6, Math.max(0, initialStep ?? store.setup_step ?? 0)));
   const [productCount, setProductCount] = useState(initialProductCount);
