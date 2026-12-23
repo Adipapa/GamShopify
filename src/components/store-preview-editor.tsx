@@ -33,7 +33,8 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const [error, setError] = useState("");
 
   const dynamicSections = contentSections.map((section, index) => ({ id: "content-" + index, label: section.heading || section.type.replaceAll("_", " "), detail: "Generated page section" }));
-  const previewContent = store.content && typeof store.content === "object" ? store.content as Record<string, unknown> : {};\n  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(initialTheme.template ?? ""));
+  const previewContent = store.content && typeof store.content === "object" ? store.content as Record<string, unknown> : {};
+  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(initialTheme.template ?? ""));
   const previewStore = {
     ...store, name, description,
     theme: { ...initialTheme, primaryColor, accentColor, backgroundColor },
