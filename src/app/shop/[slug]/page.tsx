@@ -4,7 +4,7 @@ import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {Storefront} from "@/components/storefront";
 
-const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"dreamy-scone-c871c6.netlify.app";
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"loquacious-jalebi-c4b90c.netlify.app";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
   const {slug}=await params;
   const db=await createClient();
