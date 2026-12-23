@@ -37,7 +37,9 @@ export async function POST(request: Request) {
   if (!isPremiumTemplate && (contentSections !== undefined || heroImage !== undefined)) {
     return NextResponse.json({ error: "Storefront section editing is available with premium templates." }, { status: 403 });
   }
-  const theme = isPremiumTemplate\n    ? { ...previousTheme, primaryColor, accentColor, backgroundColor }\n    : { ...previousTheme, primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF" };
+  const theme = isPremiumTemplate
+    ? { ...previousTheme, primaryColor, accentColor, backgroundColor }
+    : { ...previousTheme, primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF" };
   const update: Record<string, unknown> = { name, description, theme };
   if (contentSections !== undefined || heroImage !== undefined) {
     const previousContent = current.content && typeof current.content === "object" ? current.content as Record<string, unknown> : {};
