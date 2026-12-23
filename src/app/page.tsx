@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { createClient } from "@/lib/supabase/server";
 import { ArrowRight, Check, Palette, Package, ShoppingBag, CreditCard, BarChart3, Smartphone, Truck, Store, ShieldCheck, ChevronDown } from "lucide-react";
 
 const benefits = [
@@ -90,7 +91,12 @@ function DashboardPreview() {
   </section>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: registeredVendors } = await supabase.from("stores")
+    .select("id,name,slug,logo_url")
+    .eq("status","published")
+    .order("name",{ascending:true});
   return <main className="min-h-screen overflow-hidden bg-[#fffdf9] text-[#10234f]">
     <header className="sticky top-0 z-30 border-b border-[#10234f]/[0.07] bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
@@ -116,6 +122,24 @@ export default function Home() {
     <DashboardPreview/>
 
     <section className="border-y border-[#e9edf5] bg-white py-8"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-5 text-center sm:grid-cols-4 sm:px-8"><div><Store className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Your own storefront</p></div><div><Package className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Product management</p></div><div><CreditCard className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Online payments</p></div><div><BarChart3 className="mx-auto text-[#0755e8]" size={22}/><p className="mt-2 text-xs font-extrabold text-[#53617d]">Sales overview</p></div></div></section>
+
+    <section aria-labelledby="registered-vendors-heading" className="border-y border-[#e9edf5] bg-white py-14 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Discover local businesses</p>
+          <h2 id="registered-vendors-heading" className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">Explore stores on Vendora.</h2>
+          <p className="mt-2 text-sm leading-6 text-[#68758d]">Browse businesses that have published their Vendora storefronts.</p>
+        </div>
+        {registeredVendors?.length ? <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {registeredVendors.map(vendor => <Link key={vendor.id} href={"/shop/"+vendor.slug} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#e8edf6] bg-[#fffdf9] p-3 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:p-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e8edf6] bg-white">
+              {vendor.logo_url ? <Image src={vendor.logo_url} alt={vendor.name+" logo"} width={48} height={48} unoptimized className="h-full w-full object-contain p-1"/> : <span className="text-lg font-black text-[#0755e8]">{vendor.name.slice(0,1).toUpperCase()}</span>}
+            </span>
+            <span className="min-w-0"><span className="block truncate text-sm font-black text-[#10234f] group-hover:text-[#0755e8]">{vendor.name}</span><span className="mt-1 block text-[10px] font-semibold text-[#748099]">Visit store ↗</span></span>
+          </Link>)}
+        </div> : <p className="mt-8 rounded-2xl border border-dashed border-[#dce3f0] p-6 text-center text-sm text-[#748099]">Published Vendora stores will appear here.</p>}
+      </div>
+    </section>
 
     <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.2em] text-[#e58a0c]">Everything in one place</p><h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">More than just a product page.</h2><p className="mt-3 text-sm leading-6 text-[#68758d] sm:text-base">The practical tools to bring your business online and stay organised as orders come in.</p></div>
