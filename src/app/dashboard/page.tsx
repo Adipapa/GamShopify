@@ -105,7 +105,8 @@ export default async function DashboardPage(){
      </div>:<div className="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-9 text-center"><ShoppingBag size={24} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold">No orders yet</p><p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p></div>}
     </section>
 
-    <aside className="min-w-0 space-y-4">\n     <MerchantNotifications/>
+    <aside className="min-w-0 space-y-4">
+     <MerchantNotifications/>
      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,.03)] sm:p-5">
       <h2 className="text-sm font-black">Quick actions</h2><p className="mt-1 text-xs text-slate-500">Shortcuts to run your store.</p>
       <div className="mt-3 space-y-1">
