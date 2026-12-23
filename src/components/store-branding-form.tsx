@@ -62,8 +62,8 @@ function MiniStorePreview({ template, selected, storeName, logo, products }: { t
   </div>;
 }
 
-export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, redirectTo = "/dashboard/setup" }: {
-  storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; redirectTo?: string;
+export function StoreBrandingForm({ storeId, storeName, products = [], initialTemplate, initialLogo, initialPrimaryColor, initialAccentColor, initialBackgroundColor, purchasedTemplates = [], redirectTo = "/dashboard/setup" } : {
+  storeId: string; storeName: string; products?: PreviewProduct[]; initialTemplate: string; initialLogo: string | null; initialPrimaryColor?: string; initialAccentColor?: string; initialBackgroundColor?: string; purchasedTemplates?: string[]; redirectTo?: string;
 }) {
   const legacy: Record<string, string> = { modern: "electric", minimal: "clean-commerce", classic: "lifestyle", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
@@ -75,6 +75,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState(initialLogo ?? "");
   const [busy, setBusy] = useState(false);
+  const [purchaseBusy, setPurchaseBusy] = useState("");
   const [error, setError] = useState("");
   const [expandedTemplate, setExpandedTemplate] = useState<string | null>(null);
 
@@ -84,6 +85,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
   function chooseTemplate(nextTemplate: string) {
     const next = templates.find(item => item.id === nextTemplate);
     if (!next) return;
+    if (nextTemplate !== "electric" && !purchasedTemplates.includes(nextTemplate)) { setError("Unlock this premium template with a one-time D250 payment first."); return; }
     // Template selection changes layout only. Preserve the merchant's brand palette.
     setTemplate(nextTemplate);
   }
@@ -128,7 +130,18 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
     image.src = objectUrl;
   }
 
+  async function unlockTemplate(templateId: string) {
+    setPurchaseBusy(templateId); setError("");
+    try {
+      const response = await fetch("/api/modem/template-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ storeId, templateId }) });
+      const body = await response.json();
+      if (!response.ok || !body.paymentUrl) throw new Error(body.error ?? "Could not start template payment.");
+      window.location.href = body.paymentUrl;
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not start template payment."); setPurchaseBusy(""); }
+  }
+
   async function save() {
+    if (template !== "electric" && !purchasedTemplates.includes(template)) { setError("Pay the one-time D250 fee to unlock this template."); return; }
     setBusy(true); setError("");
     try {
       const data = new FormData();
