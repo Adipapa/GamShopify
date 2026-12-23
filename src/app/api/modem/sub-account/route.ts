@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       payout_account_number: accountNumber,
       account_last4: accountNumber.slice(-4),
       payout_beneficiary_name: store.name,
-      vendora_commission_bps: 200
+      vendora_commission_bps: 175
     }
   }, { onConflict: "store_id,provider" });
   if (error) {
