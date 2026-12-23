@@ -53,6 +53,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const { count: productCount } = await supabase.from("products")
     .select("*", { count: "exact", head: true }).eq("owner_id", user.id);
 
+  const { data: templatePurchases } = await supabase.from("store_template_purchases").select("template_id").eq("store_id", store.id).eq("owner_id", user.id).eq("status", "paid");
+  const purchasedTemplates = (templatePurchases ?? []).map(item => item.template_id);
+
   return <main className="min-h-screen bg-[#fffdf9]">
     <header className="border-b border-[#e8edf6] bg-white/95">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
@@ -61,7 +64,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </div>
     </header>
     <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
-      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0} initialStep={initialStep}/>
+      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0} initialStep={initialStep} purchasedTemplates={purchasedTemplates}/>
     </div>
   </main>;
 }
