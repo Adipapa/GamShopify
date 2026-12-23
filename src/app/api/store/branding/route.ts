@@ -20,6 +20,11 @@ export async function POST(request:Request){
  if(!/^[0-9a-f-]{36}$/i.test(storeId)||!(template in templates)||![primaryColor,accentColor,backgroundColor].every(color=>colorPattern.test(color)))return NextResponse.json({error:"Choose a valid template and brand colours."},{status:400});
  const {data:store}=await supabase.from("stores").select("id,logo_url").eq("id",storeId).eq("owner_id",user.id).maybeSingle();
  if(!store)return NextResponse.json({error:"Store not found."},{status:404});
+ if(template!=="electric"){
+  const admin=createAdminClient();
+  const {data:entitlement}=await admin.from("store_template_purchases").select("id").eq("store_id",storeId).eq("owner_id",user.id).eq("template_id",template).eq("status","paid").maybeSingle();
+  if(!entitlement)return NextResponse.json({error:"Unlock this premium template with a one-time D250 payment before applying it."},{status:402});
+ }
  let logoUrl=store.logo_url;const file=form.get("logo");
  if(file instanceof File&&file.size>0){
   const allowed:Record<string,string>={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"};const ext=allowed[file.type];
