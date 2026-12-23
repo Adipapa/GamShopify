@@ -9,7 +9,8 @@ export function ProductForm({storeId,product,onSaved}:{storeId:string;product?:P
  const [name,setName]=useState(product?.name??"");
  const [description,setDescription]=useState(product?.description??"");
  const [category,setCategory]=useState(typeof (product?.attributes as {category?:unknown}|null)?.category==="string"?(product?.attributes as {category:string}).category:"");
- const sizeRelevant=/clothing|fashion|footwear|shoe|apparel|kids|children|uniform/i.test(category);\n const [price,setPrice]=useState(String(product?.price??""));
+ const sizeRelevant=/clothing|fashion|footwear|shoe|apparel|kids|children|uniform/i.test(category);
+ const [price,setPrice]=useState(String(product?.price??""));
  const [stock,setStock]=useState(String(product?.stock_quantity??"0"));
  const savedVariantStock=(attrs as {stockByVariant?:unknown}).stockByVariant;
  const [trackVariantStock,setTrackVariantStock]=useState(Boolean(savedVariantStock&&typeof savedVariantStock==="object"&&!Array.isArray(savedVariantStock)));
