@@ -13,7 +13,9 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const name = String(form.get("name") ?? "").trim().slice(0, 100);
     const email = String(form.get("email") ?? "").trim().toLowerCase();
-    const password = String(form.get("password") ?? "");\n    const allowedPaymentMethods = new Set(["modem_pay", "cash_on_delivery", "cash_on_pickup"]);\n    const preferredPaymentMethods = form.getAll("preferredPaymentMethods").map(value => String(value)).filter(value => allowedPaymentMethods.has(value));
+    const password = String(form.get("password") ?? "");
+    const allowedPaymentMethods = new Set(["modem_pay", "cash_on_delivery", "cash_on_pickup"]);
+    const preferredPaymentMethods = form.getAll("preferredPaymentMethods").map(value => String(value)).filter(value => allowedPaymentMethods.has(value));
     if (!name || !email || password.length < 10) {
       return NextResponse.redirect(new URL("/signup?error=invalid", request.url), 303);
     }
