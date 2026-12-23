@@ -21,9 +21,11 @@ export async function POST(request: Request) {
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (store.status === "suspended") return NextResponse.json({ error: "This store has been suspended by Vendora. Contact support to request restoration." }, { status: 403 });
   if (!store.setup_completed_at) return NextResponse.json({ error: "Complete your guided store setup before publishing." }, { status: 400 });
-  const selectedTheme = store.theme as { template?: string } | null;
-  if (!selectedTheme?.template || !["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric"].includes(selectedTheme.template)) {
-    return NextResponse.json({ error: "Choose a store template before publishing." }, { status: 400 });
+  const currentTheme = store.theme && typeof store.theme === "object" ? store.theme as Record<string, unknown> : {};
+  const selectedTemplate = typeof currentTheme.template === "string" && currentTheme.template ? currentTheme.template : "electric";
+  const selectedTheme = { ...currentTheme, template: selectedTemplate };
+  if (!["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric"].includes(selectedTemplate)) {
+    return NextResponse.json({ error: "Choose a valid store template before publishing." }, { status: 400 });
   }
   if (!store.name?.trim() || !store.slug?.trim() || !store.category?.trim()) {
     return NextResponse.json({ error: "Complete your store name and web address before publishing." }, { status: 400 });
