@@ -112,10 +112,10 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       {!isMinimal && <div className="absolute inset-0 z-[1]" style={{ background: isClassic ? "linear-gradient(90deg, rgba(248,250,252,.94), rgba(248,250,252,.68))" : isModern ? `linear-gradient(90deg, ${primary} 0%, ${primary} 42%, rgba(2,6,23,.08) 100%)` : hasVisibleHeroImage ? (isElectric ? `linear-gradient(100deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 24%, transparent))` : isMosaic ? `linear-gradient(90deg,color-mix(in srgb, ${primary} 96%, transparent),color-mix(in srgb, ${primary} 10%, transparent))` : "linear-gradient(90deg, rgba(2,6,23,.88), rgba(2,6,23,.42))") : primary }} />}
       <div className={`relative z-10 mx-auto flex max-w-6xl flex-col justify-center ${isClassic ? "min-h-[260px] items-center text-center sm:min-h-[320px]" : isMinimal ? `min-h-[300px] max-w-6xl sm:min-h-[340px] ${hasVisibleHeroImage ? "pr-[40%]" : ""}` : isBold ? "min-h-[340px] max-w-6xl sm:min-h-[420px]" : isElectric ? "min-h-[260px] max-w-6xl sm:min-h-[320px]" : isMosaic ? "min-h-[270px] max-w-6xl sm:min-h-[320px]" : "min-h-[300px] max-w-xl sm:min-h-[360px]"}`}>
         <p className={`text-xs font-bold uppercase tracking-[.2em] ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{store.category?.trim() || (isModern ? "CURATED FOR EVERY DAY" : isMinimal ? "LESS, BUT BETTER" : isClassic ? "TIMELESS BY DESIGN" : isElectric ? "HOT PICKS · RIGHT NOW" : "THE COLLECTION")}</p>
-        <h1 className={`mt-3 max-w-3xl text-3xl tracking-tight sm:mt-4 sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold || isElectric ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : isMosaic ? "font-black leading-[.95] tracking-tight sm:text-7xl" : "font-black"}`}>{store.name}</h1>
+        <h1 className={`mt-4 max-w-3xl text-4xl tracking-tight sm:text-6xl ${isMinimal ? "font-light leading-tight" : isClassic ? "font-serif font-medium" : isBold || isElectric ? "font-black uppercase leading-[.9] tracking-tighter sm:text-8xl" : isMosaic ? "font-black leading-[.95] tracking-tight sm:text-7xl" : "font-black"}`}>{store.name}</h1>
         <p className={`mt-4 max-w-2xl text-sm font-bold uppercase tracking-widest ${isMinimal || isClassic ? "text-slate-500" : "text-white/80"}`}>{content.tagline?.trim() || (store.category ? "Discover our " + store.category.toLowerCase() + " collection." : "Discover something worth coming back for.")}</p>
-        <p className={`mt-3 max-w-2xl text-sm leading-6 sm:mt-5 sm:text-lg sm:leading-8 ${isMinimal || isClassic ? "text-slate-600" : "text-white/90"} ${isClassic ? "mx-auto" : ""}`}>{storeIntroduction}</p>
-        <a href={"/shop/"+store.slug+"/products"} onClick={event => event.stopPropagation()} className={`mt-5 inline-flex w-fit px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5 sm:mt-8 sm:py-3.5 ${isMinimal ? "border-b-2 px-0" : isClassic ? "mx-auto border bg-transparent" : isBold ? "rounded-md bg-white uppercase tracking-widest" : "rounded-none bg-white"}`} style={isMinimal ? { color: primary, borderColor: accent } : isClassic ? { color: primary, borderColor: accent } : { color: primary }}>Shop collection</a>
+        <p className={`mt-5 max-w-2xl text-lg leading-8 ${isMinimal || isClassic ? "text-slate-600" : "text-white/90"} ${isClassic ? "mx-auto" : ""}`}>{storeIntroduction}</p>
+        <a href={"/shop/"+store.slug+"/products"} onClick={event => event.stopPropagation()} className={`mt-8 inline-flex w-fit px-6 py-3.5 text-sm font-bold transition hover:-translate-y-0.5 ${isMinimal ? "border-b-2 px-0" : isClassic ? "mx-auto border bg-transparent" : isBold ? "rounded-md bg-white uppercase tracking-widest" : "rounded-none bg-white"}`} style={isMinimal ? { color: primary, borderColor: accent } : isClassic ? { color: primary, borderColor: accent } : { color: primary }}>Shop collection</a>
       </div>
       {heroSlides.length > 1 && !isMinimal && <div className="absolute bottom-6 right-5 z-10 flex items-center gap-3 sm:right-10">
         <button type="button" aria-label="Previous featured product" onClick={event => { event.stopPropagation(); setActiveHeroSlide(current => (current - 1 + heroSlides.length) % heroSlides.length); }} className="grid h-10 w-10 place-items-center rounded-full border border-white/60 bg-black/30 text-xl text-white">‹</button>
@@ -315,7 +315,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </article>;
       })}</div>
     </section>}
-    <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-4 py-9 text-slate-300 sm:px-6 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:isElectric ? "#171329" : "#111827",borderColor:isElectric ? primary+"55" : "#334155"}}>
+    {isElectric ? (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-4 py-9 text-slate-300 sm:px-6 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:isElectric ? "#171329" : "#111827",borderColor:isElectric ? primary+"55" : "#334155"}}>
       <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
@@ -359,6 +359,6 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
         <span>Powered by <a href="https://vendora.gm" className="font-bold text-slate-300 transition hover:text-white">Vendora</a></span>
       </div>
-    </footer>
+    </footer>) : (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-8 text-center text-xs text-slate-400 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")}>{store.name} · Powered by Vendora</footer>)}
   </main>;
 }
