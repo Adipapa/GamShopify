@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (current.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
 
-  const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
+  const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};\n  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(previousTheme.template ?? ""));\n  if (!isPremiumTemplate && (contentSections !== undefined || heroImage !== undefined)) {\n    return NextResponse.json({ error: "Storefront section editing is available with premium templates." }, { status: 403 });\n  }
   const theme = { ...previousTheme, primaryColor, accentColor, backgroundColor };
   const update: Record<string, unknown> = { name, description, theme };
   if (contentSections !== undefined || heroImage !== undefined) {
