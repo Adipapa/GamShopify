@@ -41,12 +41,12 @@ export async function POST(request: Request) {
 
   if (store.status !== "published") {
     const { error } = await supabase.from("stores")
-      .update({ status: "published", published_at: new Date().toISOString(), onboarding_step: "completed" })
+      .update({ status: "published", published_at: new Date().toISOString(), onboarding_step: "completed", theme: selectedTheme })
       .eq("id", store.id)
       .eq("owner_id", user.id);
     if (error) return NextResponse.json({ error: "Could not publish your store." }, { status: 500 });
   } else {
-    const { error } = await supabase.from("stores").update({ onboarding_step: "completed" }).eq("id", store.id).eq("owner_id", user.id);
+    const { error } = await supabase.from("stores").update({ onboarding_step: "completed", theme: selectedTheme }).eq("id", store.id).eq("owner_id", user.id);
     if (error) return NextResponse.json({ error: "Could not complete store publishing." }, { status: 500 });
   }
 
