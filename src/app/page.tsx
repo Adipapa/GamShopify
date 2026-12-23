@@ -3,6 +3,9 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { ArrowRight, Check, Palette, Package, ShoppingBag, CreditCard, BarChart3, Smartphone, Truck, Store, ShieldCheck, ChevronDown } from "lucide-react";
 
+// Store discovery depends on Supabase at request time; do not prerender without runtime credentials.
+export const dynamic = "force-dynamic";
+
 const benefits = [
   { icon: Palette, title: "A storefront that feels like your brand", text: "Choose a storefront design, add your logo and use your brand colours." },
   { icon: Package, title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options." },
