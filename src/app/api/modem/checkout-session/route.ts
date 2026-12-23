@@ -24,8 +24,9 @@ export async function POST(request:Request){
   const keys=input.items.map(x=>x.productId+":"+(x.size??"")+":"+(x.color??""));
   if(new Set(keys).size!==keys.length)return NextResponse.json({error:"Remove duplicate product options from your cart."},{status:400});
   const db=createAdminClient();
-  const {data:store}=await db.from("stores").select("id,owner_id,name,slug,currency,status,delivery_enabled,pickup_enabled").eq("id",input.storeId).eq("status","published").maybeSingle();
+  const {data:store}=await db.from("stores").select("id,owner_id,name,slug,currency,status,accepting_orders,delivery_enabled,pickup_enabled").eq("id",input.storeId).eq("status","published").maybeSingle();
   if(!store)return NextResponse.json({error:"This store is not accepting orders."},{status:404});
+  if(store.accepting_orders===false)return NextResponse.json({error:"This store is temporarily not accepting new orders."},{status:409});
   if(input.fulfillmentMethod==="delivery"&&!store.delivery_enabled)return NextResponse.json({error:"This store does not offer delivery."},{status:400});
   if(input.fulfillmentMethod==="pickup"&&!store.pickup_enabled)return NextResponse.json({error:"This store does not offer pickup."},{status:400});
   let deliveryFee=0;
