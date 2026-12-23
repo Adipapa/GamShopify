@@ -6,22 +6,50 @@ function safeNextPath(value: FormDataEntryValue | null) {
   return path.startsWith("/") && !path.startsWith("//") ? path : "/dashboard";
 }
 
+function requestOrigin(request: Request) {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || request.headers.get("host") || new URL(request.url).host;
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const proto = forwardedProto === "https" || forwardedProto === "http"
+    ? forwardedProto
+    : new URL(request.url).protocol.replace(":", "");
+  return `${proto}://${host}`;
+}
+
+function redirectTo(request: Request, path: string) {
+  return NextResponse.redirect(new URL(path, requestOrigin(request)), 303);
+}
+
 export async function POST(request: Request) {
   const form = await request.formData();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const next = safeNextPath(form.get("next"));
+
   if (!email || !password) {
-    return NextResponse.redirect(new URL("/login?error=missing", request.url), 303);
+    return redirectTo(request, "/login?error=missing");
   }
 
   try {
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return NextResponse.redirect(new URL("/login?error=invalid", request.url), 303);
-    return NextResponse.redirect(new URL(next, request.url), 303);
+
+    if (error) {
+      // Keep the detailed message in server logs; expose only the non-secret error code.
+      console.error("[auth/login] Supabase sign-in rejected", {
+        message: error.message,
+        status: error.status ?? null,
+        code: error.code ?? null,
+      });
+      const reason = encodeURIComponent(error.code || "auth_rejected");
+      return redirectTo(request, `/login?error=invalid&reason=${reason}`);
+    }
+
+    return redirectTo(request, next);
   } catch (error) {
-    console.error("[auth/login] Login setup failed", error instanceof Error ? error.message : "Unknown error");
-    return NextResponse.redirect(new URL("/login?error=setup", request.url), 303);
+    console.error("[auth/login] Login setup failed", {
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+    return redirectTo(request, "/login?error=setup");
   }
 }
