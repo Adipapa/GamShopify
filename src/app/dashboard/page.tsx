@@ -123,6 +123,7 @@ export default async function DashboardPage(){
       <p className="mt-1 text-xs text-slate-500">Manage how your business operates.</p>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
        <Link href="/dashboard/settings/payments" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Wallet className="mr-2 inline" size={14}/>Payments</span><ChevronRight size={14}/></Link>
+       <Link href="/dashboard/settings/orders" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Settings className="mr-2 inline" size={14}/>Order settings</span><ChevronRight size={14}/></Link>
        <Link href="/dashboard/settings/delivery" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Truck className="mr-2 inline" size={14}/>Delivery</span><ChevronRight size={14}/></Link>
        <Link href="/dashboard/billing" className="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><span><Settings className="mr-2 inline" size={14}/>Billing</span><ChevronRight size={14}/></Link>
       </div>
