@@ -14,18 +14,15 @@ type Store = {
 };
 type Merchant = { business_name: string; phone: string | null } | null;
 
-const steps = [
-  "Store details", "Appearance", "Products", "Payments",
-  "Delivery", "Business information", "Review"
-];
+const steps = ["Store details", "Products", "Delivery & contact", "Review & publish"];
 const categories = [
   "Clothing & Fashion", "Electronics", "Beauty & Personal Care", "Food & Groceries",
   "Home & Furniture", "Health & Wellness", "Automotive", "Arts & Crafts",
   "Sports & Outdoors", "Other"
 ];
 
-export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep, purchasedTemplates = [] }: {
-  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number; purchasedTemplates?: string[];
+export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
+  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number;
 }) {
   const [step, setStep] = useState(Math.min(3, Math.max(0, initialStep ?? (store.setup_step >= 6 ? 3 : store.setup_step >= 4 ? 2 : store.setup_step >= 2 ? 1 : 0))));
   const [productCount, setProductCount] = useState(initialProductCount);
@@ -93,114 +90,13 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
       setError("Enter your business or dispatch address when delivery is enabled.");
       return;
     }
-    if (!contactEmail.trim() && !contactPhone.trim()) {\n      setError("Add at least one customer contact method: email or phone.");\n      return;\n    }\n    void saveProgress(3);
-  }
-
-e client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { ProductForm } from "@/components/product-form";
-import { StoreBrandingForm } from "@/components/store-branding-form";
-
-type Store = {
-  id: string; name: string; slug: string; description: string | null;
-  category: string | null; contact_email: string | null; contact_phone: string | null;
-  business_address: string | null; delivery_enabled: boolean; pickup_enabled: boolean;
-  return_policy: string | null; terms: string | null; logo_url: string | null;
-  theme: { template?: string } | null; setup_step: number; setup_completed_at: string | null;
-};
-type Merchant = { business_name: string; phone: string | null } | null;
-
-const steps = [
-  "Store details", "Appearance", "Products", "Payments",
-  "Delivery", "Business information", "Review"
-];
-const categories = [
-  "Clothing & Fashion", "Electronics", "Beauty & Personal Care", "Food & Groceries",
-  "Home & Furniture", "Health & Wellness", "Automotive", "Arts & Crafts",
-  "Sports & Outdoors", "Other"
-];
-
-export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep, purchasedTemplates = [] }: {
-  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number; purchasedTemplates?: string[];
-}) {
-  const [step, setStep] = useState(Math.min(3, Math.max(0, initialStep ?? (store.setup_step >= 6 ? 3 : store.setup_step >= 4 ? 2 : store.setup_step >= 2 ? 1 : 0))));
-  const [productCount, setProductCount] = useState(initialProductCount);
-  const [name, setName] = useState(store.name ?? merchant?.business_name ?? "");
-  const [slug, setSlug] = useState(store.slug ?? "");
-  const [description, setDescription] = useState(store.description ?? "");
-  const [category, setCategory] = useState(store.category ?? "");
-  const [contactEmail, setContactEmail] = useState(store.contact_email ?? "");
-  const [contactPhone, setContactPhone] = useState(store.contact_phone ?? merchant?.phone ?? "");
-  const [businessAddress, setBusinessAddress] = useState(store.business_address ?? "");
-  const [deliveryEnabled, setDeliveryEnabled] = useState(store.delivery_enabled ?? false);
-  const [pickupEnabled, setPickupEnabled] = useState(store.pickup_enabled ?? false);
-  const [returnPolicy, setReturnPolicy] = useState(store.return_policy ?? "");
-  const [terms, setTerms] = useState(store.terms ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "dreamy-scone-c871c6.netlify.app";
-
-  async function saveProgress(nextStep: number, complete = false) {
-    setBusy(true); setError(""); setNotice("");
-    try {
-      const response = await fetch("/api/store/setup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name, slug, description, category, contactEmail, contactPhone,
-          businessAddress, deliveryEnabled, pickupEnabled, returnPolicy, terms,
-          step: complete ? 7 : nextStep, complete
-        })
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not save your progress.");
-      if (complete) {
-        window.location.href = "/dashboard/preview";
-        return;
-      }
-      setStep(nextStep);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save your progress.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function continueFromDetails() {
-    if (!name.trim() || !slug.trim() || !category) {
-      setError("Enter your store name, web address and business category.");
-      return;
-    }
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length < 3) {
-      setError("Use 3–48 lowercase letters, numbers and hyphens for your store address.");
-      return;
-    }
-    void saveProgress(1);
-  }
-
-  function continueFromDelivery() {
-    if (!deliveryEnabled && !pickupEnabled) {
-      setError("Choose at least one fulfilment option: delivery or customer pickup.");
-      return;
-    }
-    if (deliveryEnabled && !businessAddress.trim()) {
-      setError("Enter your business or dispatch address when delivery is enabled.");
-      return;
-    }
-    if (!contactEmail.trim() && !contactPhone.trim()) {\n      setError("Add at least one customer contact method: email or phone.");\n      return;\n    }\n    void saveProgress(3);
-  }
-
-  function continueFromContact() {
     if (!contactEmail.trim() && !contactPhone.trim()) {
       setError("Add at least one customer contact method: email or phone.");
       return;
     }
-    void saveProgress(6);
+    void saveProgress(3);
   }
+
 
   return (
     <section className="mt-4 sm:mt-8">
@@ -307,7 +203,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         <div className="mt-6 grid grid-cols-2 gap-2 border-t border-slate-100 pt-5 sm:mt-8 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:pt-6">
           <button type="button" disabled={step === 0 || busy} onClick={() => setStep(current => current - 1)} className="min-h-12 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40 sm:w-auto">Back</button>
           {step === 0 && <button type="button" disabled={busy} onClick={continueFromDetails} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Saving…" : "Save and continue"}</button>}
-          {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to products</button>}
+          
           {step === 1 && <button type="button" disabled={busy} onClick={() => void saveProgress(2)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Continue to delivery</button>}
           
           {step === 2 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and review</button>}
