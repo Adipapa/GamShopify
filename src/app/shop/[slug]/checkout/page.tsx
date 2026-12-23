@@ -17,5 +17,5 @@ export default async function ShopCheckout({params,searchParams}:{params:Promise
  const paymentEnabled=!!env.MODEMPAY_SECRET_KEY&&paymentConnection?.status==="connected"&&typeof paymentMetadata.payout_account_number==="string"&&!!paymentMetadata.payout_account_number&&typeof paymentMetadata.settlement_network_code==="string";
  const product=query.productId?(products??[]).find(p=>p.id===query.productId):null;
  const buyNow=product?{productId:product.id,quantity:Math.max(1,Math.min(30,Number(query.quantity)||1)),...(query.size?{size:query.size}:{}),...(query.color?{color:query.color}:{})}:null;
- return <CheckoutPage store={store} products={products??[]} buyNow={buyNow} paymentEnabled={paymentEnabled} deliveryZones={deliveryZones??[]} deliveryEnabled={store.delivery_enabled} pickupEnabled={store.pickup_enabled}/>;
+ return <CheckoutPage store={store} products={products??[]} buyNow={buyNow} paymentEnabled={paymentEnabled} deliveryZones={deliveryZones??[]} deliveryEnabled={store.delivery_enabled} pickupEnabled={store.pickup_enabled} acceptingOrders={store.accepting_orders??true}/>;
 }
