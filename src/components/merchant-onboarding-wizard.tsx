@@ -168,12 +168,6 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           <label className="block text-sm font-bold">Customer support phone
             <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="+220 XXX XXXX" />
           </label>
-          <label className="block text-sm font-bold">Return and refund policy (optional)
-            <textarea rows={3} maxLength={3000} value={returnPolicy} onChange={e => setReturnPolicy(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="Explain your return and refund terms." />
-          </label>
-          <label className="block text-sm font-bold">Terms and conditions (optional)
-            <textarea rows={3} maxLength={3000} value={terms} onChange={e => setTerms(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="Add any terms customers should know." />
-          </label>
         </div>}
 
         {step === 3 && <div className="mt-7 space-y-4">
