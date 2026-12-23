@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Home,ShoppingBag,Package,Palette,Star,Boxes,MessageSquareWarning} from "lucide-react";
-const items=[{href:"/dashboard",label:"Home",icon:Home},{href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},{href:"/dashboard/products",label:"Products",icon:Package},{href:"/dashboard/inventory",label:"Stock",icon:Boxes},{href:"/dashboard/appearance",label:"Design",icon:Palette},{href:"/dashboard/reviews",label:"Reviews",icon:Star},{href:"/dashboard/complaints",label:"Cases",icon:MessageSquareWarning}];
+import {Home,ShoppingBag,Package,Store,Settings} from "lucide-react";
+const items=[{href:"/dashboard",label:"Overview",icon:Home},{href:"/dashboard/orders",label:"Orders",icon:ShoppingBag},{href:"/dashboard/products",label:"Products",icon:Package},{href:"/dashboard/preview",label:"My Store",icon:Store},{href:"/dashboard/settings/orders",label:"Settings",icon:Settings}];
 export function MerchantMobileNav(){
  const pathname=usePathname();
  if(pathname==="/dashboard/setup") return null;
