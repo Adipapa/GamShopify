@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ShoppingCart, Star } from "lucide-react";
+import { ShoppingCart, Star, Globe, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type ProductRating = { average: number; count: number };
-type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null; verified_business?: boolean; trusted_seller?: boolean };
+type Store = { id: string; name: string; slug: string; description: string | null; category?: string | null; contact_email?: string | null; contact_phone?: string | null; delivery_enabled?: boolean; pickup_enabled?: boolean; business_address?: string | null; return_policy?: string | null; terms?: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null; verified_business?: boolean; trusted_seller?: boolean; social_links?: Record<string,string> | null };
 type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[] };
 type StoreContent = { tagline?: string; heroImage?: string; navigation?: { label: string; href: string }[]; sections?: ContentSection[] };
@@ -232,6 +232,17 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
           </details>}
           {!store.verified_business && !(trustedSeller || store.trusted_seller) && <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-600">Seller trust information not yet available</span>}
         </div>
+        {store.social_links && Object.values(store.social_links).some(Boolean) && <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <h2 className="text-base font-black text-slate-900">Find us online</h2>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {store.social_links.website && <a href={store.social_links.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"><Globe size={17}/> Website</a>}
+            {store.social_links.instagram && <a href={store.social_links.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"><Instagram size={17}/> Instagram</a>}
+            {store.social_links.facebook && <a href={store.social_links.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"><Facebook size={17}/> Facebook</a>}
+            {store.social_links.tiktok && <a href={store.social_links.tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700">TikTok</a>}
+            {store.social_links.youtube && <a href={store.social_links.youtube} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"><Youtube size={17}/> YouTube</a>}
+            {store.social_links.whatsapp && <a href={store.social_links.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700"><MessageCircle size={17}/> WhatsApp</a>}
+          </div>
+        </section>}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
             <h2 className="text-base font-black text-slate-900">Shopping information</h2>
