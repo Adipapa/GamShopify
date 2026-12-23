@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-type LoginPageProps = { searchParams: Promise<{ error?: string; message?: string; next?: string }> };
+type LoginPageProps = { searchParams: Promise<{ error?: string; message?: string; next?: string; reason?: string }> };
 const errorMessages: Record<string, string> = {
   missing: "Enter your email address and password.",
   invalid: "The email address or password is incorrect.",

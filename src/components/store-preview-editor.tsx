@@ -190,6 +190,6 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       {message && <p role="status" className="mt-3 text-sm text-emerald-700">{message}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
       <Link href="/dashboard/publish" className="mt-4 block text-center text-sm font-bold text-emerald-700 underline">Review publishing options</Link>
-</aside>}ide>
+</aside>}
   </div>;
 }
