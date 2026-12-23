@@ -146,7 +146,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
         </div>}
 
         {step === 1 && <div className="mt-4">
-          <StoreBrandingForm storeId={store.id} storeName={name} initialTemplate={store.theme?.template ?? "modern"} initialLogo={store.logo_url} redirectTo="/dashboard/setup?step=2" />
+          <StoreBrandingForm storeId={store.id} storeName={name} purchasedTemplates={purchasedTemplates} initialTemplate={store.theme?.template ?? "electric"} initialLogo={store.logo_url} redirectTo="/dashboard/setup?step=2" />
         </div>}
 
         {step === 2 && <div className="mt-5">
