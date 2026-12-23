@@ -59,7 +59,7 @@ export async function POST(request:Request){
   const sessionId=randomUUID();
   const checkoutData={customerName:input.customerName,customerPhone:input.customerPhone,address:input.address,fulfillmentMethod:input.fulfillmentMethod,deliveryZoneId:input.deliveryZoneId??null,items:input.items};
   const {error:insertError}=await db.from("checkout_sessions").insert({id:sessionId,owner_id:store.owner_id,store_id:store.id,checkout_data:checkoutData,subtotal,delivery_fee:deliveryFee,online_transaction_fee:onlineTransactionFee,total,currency:store.currency||"GMD"});
-  if(insertError)throw new Error("Could not prepare secure checkout. Please try again.");
+  if(insertError){console.error("[checkout] checkout session insert failed",{code:insertError.code,message:insertError.message,details:insertError.details,hint:insertError.hint});throw new Error("Could not prepare secure checkout. Please try again.");}
   const appUrl=env.NEXT_PUBLIC_APP_URL.replace(/\/+$/,"");
   const returnUrl=appUrl+"/shop/"+encodeURIComponent(store.slug)+"/checkout/return?session="+sessionId;
   const cancelUrl=returnUrl+"&payment=cancelled";
