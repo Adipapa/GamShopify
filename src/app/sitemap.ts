@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
 import {createClient} from "@/lib/supabase/server";
 
-const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"dreamy-scone-c871c6.netlify.app";
+const rootDomain=process.env.NEXT_PUBLIC_ROOT_DOMAIN||"vendora.gm";
 const base="https://"+rootDomain;
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   const db=await createClient();
