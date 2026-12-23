@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     stage = "create_store";
     const { error: storeError } = await admin.from("stores").insert({
       owner_id: userId, name: name + "'s Store", slug, status: "draft", currency: "GMD",
-      setup_step: 0, onboarding_step: "store_details", preferred_payment_methods: [...new Set(preferredPaymentMethods)]
+      setup_step: 0, onboarding_step: "store_details", preferred_payment_methods: [...new Set(preferredPaymentMethods)],\n      theme: { template: "electric", primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF", fontStyle: "display" }
     });
     if (storeError) {
       console.error("[auth/signup] Store insert failed", { message: storeError.message, code: storeError.code, details: storeError.details });
