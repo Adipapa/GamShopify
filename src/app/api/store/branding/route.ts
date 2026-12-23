@@ -16,7 +16,7 @@ export async function POST(request:Request){
  const colorPattern=/^#[0-9a-fA-F]{6}$/;
  const primaryColor=String(form.get("primaryColor")??templates[template as keyof typeof templates]?.primaryColor??"");
  const accentColor=String(form.get("accentColor")??templates[template as keyof typeof templates]?.accentColor??"");
- const backgroundColor=String(form.get("backgroundColor")??templates[template as keyof typeof templates]?.backgroundColor??"");
+ const backgroundColor=String(form.get("backgroundColor")??templates[template as keyof typeof templates]?.backgroundColor??"");\n if(template==="electric"){\n  primaryColor=templates.electric.primaryColor;\n  accentColor=templates.electric.accentColor;\n  backgroundColor=templates.electric.backgroundColor;\n }
  if(!/^[0-9a-f-]{36}$/i.test(storeId)||!(template in templates)||![primaryColor,accentColor,backgroundColor].every(color=>colorPattern.test(color)))return NextResponse.json({error:"Choose a valid template and brand colours."},{status:400});
  const {data:store}=await supabase.from("stores").select("id,logo_url").eq("id",storeId).eq("owner_id",user.id).maybeSingle();
  if(!store)return NextResponse.json({error:"Store not found."},{status:404});
