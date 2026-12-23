@@ -33,7 +33,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const legacyTemplates: Record<string,string> = { modern:"lifestyle", minimal:"clean-commerce", classic:"lifestyle", bold:"impact" };
   const requestedTemplate = theme.template ?? "lifestyle";
   const template = legacyTemplates[requestedTemplate] ?? (["impact","clean-commerce","lifestyle","electric"].includes(requestedTemplate) ? requestedTemplate : "lifestyle");
-  const primary = theme.primaryColor || "#0755e8"; const accent = theme.accentColor || "#ff9f1c"; const background = theme.backgroundColor || "#FFFFFF";
+  const primary = theme.primaryColor || (template === "electric" ? "#000000" : "#0755e8"); const accent = theme.accentColor || (template === "electric" ? "#000000" : "#ff9f1c"); const background = theme.backgroundColor || "#FFFFFF";
   const isMinimal = template === "clean-commerce"; const isClassic = template === "atelier"; const isBold = template === "impact"; const isModern = template === "lifestyle"; const isElectric = template === "electric"; const isMosaic = template === "mosaic";
   const templateLabel = isModern ? "LIFESTYLE COLLECTION" : isMinimal ? "CLEAN COMMERCE" : isClassic ? "THE ATELIER EDIT" : isElectric ? "THE ELECTRIC EDIT" : isMosaic ? "THE MOSAIC COLLECTION" : "THE IMPACT DROP";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
