@@ -8,10 +8,10 @@ type Template = {
 };
 
 const templates: Template[] = [
-  { id: "impact", name: "Impact", eyebrow: "BOLD / HIGH CONTRAST", description: "A dramatic, campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "Fashion · Sneakers · Streetwear" },
-  { id: "clean-commerce", name: "Clean Commerce", eyebrow: "BRIGHT / PRODUCT FIRST", description: "A calm, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "Electronics · Grocery · Everyday retail" },
-  { id: "lifestyle", name: "Lifestyle", eyebrow: "IMMERSIVE / CAMPAIGN", description: "A full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "Home · Fashion · Travel · Wellness" },
-  { id: "electric", name: "Electric", eyebrow: "ENERGETIC / PLAYFUL", description: "A vivid, fast-moving layout with colour-blocked categories, bold promotions and highly visible product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Tech · Gaming · Beauty · Youth brands" },
+  { id: "electric", name: "Electric", eyebrow: "FREE / DEFAULT", description: "Your free starting storefront: a vivid, mobile-friendly layout with colour-blocked categories, bold promotions and clear product actions.", primary: "#3513A6", accent: "#FF6B35", background: "#F7F3FF", category: "Free template · Included with every store" },
+  { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
+  { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
+  { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
 ];
 
 function PreviewArt({ template }: { template: Template }) {
@@ -67,7 +67,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
 }) {
   const legacy: Record<string, string> = { modern: "lifestyle", minimal: "clean-commerce", classic: "lifestyle", bold: "impact" };
   const startingTemplate = legacy[initialTemplate] ?? initialTemplate;
-  const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "lifestyle");
+  const [template, setTemplate] = useState(templates.some(item => item.id === startingTemplate) ? startingTemplate : "electric");
   const initialPalette = templates.find(item => item.id === startingTemplate) ?? templates[0];
   const [primaryColor, setPrimaryColor] = useState(initialPrimaryColor ?? initialPalette.primary);
   const [accentColor, setAccentColor] = useState(initialAccentColor ?? initialPalette.accent);
