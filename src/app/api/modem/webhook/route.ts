@@ -192,32 +192,61 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  // Vendor payout lifecycle events are reconciled independently from order payments.
+  // Vendor payout lifecycle events are reconciled against the exact attempt.
   if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged", "transfer.queued", "transfer.cancelled"].includes(eventName)) {
     const transferId = payload.id;
     if (!transferId && !payload.external_reference) return NextResponse.json({ received: true, ignored: true });
-    let payoutQuery = admin.from("vendor_payouts").select("id,order_id,status");
-    if (transferId) payoutQuery = payoutQuery.eq("provider_reference", transferId);
-    else payoutQuery = payoutQuery.eq("idempotency_key", payload.external_reference!);
-    const { data: payout } = await payoutQuery.maybeSingle();
-    if (!payout) return NextResponse.json({ received: true, unmatched: true });
+    let attemptQuery = admin.from("vendor_payout_attempts").select("id,payout_id,status,external_reference");
+    if (transferId) attemptQuery = attemptQuery.eq("provider_reference", transferId);
+    else attemptQuery = attemptQuery.eq("external_reference", payload.external_reference!);
+    const { data: attempt } = await attemptQuery.maybeSingle();
+    if (!attempt) return NextResponse.json({ received: true, unmatched: true });
+
     const payoutStatus = eventName === "transfer.succeeded" ? "completed"
       : eventName === "transfer.flagged" ? "pending_review"
       : eventName === "transfer.queued" ? "queued" : "failed";
-    if (payout.status === "completed" && eventName !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
-    if (["failed", "cancelled"].includes(payout.status) && ["transfer.queued", "transfer.flagged"].includes(eventName)) return NextResponse.json({ received: true, stale: true });
+    if (attempt.status === "completed" && eventName !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
+    if (["failed", "cancelled"].includes(attempt.status) && ["transfer.queued", "transfer.flagged"].includes(eventName)) return NextResponse.json({ received: true, stale: true });
+
     const transferReference = typeof payload.id === "string" ? payload.id : null;
-    const settlementNote = eventName === "transfer.failed" ? "Modem Pay reported a failed vendor transfer."
+    const settlementNote = eventName === "transfer.failed" ? (payload.failure_reason || "Modem Pay reported a failed vendor transfer.")
       : eventName === "transfer.reversed" ? "Modem Pay reversed the vendor transfer."
       : eventName === "transfer.cancelled" ? "Modem Pay cancelled the queued vendor transfer." : null;
     const settledAt = payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null;
-    await admin.from("vendor_payouts").update({
+    const now = new Date().toISOString();
+
+    const { error: attemptUpdateError } = await admin.from("vendor_payout_attempts").update({
       status: payoutStatus,
+      provider_reference: transferReference,
       provider_payload: event,
       error_message: settlementNote,
-      paid_at: settledAt,
-      updated_at: new Date().toISOString()
-    }).eq("id", payout.id);
+      completed_at: settledAt,
+      updated_at: now
+    }).eq("id", attempt.id);
+    if (attemptUpdateError) {
+      console.error("[modempay] payout attempt webhook update failed", attemptUpdateError);
+      return NextResponse.json({ error: "Transfer event could not be recorded." }, { status: 500 });
+    }
+
+    const { data: payout } = await admin.from("vendor_payouts")
+      .select("id,order_id,status")
+      .eq("id", attempt.payout_id).maybeSingle();
+    if (!payout) return NextResponse.json({ received: true, unmatched: true });
+
+    // A success or reversal is authoritative even if a later retry was already
+    // queued; the exact attempt is retained for the audit trail.
+    if (payoutStatus === "completed" || eventName === "transfer.reversed" || payout.status === "initiating" || payout.status === "failed") {
+      const summaryStatus = eventName === "transfer.reversed" ? "failed" : payoutStatus;
+      await admin.from("vendor_payouts").update({
+        status: summaryStatus,
+        provider_reference: transferReference,
+        provider_payload: event,
+        error_message: settlementNote,
+        paid_at: settledAt,
+        updated_at: now
+      }).eq("id", payout.id);
+    }
+
     if (payoutStatus === "completed" || ["transfer.failed", "transfer.reversed", "transfer.cancelled"].includes(eventName)) {
       const allocationUpdate = payoutStatus === "completed"
         ? { settlement_status: "reconciled", provider_settlement_reference: transferReference, settlement_note: null, settlement_at: settledAt }
