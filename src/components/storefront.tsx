@@ -365,9 +365,8 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
           </div>
         </div>
       </div>
-      <div className={"mx-auto mt-9 flex max-w-6xl flex-col gap-2 border-t pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between "+footerSubtle} style={{borderColor:accent}}>
+      <div className={"mx-auto mt-9 border-t pt-5 text-center text-[11px] "+footerSubtle} style={{borderColor:accent}}>
         <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
-        <span>Powered by <a href="https://vendora.gm" className="font-semibold transition hover:underline" style={{color:footerText}}>Vendora</a></span>
       </div>
     </footer>
   </main>;
