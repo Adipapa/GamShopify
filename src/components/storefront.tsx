@@ -189,7 +189,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
         const rating = productRatings[product.id];
-        return <article key={product.id} className={`group min-w-0 overflow-hidden transition duration-300 rounded-2xl border-2 ${isBold ? "bg-[#111] text-white shadow-xl hover:shadow-2xl" : "bg-white shadow-sm hover:-translate-y-1 hover:shadow-lg"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`} style={{borderColor:isElectric ? primary : "#e2e8f0",color:primary}}>
+        return <article key={product.id} className={`group min-w-0 overflow-hidden transition duration-300 rounded-2xl border-2 ${isBold ? "bg-[#111] text-white shadow-xl hover:shadow-2xl" : "bg-white shadow-sm hover:-translate-y-1 hover:shadow-lg"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`} style={{borderColor:primary,color:primary}}>
           <div className="relative overflow-hidden" style={isBold?{backgroundColor:background}:undefined}>
             <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block aspect-square w-full overflow-hidden">
               {product.images?.[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
