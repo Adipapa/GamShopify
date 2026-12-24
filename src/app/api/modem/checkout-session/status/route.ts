@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {env} from "@/lib/env";
+import {enforceRateLimit,rateLimitHeaders} from "@/lib/rate-limit";
 const schema=z.string().uuid();
 
 async function getOrderUrl(db:any,session:any){
@@ -12,6 +13,9 @@ async function getOrderUrl(db:any,session:any){
 }
 
 export async function GET(request:Request){
+ const limit=await enforceRateLimit(request,"checkout-status",120,60);
+ if(limit.unavailable)return NextResponse.json({error:"Status lookup is temporarily unavailable."},{status:503,headers:rateLimitHeaders(limit)});
+ if(!limit.allowed)return NextResponse.json({error:"Too many status checks. Please wait a moment and refresh."},{status:429,headers:rateLimitHeaders(limit)});
  const id=new URL(request.url).searchParams.get("session")||"";
  if(!schema.safeParse(id).success)return NextResponse.json({error:"Invalid checkout session."},{status:400});
  const db=createAdminClient();
