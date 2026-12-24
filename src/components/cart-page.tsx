@@ -35,7 +35,7 @@ export function CartPage({store,products}:{store:Store;products:Product[]}){
     </section>
     <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-6"><h2 className="text-lg font-black text-slate-950">Order summary</h2><div className="mt-5 flex justify-between text-sm text-slate-500"><span>Items ({count})</span><span>{money(total)}</span></div><div className="mt-4 flex justify-between border-t border-slate-100 pt-4 text-lg font-black text-slate-950"><span>Subtotal</span><span>{money(total)}</span></div><p className="mt-3 text-xs leading-5 text-slate-500">Delivery fees, if applicable, will be confirmed by the merchant.</p><a href={"/shop/"+store.slug+"/checkout"} className="mt-6 block rounded-xl px-5 py-4 text-center text-sm font-black text-white transition hover:brightness-110" style={{backgroundColor:primary}}>Proceed to checkout →</a><a href={"/shop/"+store.slug+"#products"} className="mt-3 block text-center text-xs font-bold text-slate-500 hover:text-slate-900">Continue shopping</a></aside>
    </div>}
-   <footer className="mt-10 border-t border-slate-200 pt-5 text-center text-xs text-slate-400">{store.name} · Powered by Vendora</footer>
+
   </div>
  </main>;
 }
