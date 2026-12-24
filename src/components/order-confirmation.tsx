@@ -14,6 +14,7 @@ type Data={order:Order;store:{name:string;slug:string;logo_url:string|null;theme
 export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNumber:string;token:string}){
  const [data,setData]=useState<Data|null>(null);
  const [error,setError]=useState("");
+ const [retryCount,setRetryCount]=useState(0);
  const [downloading,setDownloading]=useState(false);
  const [sharing,setSharing]=useState(false);
  const [receiptMessage,setReceiptMessage]=useState("");
@@ -30,7 +31,10 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
   let firstLoad=true;
   const loadOrder=async()=>{
    try{
-    const response=await fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store"});
+    const controller=new AbortController();
+    const requestTimeout=window.setTimeout(()=>controller.abort(),10000);
+    let response:Response;
+    try { response=await fetch("/api/orders/track?orderNumber="+encodeURIComponent(orderNumber)+"&token="+encodeURIComponent(token),{cache:"no-store",signal:controller.signal}); } finally { window.clearTimeout(requestTimeout); }
     const body=await response.json();
     if(!response.ok)throw new Error(body.error||"Could not load order.");
     if(active){setData(body);setError("");}
@@ -48,7 +52,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
    if(latest?.order?.payment_status==="paid"||attempts>=36)window.clearInterval(timer);
   },5000);
   return()=>{active=false;window.clearInterval(timer);};
- },[orderNumber,token]);
+ },[orderNumber,token,retryCount]);
  const theme=(data?.store?.theme&&typeof data.store.theme==="object"?data.store.theme:{}) as {primaryColor?:string;accentColor?:string};
  const primary=theme.primaryColor||"#0755e8";
  const accent=theme.accentColor||"#ff9f1c";
@@ -101,7 +105,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
    setReceiptError(value instanceof Error?value.message:"Could not share the receipt. Try downloading the image instead.");
   }finally{setSharing(false);}
  }
- if(error)return <main className="mx-auto max-w-xl px-5 py-16 text-center"><h1 className="text-2xl font-black">We couldn't load this order</h1><p className="mt-3 text-slate-500">{error}</p><a className="mt-6 inline-block font-bold" href={"/shop/"+slug}>Return to store</a></main>;
+ if(error)return <main className="mx-auto max-w-xl px-5 py-16 text-center"><h1 className="text-2xl font-black">We couldn't load this order</h1><p className="mt-3 text-slate-500">{error}</p><button type="button" onClick={()=>{setError("");setRetryCount(value=>value+1);}} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white">Try loading order again</button><a className="mt-4 block font-bold" href={"/shop/"+slug}>Return to store</a></main>;
  if(!data)return <main className="mx-auto max-w-xl px-5 py-16 text-center"><Loader2 className="mx-auto animate-spin"/><p className="mt-3 text-sm text-slate-500">Preparing your order confirmation…</p></main>;
  const {order,store}=data;
  const labels:Record<string,string>={pending:"Received",confirmed:"Confirmed",processing:"Being prepared",ready:"Ready for collection",out_for_delivery:"Out for delivery",completed:"Completed",cancelled:"Cancelled"};
