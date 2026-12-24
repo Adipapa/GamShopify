@@ -23,8 +23,8 @@ export async function POST(request: Request) {
     .select("id,order_id,status,amount,currency")
     .eq("order_id", parsed.data.orderId).maybeSingle();
   if (error || !payout) return NextResponse.json({ error: "Vendor payout record not found." }, { status: 404 });
-  if (payout.status !== "failed") {
-    return NextResponse.json({ error: "Only a confirmed failed payout can be retried. Pending and uncertain transfers must be reconciled first.", status: payout.status }, { status: 409 });
+  if (!["failed", "initiating"].includes(payout.status)) {
+    return NextResponse.json({ error: "Only a confirmed failed payout or an inconclusive initiating attempt can be resumed. Pending transfers must be reconciled first.", status: payout.status }, { status: 409 });
   }
 
   const result = await dispatchVendorPayout(payout.order_id);
