@@ -112,6 +112,14 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     updated_at: new Date().toISOString()
   }).eq("id", payout.id);
   if (updateError) console.error("[vendor-payout] payout response could not be saved", updateError);
+  if (mappedStatus === "completed" || mappedStatus === "failed") {
+    const settlementUpdate = mappedStatus === "completed"
+      ? { settlement_status: "reconciled", provider_settlement_reference: typeof transfer?.id === "string" ? transfer.id : null, settlement_note: null, settlement_at: new Date().toISOString() }
+      : { settlement_status: "exception", provider_settlement_reference: typeof transfer?.id === "string" ? transfer.id : null, settlement_note: body?.message || "Modem Pay reported a failed vendor transfer.", settlement_at: null };
+    const { error: paymentUpdateError } = await admin.from("payments").update(settlementUpdate)
+      .eq("order_id", order.id).eq("provider", "modem_pay").eq("status", "paid");
+    if (paymentUpdateError) console.error("[vendor-payout] automatic allocation reconciliation failed", paymentUpdateError);
+  }
   if (!response.ok) console.error("[vendor-payout] Modem Pay payout failed", response.status, body);
   return { status: mappedStatus, ...(!response.ok ? { message: body?.message || "Modem Pay rejected the payout." } : {}) };
 }
