@@ -184,3 +184,4 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
   </div>
 
  </main>;
+}
