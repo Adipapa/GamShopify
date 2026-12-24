@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { dispatchVendorPayout } from "@/lib/modempay/vendor-payout";
@@ -15,6 +15,7 @@ type ModemWebhook = {
 export async function POST(request: Request) {
   const raw = await request.text();
   const signature = (request.headers.get("x-modem-signature") || "").trim();
+  const signatureKey = (request.headers.get("x-modem-signature-key") || "").trim();
 
   let event: ModemWebhook;
   try {
@@ -23,23 +24,40 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid event payload." }, { status: 400 });
   }
 
-  // Modem Pay sends standard account webhooks as { event, payload } and
-  // Platforms webhooks as { type, data }. Each format has its own signing secret.
-  const platformFormat = Boolean(event.type && event.data);
-  const secrets = platformFormat
-    ? [env.MODEMPAY_PLATFORM_WEBHOOK_SECRET, env.MODEMPAY_WEBHOOK_SECRET]
-    : [env.MODEMPAY_WEBHOOK_SECRET, env.MODEMPAY_PLATFORM_WEBHOOK_SECRET];
-  const validSignature = secrets.some(secret => {
-    if (!secret) return false;
-    const expected = createHmac("sha512", secret).update(raw).digest("hex");
-    const actualBuffer = Buffer.from(signature);
-    const expectedBuffer = Buffer.from(expected);
-    return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
-  });
+  // Per-payment callback_url deliveries use the API key-derived signing key
+  // and identify that key with x-modem-signature-key. Account/platform webhooks
+  // continue to use their configured webhook secrets.
+  const isPaymentCallback = Boolean(signatureKey);
+  let validSignature = false;
+  if (isPaymentCallback) {
+    const apiKey = env.MODEMPAY_SECRET_KEY?.trim() || "";
+    if (apiKey && signatureKey === apiKey.slice(-4)) {
+      const signingKey = createHash("sha256").update(apiKey).digest("hex");
+      const expected = createHmac("sha512", signingKey).update(raw).digest("hex");
+      const actualBuffer = Buffer.from(signature);
+      const expectedBuffer = Buffer.from(expected);
+      validSignature = actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+    }
+  } else {
+    // Modem Pay sends standard account webhooks as { event, payload } and
+    // Platforms webhooks as { type, data }. Each format has its own signing secret.
+    const platformFormatForSignature = Boolean(event.type && event.data);
+    const secrets = platformFormatForSignature
+      ? [env.MODEMPAY_PLATFORM_WEBHOOK_SECRET, env.MODEMPAY_WEBHOOK_SECRET]
+      : [env.MODEMPAY_WEBHOOK_SECRET, env.MODEMPAY_PLATFORM_WEBHOOK_SECRET];
+    validSignature = secrets.some(secret => {
+      if (!secret) return false;
+      const expected = createHmac("sha512", secret).update(raw).digest("hex");
+      const actualBuffer = Buffer.from(signature);
+      const expectedBuffer = Buffer.from(expected);
+      return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+    });
+  }
   if (!signature || !validSignature) {
     return NextResponse.json({ error: "Invalid or unconfigured webhook signature." }, { status: 400 });
   }
 
+  const platformFormat = Boolean(event.type && event.data);
   const eventName = platformFormat
     ? ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[event.type!] || event.type!
     : event.event;
