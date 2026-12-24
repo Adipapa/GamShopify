@@ -27,7 +27,7 @@ export default function CheckoutReturnPage(){
     }else{
      setStatus(body.status||"pending");
      if(body.status==="failed"||body.status==="cancelled"||body.status==="expired"){
-      setMessage("Payment was not completed. No order was created. Please return to the store to try again.");
+      setMessage(body.message||"Payment unsuccessful. No order was created. Please return to the store and try again.");
       return;
      }
      if(cancelled&&body.status==="pending")setMessage("Payment was cancelled or is still awaiting confirmation. We are checking with Modem Pay. Do not pay again.");
@@ -47,8 +47,9 @@ export default function CheckoutReturnPage(){
  const timedOut=status==="timeout";
  return <main className="flex min-h-[70vh] items-center justify-center bg-slate-50 px-5 py-12"><section className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
   {status==="paid"?<CheckCircle2 className="mx-auto text-emerald-600" size={42}/>:terminal||timedOut?<AlertCircle className="mx-auto text-amber-600" size={42}/>:<Loader2 className="mx-auto animate-spin text-slate-700" size={42}/>}
-  <h1 className="mt-5 text-2xl font-black text-slate-900">{status==="paid"?"Payment confirmed":terminal?"Payment not completed":timedOut?"Payment confirmation delayed":"Confirming your payment"}</h1>
+  <h1 className="mt-5 text-2xl font-black text-slate-900">{status==="paid"?"Payment confirmed":terminal?"Payment unsuccessful":timedOut?"Payment confirmation delayed":"Confirming your payment"}</h1>
   <p className="mt-3 text-sm leading-6 text-slate-600">{message}</p>
+  {terminal&&<p className="mt-2 text-xs font-medium text-slate-500">No order was placed and the payment was not successful.</p>}
   {timedOut&&session&&<button type="button" onClick={()=>{setStatus("pending");setMessage("Checking Modem Pay again. Please do not pay again.");setRetryCount(value=>value+1);}} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white"><RefreshCw size={16}/> Check payment again</button>}
   <a href={"/shop/"+encodeURIComponent(params.slug)} className="mt-7 inline-flex rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-800">Return to store</a>
  </section></main>;
