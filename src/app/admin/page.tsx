@@ -13,6 +13,7 @@ import { AdminPlatformOperations } from "@/components/admin-platform-operations"
 import { AdminMarketplaceModeration } from "@/components/admin-marketplace-moderation";
 import { AdminStoreManagement } from "@/components/admin-store-management";
 import { AdminComplaints } from "@/components/admin-complaints";
+import { AdminSectionShell } from "@/components/admin-section-shell";
 
 const dateTime = (value?: string | null) => value
   ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
@@ -151,10 +152,10 @@ export default async function AdminPage() {
       <div className="flex items-center gap-4"><Image src="/images/vendorlogo.png" alt="Vendora" width={150} height={84} priority className="h-10 w-auto object-contain sm:h-12" /><div><p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 sm:text-xs">Platform control</p><h1 className="text-xl font-black sm:text-2xl">Vendora Admin</h1></div></div>
       <div className="flex items-center gap-4 text-sm"><span className="hidden text-slate-500 sm:block">{user.email}</span><Link href="/dashboard" className="rounded-xl border border-slate-200 px-4 py-2 font-semibold hover:bg-slate-50">Merchant dashboard</Link><form action="/auth/logout" method="post"><button className="font-semibold text-slate-600 hover:text-slate-900">Log out</button></form></div>
     </div></header>
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
+    <div className="w-full px-3 py-4 sm:px-6 sm:py-8 lg:pl-[280px]">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-black">Platform overview</h2><p className="mt-1 text-sm text-slate-500">Live totals and recent activity across all merchant accounts.</p></div><p className="text-xs text-slate-400">Updated {dateTime(new Date().toISOString())}</p></div>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">{cards.map(card => <article key={card.label} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5"><div className="flex items-center justify-between gap-1"><p className="text-xs font-semibold text-slate-500 sm:text-sm">{card.label}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{card.icon}</span></div><p className="mt-3 break-words text-2xl font-black tabular-nums sm:text-3xl">{card.value ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.note}</p></article>)}</div>
-      <section id="revenue" className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
+      <section id="overview" className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
         <SectionTitle eyebrow="Financial performance" title="Revenue analytics"/>
         <p className="mb-4 text-xs leading-5 text-slate-500">Merchant sales payments and Vendora subscription billing are separate. Merchant payment figures below exclude unpaid customer orders; subscription income, MRR and receivables are reported in the dedicated platform billing section.</p>
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
@@ -168,8 +169,7 @@ export default async function AdminPage() {
         {!revenueHistoryResult.error&&(revenueHistoryResult.data??[]).length===0&&<p className="mt-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">No paid payment records in the selected period. This is zero collected revenue, not missing sales data.</p>}
       </section>
       {errors.length > 0 && <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Some platform data could not be loaded. Check that all database migrations have been applied and that the related tables exist.</div>}
-      <nav aria-label="Admin sections" className="sticky top-0 z-20 mt-5 flex flex-nowrap gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 p-2 text-xs font-semibold shadow-sm backdrop-blur sm:mt-8 sm:flex-wrap sm:gap-2 sm:p-3 sm:text-sm">{[["#revenue","Revenue"],["#platform-operations","Platform operations"],["#store-management","Store controls"],["#customer-complaints","Complaints"],["#subscription-finance","Subscription finance"],["#marketplace-moderation","Marketplace moderation"],["#users","Users"],["#merchants","Merchants"],["#stores","Stores"],["#orders","Orders"],["#subscriptions","Subscriptions"],["#payments","Payments"],["#ai-activity","AI activity"],["/admin/verifications","Business verification"]].map(([href,label]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">{label}</a>)}</nav>
-
+      <AdminSectionShell>
       <AdminPlatformOperations/>
       <AdminStoreManagement initialStores={(storesResult.data ?? []).map(store => ({ id: store.id, owner_id: store.owner_id, name: store.name, slug: store.slug, status: store.status, created_at: store.created_at }))} ownerEmails={Object.fromEntries(userEmails)}/>
       <AdminComplaints initialComplaints={adminComplaints}/>
@@ -230,6 +230,7 @@ export default async function AdminPage() {
           #ai-activity .admin-data-table td:nth-child(1):before{content:"Merchant"}#ai-activity .admin-data-table td:nth-child(2):before{content:"Prompt"}#ai-activity .admin-data-table td:nth-child(3):before{content:"Status"}#ai-activity .admin-data-table td:nth-child(4):before{content:"Date"}
         }
       `}</style>
+      </AdminSectionShell>
       <footer className="py-8 text-center text-xs text-slate-400">Vendora platform administration · Restricted access</footer>
     </div>
   </main>;

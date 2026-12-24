@@ -97,7 +97,7 @@ function DashboardPreview() {
 export default async function Home() {
   const supabase = await createClient();
   const { data: registeredVendors } = await supabase.from("stores")
-    .select("id,name,slug,logo_url")
+    .select("id,name,slug,logo_url,category")
     .eq("status","published")
     .order("name",{ascending:true});
   return <main className="min-h-screen overflow-hidden bg-[#ffffff] text-[#071746]">
@@ -133,14 +133,20 @@ export default async function Home() {
           <h2 id="registered-vendors-heading" className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">Explore stores on Vendora.</h2>
           <p className="mt-2 text-sm leading-6 text-[#68758d]">Browse businesses that have published their Vendora storefronts.</p>
         </div>
+        <form action="/vendors" method="get" className="mx-auto mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
+          <label htmlFor="vendor-search" className="sr-only">Search vendor name</label>
+          <input id="vendor-search" name="q" type="search" placeholder="Search vendor name…" className="min-w-0 flex-1 rounded-xl border border-[#dce3f0] bg-white px-4 py-3 text-sm shadow-sm"/>
+          <button type="submit" className="rounded-xl bg-[#0755e8] px-5 py-3 text-sm font-black text-white transition hover:bg-blue-700">Search vendors</button>
+        </form>
         {registeredVendors?.length ? <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {registeredVendors.map(vendor => <Link key={vendor.id} href={"/shop/"+vendor.slug} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#e8edf6] bg-[#ffffff] p-3 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:p-4">
+          {registeredVendors.slice(0,20).map(vendor => <Link key={vendor.id} href={"/shop/"+vendor.slug} className="group flex min-w-0 items-center gap-3 rounded-2xl border border-[#e8edf6] bg-[#ffffff] p-3 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:p-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#e8edf6] bg-white">
               {vendor.logo_url ? <Image src={vendor.logo_url} alt={vendor.name+" logo"} width={48} height={48} unoptimized className="h-full w-full object-contain p-1"/> : <span className="text-lg font-black text-[#0755e8]">{vendor.name.slice(0,1).toUpperCase()}</span>}
             </span>
             <span className="min-w-0"><span className="block truncate text-sm font-black text-[#071746] group-hover:text-[#0755e8]">{vendor.name}</span><span className="mt-1 block text-[10px] font-semibold text-[#748099]">Visit store ↗</span></span>
           </Link>)}
         </div> : <p className="mt-8 rounded-2xl border border-dashed border-[#dce3f0] p-6 text-center text-sm text-[#748099]">Published Vendora stores will appear here.</p>}
+        {(registeredVendors?.length ?? 0) > 20 && <div className="mt-7 text-center"><Link href="/vendors" className="inline-flex items-center justify-center rounded-xl border-2 border-[#0755e8] px-6 py-3 text-sm font-black text-[#0755e8] transition hover:bg-blue-50">Show more vendors <ArrowRight className="ml-2" size={16}/></Link></div>}
       </div>
     </section>
 
