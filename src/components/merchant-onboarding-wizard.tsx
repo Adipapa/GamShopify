@@ -46,7 +46,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "loquacious-jalebi-c4b90c.netlify.app";
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
 
   async function saveProgress(nextStep: number, complete = false) {
     setBusy(true); setError(""); setNotice("");
