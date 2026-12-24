@@ -28,8 +28,8 @@ export function AdminSectionShell({ children }: { children: ReactNode }) {
     }
   }, [active]);
 
-  return <div className="mt-6 grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)]">
-    <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-4">
+  return <div className="mt-6 grid w-full grid-cols-1 gap-4">
+    <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:fixed lg:left-0 lg:top-[76px] lg:z-30 lg:h-[calc(100vh-76px)] lg:w-[260px] lg:overflow-y-auto lg:rounded-none lg:border-l-0 lg:border-b-0 lg:border-t-0">
       <p className="px-3 pb-2 text-[10px] font-black uppercase tracking-[.16em] text-slate-400">Workspace</p>
       <nav aria-label="Admin sections" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
         {sections.map(section => <button key={section.id} type="button" onClick={() => setActive(section.id)} aria-current={active === section.id ? "page" : undefined}
