@@ -50,7 +50,7 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   // The database serializes reservations per order. A new key is created only
   // after the preceding provider attempt is confirmed failed. Pending or
   // ambiguous attempts are always resumed with their original key.
-  const { data: reservation, error: reserveError } = await admin.rpc("reserve_vendor_payout_attempt", {
+  const { data: reservationResult, error: reserveError } = await admin.rpc("reserve_vendor_payout_attempt", {
     p_order_id: order.id,
     p_owner_id: order.owner_id,
     p_store_id: order.store_id,
@@ -58,7 +58,15 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     p_currency: currency,
     p_network: network,
     p_account_number_last4: accountLast4
-  }).maybeSingle();
+  });
+  const reservation = (Array.isArray(reservationResult) ? reservationResult[0] : reservationResult) as {
+    payout_id: string;
+    attempt_id: string;
+    attempt_number: number;
+    idempotency_key: string;
+    payout_status: string;
+    should_send: boolean;
+  } | null;
 
   if (reserveError || !reservation) {
     console.error("[vendor-payout] could not reserve transfer attempt", reserveError);
