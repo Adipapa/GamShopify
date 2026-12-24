@@ -20,7 +20,7 @@ export default async function DashboardPage(){
   supabase.from("stores").select("id,name,slug,status,currency,setup_completed_at").eq("owner_id",user.id).maybeSingle(),
   supabase.from("products").select("*",{count:"exact",head:true}).eq("owner_id",user.id),
   supabase.from("orders").select("*",{count:"exact",head:true}).eq("owner_id",user.id),
-  supabase.from("orders").select("id,order_number,customer_name,total,currency,status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(6),
+  supabase.from("orders").select("id,order_number,customer_name,total,currency,status,payment_status,created_at").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(6),
   supabase.from("orders").select("*",{count:"exact",head:true}).eq("owner_id",user.id).in("status",["pending","confirmed","processing","ready","out_for_delivery"]),
   supabase.from("orders").select("total,currency,status,payment_status").eq("owner_id",user.id)
  ]);
@@ -100,7 +100,7 @@ export default async function DashboardPage(){
      {recentOrders?.length?<div className="mt-4 divide-y divide-slate-100">
       {recentOrders.map(order=><div key={order.id} className="flex min-w-0 flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
        <div className="min-w-0"><p className="truncate text-sm font-bold">{order.order_number}</p><p className="mt-1 truncate text-xs text-slate-500">{order.customer_name} <span className="px-1 text-slate-300">·</span>{new Date(order.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</p></div>
-       <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-sm font-bold tabular-nums">{formatMoney(Number(order.total),order.currency)}</span><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${order.status==="completed"?"bg-emerald-50 text-emerald-700":order.status==="cancelled"?"bg-rose-50 text-rose-700":order.status==="out_for_delivery"?"bg-violet-50 text-violet-700":"bg-amber-50 text-amber-700"}`}>{order.status.replaceAll("_"," ")}</span></div>
+       <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end"><span className="text-sm font-bold tabular-nums">{formatMoney(Number(order.total),order.currency)}</span><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${order.status==="completed"?"bg-emerald-50 text-emerald-700":order.status==="cancelled"?"bg-rose-50 text-rose-700":order.status==="out_for_delivery"?"bg-violet-50 text-violet-700":"bg-amber-50 text-amber-700"}`}>{order.status==="pending"?"New order":order.status.replaceAll("_"," ")}</span><span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-bold ${order.payment_status==="paid"?"bg-emerald-50 text-emerald-700":"bg-slate-100 text-slate-600"}`}>Payment: {order.payment_status==="paid"?"Paid":"Unpaid"}</span></div>
       </div>)}
      </div>:<div className="mt-5 rounded-xl border border-dashed border-slate-200 px-4 py-9 text-center"><ShoppingBag size={24} className="mx-auto text-slate-300"/><p className="mt-3 text-sm font-bold">No orders yet</p><p className="mt-1 text-xs text-slate-500">New customer orders will appear here.</p></div>}
     </section>

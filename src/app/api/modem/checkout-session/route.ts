@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {env} from "@/lib/env";
+import {calculateVendoraCommission,VENDORA_COMMISSION_BPS} from "@/lib/commission";
 
 const schema=z.object({
  storeId:z.string().uuid(),
@@ -53,7 +54,7 @@ export async function POST(request:Request){
   const {data:connection}=await db.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("provider","modem_pay").maybeSingle();
   const payout=(connection?.metadata??{}) as Record<string,unknown>;
   if(connection?.status!=="connected"||typeof payout.payout_account_number!=="string"||!payout.payout_account_number||typeof payout.settlement_network_code!=="string")return NextResponse.json({error:"This store has not completed its online payment setup. Please contact the store."},{status:409});
-  const onlineTransactionFee=Math.round(subtotal*0.0175*100)/100;
+  const onlineTransactionFee=calculateVendoraCommission(subtotal);
   const total=Math.round((subtotal+deliveryFee+onlineTransactionFee)*100)/100;
   if(total<=0)return NextResponse.json({error:"The checkout total must be greater than zero."},{status:400});
   const sessionId=randomUUID();
@@ -64,7 +65,7 @@ export async function POST(request:Request){
   const returnUrl=appUrl+"/shop/"+encodeURIComponent(store.slug)+"/checkout/return?session="+sessionId;
   const callbackUrl=appUrl+"/api/modem/webhook";
   const cancelUrl=returnUrl+"&payment=cancelled";
-  const response=await fetch(env.MODEMPAY_API_BASE_URL+"/payments",{method:"POST",headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({data:{amount:total,currency:store.currency||"GMD",customer_name:input.customerName,customer_phone:input.customerPhone,return_url:returnUrl,cancel_url:cancelUrl,callback_url:callbackUrl,external_reference:"VS-"+sessionId,metadata:{checkout_session_id:sessionId,store_id:store.id,vendora_commission_bps:175},from_sdk:false}}),cache:"no-store"});
+  const response=await fetch(env.MODEMPAY_API_BASE_URL+"/payments",{method:"POST",headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({data:{amount:total,currency:store.currency||"GMD",customer_name:input.customerName,customer_phone:input.customerPhone,return_url:returnUrl,cancel_url:cancelUrl,callback_url:callbackUrl,external_reference:"VS-"+sessionId,metadata:{checkout_session_id:sessionId,store_id:store.id,vendora_commission_bps:VENDORA_COMMISSION_BPS},from_sdk:false}}),cache:"no-store"});
   const result=await response.json().catch(()=>({}));
   const intent=result?.data??result;
   if(!response.ok||!intent?.payment_intent_id||!intent?.payment_link){
