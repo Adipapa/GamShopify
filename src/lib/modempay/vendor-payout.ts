@@ -7,7 +7,7 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   if (!env.MODEMPAY_SECRET_KEY) return { status: "not_configured" };
   const admin = createAdminClient();
   const { data: order, error: orderError } = await admin.from("orders")
-    .select("id,owner_id,store_id,status,payment_status,subtotal,delivery_fee,total,currency")
+    .select("id,owner_id,store_id,status,payment_status,subtotal,delivery_fee,online_transaction_fee,commission_payer,total,currency")
     .eq("id", orderId).maybeSingle();
   if (orderError || !order) return { status: "order_not_found" };
   if (order.status !== "completed" || order.payment_status !== "paid") return { status: "not_eligible" };
@@ -32,7 +32,8 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   // Modem Pay rounds GMD payment amounts up to the next dalasi; the rounding
   // remainder belongs to the merchant and is included in the vendor payout.
   const roundingRemainder = Math.max(0, Number(settledPayment?.amount || order.total) - Number(order.total || 0));
-  const amount = Math.round((Number(order.subtotal) + Number(order.delivery_fee || 0) + roundingRemainder) * 100) / 100;
+  const vendorCommission = order.commission_payer === "vendor" ? Number(order.online_transaction_fee || 0) : 0;
+  const amount = Math.max(0, Math.round((Number(order.subtotal) + Number(order.delivery_fee || 0) + roundingRemainder - vendorCommission) * 100) / 100);
   const currency = order.currency || "GMD";
   const accountLast4 = accountNumber.slice(-4);
 
