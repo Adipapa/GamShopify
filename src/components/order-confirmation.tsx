@@ -6,7 +6,7 @@ import {CheckCircle2,ArrowRight,Copy,Loader2,Download,Share2} from "lucide-react
 import {ReviewForm} from "@/components/review-form";
 
 type Item={product_id:string|null;product_name:string;quantity:number;unit_price:number;line_total:number};
-type Order={id:string;order_number:string;customer_name:string;status:string;payment_status:string;fulfillment_method:string;subtotal:number;delivery_fee:number;online_transaction_fee:number;total:number;currency:string;created_at:string;items:Item[]};
+type Order={id:string;order_number:string;customer_name:string;status:string;payment_status:string;fulfillment_method:string;subtotal:number;delivery_fee:number;online_transaction_fee:number;commission_payer?:string;total:number;currency:string;created_at:string;items:Item[]};
 type ComplaintMessage={id:string;sender_role:"merchant"|"admin";body:string;created_at:string};
 type Complaint={id:string;category:string;status:string;admin_resolution:string|null;created_at:string;updated_at:string;messages:ComplaintMessage[]};
 type Data={order:Order;store:{name:string;slug:string;logo_url:string|null;theme:unknown}|null;complaint:Complaint|null};
@@ -138,7 +138,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <div className="mt-2 space-y-1.5 border-t border-slate-200 pt-3 text-xs">
      <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span>{money(Number(order.subtotal))}</span></div>
      <div className="flex justify-between"><span className="text-slate-500">Delivery</span><span>{money(Number(order.delivery_fee))}</span></div>
-     {Number(order.online_transaction_fee)>0&&<div className="flex justify-between"><span className="text-slate-500">Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
+     {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div className="flex justify-between"><span className="text-slate-500">Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
      <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black"><span>Total</span><span>{money(Number(order.total))}</span></div>
     </div>
     <div className="mt-3 grid grid-cols-2 gap-2">
@@ -176,7 +176,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
    <div style={{borderTop:"2px solid "+primary,paddingTop:"18px"}}>
     <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Subtotal</span><span>{money(Number(order.subtotal))}</span></div>
     <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Delivery</span><span>{money(Number(order.delivery_fee))}</span></div>
-    {Number(order.online_transaction_fee)>0&&<div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
+    {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #e2e8f0",marginTop:"10px",paddingTop:"14px"}}><div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div><div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div></div>
    </div>
    <div style={{marginTop:"30px",paddingTop:"18px",borderTop:"1px solid #e2e8f0",textAlign:"center",fontSize:"12px",color:"#64748b"}}>Thank you for shopping with {store?.name||"us"}. Powered by Vendora.</div>
