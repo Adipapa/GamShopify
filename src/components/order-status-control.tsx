@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {Check,ChevronRight,Loader2,X} from "lucide-react";
 
@@ -13,6 +13,7 @@ export function OrderStatusControl({orderId,initial,paymentStatus,fulfillmentMet
   const [error,setError]=useState("");
   const [showCancel,setShowCancel]=useState(false);
   const [reason,setReason]=useState("");
+  useEffect(()=>{setStatus(initial);},[initial]);
   const isPickup=fulfillmentMethod==="pickup";
   const isPaid=String(paymentStatus??"").trim().toLowerCase()==="paid";
   const next=status==="pending"?"confirmed":status==="confirmed"?"processing":status==="processing"?"ready":status==="ready"&&!isPickup?"out_for_delivery":status==="ready"&&isPickup?"completed":status==="out_for_delivery"?"completed":null;
