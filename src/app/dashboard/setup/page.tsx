@@ -51,8 +51,26 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     merchant = createdMerchant;
   }
 
-  const { data: deliveryZones } = await supabase.from("delivery_zones")
+  let { data: deliveryZones } = await supabase.from("delivery_zones")
     .select("id,name,charge,is_active").eq("store_id", store.id).eq("owner_id", user.id).order("name");
+
+  // New stores inherit the Gambian location catalogue only; no other store settings or prices.
+  if (!deliveryZones?.length) {
+    const { data: catalogueStore } = await supabase.from("stores")
+      .select("id").eq("slug", "autovybegambia").maybeSingle();
+    if (catalogueStore && catalogueStore.id !== store.id) {
+      const { data: catalogueZones } = await supabase.from("delivery_zones")
+        .select("name").eq("store_id", catalogueStore.id).order("name");
+      if (catalogueZones?.length) {
+        await supabase.from("delivery_zones").insert(catalogueZones.map(zone => ({
+          owner_id: user.id, store_id: store.id, name: zone.name, charge: 0, is_active: false
+        })));
+        const refreshed = await supabase.from("delivery_zones")
+          .select("id,name,charge,is_active").eq("store_id", store.id).eq("owner_id", user.id).order("name");
+        deliveryZones = refreshed.data ?? [];
+      }
+    }
+  }
 
   const { count: productCount } = await supabase.from("products")
     .select("*", { count: "exact", head: true }).eq("owner_id", user.id);
