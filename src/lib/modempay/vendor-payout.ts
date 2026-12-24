@@ -6,10 +6,10 @@ type PayoutResult = { status: string; message?: string };
 export async function dispatchVendorPayout(orderId: string): Promise<PayoutResult> {
   if (!env.MODEMPAY_SECRET_KEY) return { status: "not_configured" };
   const admin = createAdminClient();
-  const { data: order } = await admin.from("orders")
+  const { data: order, error: orderError } = await admin.from("orders")
     .select("id,owner_id,store_id,status,payment_status,subtotal,delivery_fee,total,currency")
     .eq("id", orderId).maybeSingle();
-  if (!order) return { status: "order_not_found" };
+  if (orderError || !order) return { status: "order_not_found" };
   if (order.status !== "completed" || order.payment_status !== "paid") return { status: "not_eligible" };
 
   const { data: connection } = await admin.from("payment_connections")
@@ -29,97 +29,136 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     .eq("provider", "modem_pay")
     .eq("status", "paid")
     .maybeSingle();
-  // Modem Pay rounds GMD payment amounts up to the next dalasi; that fraction
-  // belongs to the merchant's item amount and is included in the vendor payout.
+  // Modem Pay rounds GMD payment amounts up to the next dalasi; the rounding
+  // remainder belongs to the merchant and is included in the vendor payout.
   const roundingRemainder = Math.max(0, Number(settledPayment?.amount || order.total) - Number(order.total || 0));
   const amount = Math.round((Number(order.subtotal) + Number(order.delivery_fee || 0) + roundingRemainder) * 100) / 100;
-  const idempotencyKey = "vendora-order-" + order.id;
-  const payoutBase = {
-    order_id: order.id,
-    owner_id: order.owner_id,
-    store_id: order.store_id,
-    amount,
-    currency: order.currency || "GMD",
-    network,
-    account_number_last4: accountNumber.slice(-4),
-    idempotency_key: idempotencyKey
-  };
+  const currency = order.currency || "GMD";
+  const accountLast4 = accountNumber.slice(-4);
 
   if (amount < 10) {
-    const { error } = await admin.from("vendor_payouts").insert({ ...payoutBase, status: "held_minimum", error_message: "Below Modem Pay's GMD 10 minimum. This amount requires accumulation or manual handling." });
+    const { error } = await admin.from("vendor_payouts").insert({
+      order_id: order.id, owner_id: order.owner_id, store_id: order.store_id,
+      amount, currency, network, account_number_last4: accountLast4,
+      idempotency_key: "vendora-order-" + order.id, status: "held_minimum",
+      error_message: "Below Modem Pay's GMD 10 minimum. This amount requires accumulation or manual handling."
+    });
     if (error && error.code !== "23505") console.error("[vendor-payout] could not record below-minimum payout", error);
     return { status: "held_minimum" };
   }
 
-  const { data: payout, error: insertError } = await admin.from("vendor_payouts")
-    .insert({ ...payoutBase, status: "initiating" }).select("id").single();
-  if (insertError) {
-    if (insertError.code === "23505") {
-      const { data: existing } = await admin.from("vendor_payouts").select("status").eq("order_id", order.id).maybeSingle();
-      return { status: existing?.status || "already_recorded" };
-    }
-    console.error("[vendor-payout] could not reserve payout", insertError);
-    return { status: "record_failed", message: insertError.message };
-  }
-
-  const response = await fetch(env.MODEMPAY_API_BASE_URL + "/transfers", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY,
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey
-    },
-    body: JSON.stringify({
-      amount,
-      currency: order.currency || "GMD",
-      network,
-      account_number: accountNumber,
-      beneficiary_name: beneficiaryName,
-      narration: "Vendora order " + order.id,
-      external_reference: idempotencyKey,
-      metadata: { order_id: order.id, store_id: order.store_id, owner_id: order.owner_id }
-    }),
-    cache: "no-store"
+  // The database serializes reservations per order. A new key is created only
+  // after the preceding provider attempt is confirmed failed. Pending or
+  // ambiguous attempts are always resumed with their original key.
+  const { data: reservationResult, error: reserveError } = await admin.rpc("reserve_vendor_payout_attempt", {
+    p_order_id: order.id,
+    p_owner_id: order.owner_id,
+    p_store_id: order.store_id,
+    p_amount: amount,
+    p_currency: currency,
+    p_network: network,
+    p_account_number_last4: accountLast4
   });
+  const reservation = (Array.isArray(reservationResult) ? reservationResult[0] : reservationResult) as {
+    payout_id: string;
+    attempt_id: string;
+    attempt_number: number;
+    idempotency_key: string;
+    payout_status: string;
+    should_send: boolean;
+  } | null;
 
-  const body = await response.json().catch(() => ({}));
-  const transfer = body?.data ?? body;
-  const providerStatus = typeof transfer?.status === "string" ? transfer.status : "";
-  const mappedStatus = providerStatus === "completed" ? "completed"
-    : providerStatus === "pending" ? "pending"
-    : providerStatus === "pending_review" ? "pending_review"
-    : providerStatus === "queued" ? "queued"
-    : providerStatus === "failed" || providerStatus === "cancelled" ? "failed"
-    : response.ok ? "pending" : "failed";
+  if (reserveError || !reservation) {
+    console.error("[vendor-payout] could not reserve transfer attempt", reserveError);
+    return { status: "reservation_failed", message: reserveError?.message };
+  }
+  if (!reservation.should_send) return { status: reservation.payout_status || "already_recorded" };
 
-  // A timeout or 5xx may be ambiguous. Keep the reservation in 'initiating';
-  // retrying with the same Idempotency-Key is safe, but never issue a fresh key.
-  if (!response.ok && response.status >= 500) {
+  const externalReference = "vendora-" + order.id.replaceAll("-", "") + "-a" + reservation.attempt_number;
+  let response: Response;
+  let body: any;
+  try {
+    response = await fetch(env.MODEMPAY_API_BASE_URL + "/transfers", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY,
+        "Content-Type": "application/json",
+        "Idempotency-Key": reservation.idempotency_key
+      },
+      body: JSON.stringify({
+        amount,
+        currency,
+        network,
+        account_number: accountNumber,
+        beneficiary_name: beneficiaryName,
+        narration: "Vendora order " + order.id,
+        external_reference: externalReference,
+        metadata: { order_id: order.id, store_id: order.store_id, owner_id: order.owner_id, payout_attempt_id: reservation.attempt_id }
+      }),
+      cache: "no-store"
+    });
+    body = await response.json().catch(() => ({}));
+  } catch (error) {
+    // Network failure is ambiguous. Leave the attempt initiating so a later
+    // retry resumes the exact same Modem Pay idempotency key.
+    const message = error instanceof Error ? error.message : "Network response was inconclusive.";
+    await admin.from("vendor_payout_attempts").update({
+      error_message: message, updated_at: new Date().toISOString()
+    }).eq("id", reservation.attempt_id);
     await admin.from("vendor_payouts").update({
-      error_message: "Modem Pay response was inconclusive; reconcile using the same idempotency key.",
-      provider_payload: body,
+      error_message: "Modem Pay response was inconclusive; retry with the same idempotency key.",
       updated_at: new Date().toISOString()
-    }).eq("id", payout.id);
+    }).eq("id", reservation.payout_id);
     return { status: "initiating", message: "Provider response is inconclusive." };
   }
 
-  const { error: updateError } = await admin.from("vendor_payouts").update({
+  const transfer = body?.data ?? body;
+  const providerStatus = typeof transfer?.status === "string" ? transfer.status : "";
+  const providerReference = typeof transfer?.id === "string" ? transfer.id
+    : typeof transfer?.transfer_reference === "string" ? transfer.transfer_reference : null;
+  const noTransfer503 = response.status === 503 && body?.code === "TRANSFER_NOT_PROCESSED";
+  const ambiguousServerError = !response.ok && response.status >= 500 && !noTransfer503;
+  const confirmedNoTransfer = !response.ok && !ambiguousServerError && !providerReference;
+  const mappedStatus = ambiguousServerError || noTransfer503 ? "initiating"
+    : providerStatus === "completed" ? "completed"
+    : providerStatus === "pending" ? "pending"
+    : providerStatus === "pending_review" ? "pending_review"
+    : providerStatus === "queued" ? "queued"
+    : providerStatus === "failed" || providerStatus === "cancelled" || confirmedNoTransfer ? "failed"
+    : response.ok ? "pending" : "initiating";
+  const message = body?.message || transfer?.failure_reason || (mappedStatus === "failed" ? "Modem Pay confirmed that this transfer was not sent." : null);
+  const now = new Date().toISOString();
+  const completedAt = mappedStatus === "completed" ? (typeof transfer?.updatedAt === "string" ? transfer.updatedAt : now) : null;
+
+  const attemptUpdate = await admin.from("vendor_payout_attempts").update({
     status: mappedStatus,
-    provider_reference: typeof transfer?.id === "string" ? transfer.id : null,
+    provider_reference: providerReference,
     provider_payload: body,
-    error_message: response.ok ? null : (body?.message || "Modem Pay rejected the payout."),
-    paid_at: mappedStatus === "completed" ? new Date().toISOString() : null,
-    updated_at: new Date().toISOString()
-  }).eq("id", payout.id);
-  if (updateError) console.error("[vendor-payout] payout response could not be saved", updateError);
+    error_message: mappedStatus === "failed" ? message : (mappedStatus === "initiating" ? "Provider response is inconclusive; resume with the same idempotency key." : null),
+    completed_at: completedAt,
+    updated_at: now
+  }).eq("id", reservation.attempt_id);
+  const payoutUpdate = await admin.from("vendor_payouts").update({
+    status: mappedStatus,
+    provider_reference: providerReference,
+    provider_payload: body,
+    error_message: mappedStatus === "failed" ? message : (mappedStatus === "initiating" ? "Provider response is inconclusive; resume with the same idempotency key." : null),
+    paid_at: completedAt,
+    updated_at: now
+  }).eq("id", reservation.payout_id);
+  if (attemptUpdate.error || payoutUpdate.error) {
+    console.error("[vendor-payout] provider response could not be saved", attemptUpdate.error || payoutUpdate.error);
+    return { status: "initiating", message: "Transfer result received but could not be fully saved; reconcile before retrying." };
+  }
+
   if (mappedStatus === "completed" || mappedStatus === "failed") {
     const settlementUpdate = mappedStatus === "completed"
-      ? { settlement_status: "reconciled", provider_settlement_reference: typeof transfer?.id === "string" ? transfer.id : null, settlement_note: null, settlement_at: new Date().toISOString() }
-      : { settlement_status: "exception", provider_settlement_reference: typeof transfer?.id === "string" ? transfer.id : null, settlement_note: body?.message || "Modem Pay reported a failed vendor transfer.", settlement_at: null };
+      ? { settlement_status: "reconciled", provider_settlement_reference: providerReference, settlement_note: null, settlement_at: now }
+      : { settlement_status: "exception", provider_settlement_reference: providerReference, settlement_note: message || "Modem Pay reported a failed vendor transfer.", settlement_at: null };
     const { error: paymentUpdateError } = await admin.from("payments").update(settlementUpdate)
       .eq("order_id", order.id).eq("provider", "modem_pay").eq("status", "paid");
     if (paymentUpdateError) console.error("[vendor-payout] automatic allocation reconciliation failed", paymentUpdateError);
   }
-  if (!response.ok) console.error("[vendor-payout] Modem Pay payout failed", response.status, body);
-  return { status: mappedStatus, ...(!response.ok ? { message: body?.message || "Modem Pay rejected the payout." } : {}) };
+  if (!response.ok || mappedStatus === "failed") console.error("[vendor-payout] Modem Pay payout did not complete", response.status, body);
+  return { status: mappedStatus, ...(message ? { message } : {}) };
 }
