@@ -51,6 +51,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     merchant = createdMerchant;
   }
 
+  const { data: deliveryZones } = await supabase.from("delivery_zones")
+    .select("id,name,charge,is_active").eq("store_id", store.id).eq("owner_id", user.id).order("name");
+
   const { count: productCount } = await supabase.from("products")
     .select("*", { count: "exact", head: true }).eq("owner_id", user.id);
 
@@ -62,7 +65,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </div>
     </header>
     <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
-      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0} initialStep={initialStep}/>
+      <MerchantOnboardingWizard store={store} merchant={merchant} initialProductCount={productCount ?? 0} initialStep={initialStep} initialDeliveryZones={deliveryZones ?? []}/>
     </div>
   </main>;
 }
