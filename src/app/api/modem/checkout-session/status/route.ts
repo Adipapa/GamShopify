@@ -82,9 +82,16 @@ export async function GET(request:Request){
     return orderUrl?NextResponse.json({status:"paid",orderUrl,verifiedBy:"provider"}):NextResponse.json({error:"Payment is confirmed and the order was created, but the receipt is still being prepared."},{status:503});
    }
 
-   if(response.ok&&["failed","cancelled","abandoned"].includes(String(intent?.status))){
-    await db.from("checkout_sessions").update({status:intent.status==="cancelled"?"cancelled":"failed",provider_payload:intent,updated_at:new Date().toISOString()}).eq("id",session.id).eq("status","pending");
-    return NextResponse.json({status:intent.status==="cancelled"?"cancelled":"failed"});
+   const providerStatus=String(intent?.status??"").toLowerCase();
+   if(response.ok&&["failed","cancelled","abandoned","expired","requires_payment_method"].includes(providerStatus)){
+    const failedStatus=providerStatus==="cancelled"?"cancelled":"failed";
+    const rawReason=String(intent?.failure_reason??intent?.last_payment_error?.message??"").trim();
+    const reason=rawReason?rawReason.slice(0,180):"The payment was declined or could not be completed.";
+    const friendlyReason=/insufficient|not enough funds|low balance/i.test(reason)
+     ?"The mobile money account did not have enough funds. Please top up and try again."
+     :reason;
+    await db.from("checkout_sessions").update({status:failedStatus,provider_payload:intent,updated_at:new Date().toISOString()}).eq("id",session.id).eq("status","pending");
+    return NextResponse.json({status:failedStatus,message:providerStatus==="cancelled"?"You cancelled the payment. No order was created.":friendlyReason});
    }
   }catch(error){
    console.error("[modempay] payment status reconciliation unavailable",{sessionId:session.id,message:error instanceof Error?error.message:"Unknown error"});
