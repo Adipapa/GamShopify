@@ -9,7 +9,7 @@ export default async function OrdersPage(){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user)redirect("/login");
   const {data:rows}=await supabase.from("orders")
-    .select("id,order_number,customer_name,customer_phone,delivery_address,fulfillment_method,subtotal,delivery_fee,online_transaction_fee,total,currency,status,payment_status,created_at,cancellation_reason,cancelled_at,reservation_expires_at")
+    .select("id,order_number,customer_name,customer_phone,delivery_address,fulfillment_method,subtotal,delivery_fee,online_transaction_fee,commission_payer,total,currency,status,payment_status,created_at,cancellation_reason,cancelled_at,reservation_expires_at")
     .eq("owner_id",user.id).order("created_at",{ascending:false}).limit(200);
   const orders=rows??[];
   const ids=orders.map(order=>order.id);

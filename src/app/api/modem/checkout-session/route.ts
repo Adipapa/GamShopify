@@ -62,10 +62,11 @@ export async function POST(request:Request){
   const payout=(connection?.metadata??{}) as Record<string,unknown>;
   if(connection?.status!=="connected"||typeof payout.payout_account_number!=="string"||!payout.payout_account_number||typeof payout.settlement_network_code!=="string")return NextResponse.json({error:"This store has not completed its online payment setup. Please contact the store."},{status:409});
   const onlineTransactionFee=calculateVendoraCommission(subtotal);
-  const total=Math.round((subtotal+deliveryFee+onlineTransactionFee)*100)/100;
+  // The customer pays only the product subtotal and delivery. Vendora's commission is deducted from the vendor's proceeds after payment.
+  const total=Math.round((subtotal+deliveryFee)*100)/100;
   if(total<=0)return NextResponse.json({error:"The checkout total must be greater than zero."},{status:400});
   const sessionId=randomUUID();
-  const checkoutData={customerName:input.customerName,customerPhone:input.customerPhone,address:input.address,fulfillmentMethod:input.fulfillmentMethod,deliveryZoneId:input.deliveryZoneId??null,items:input.items};
+  const checkoutData={customerName:input.customerName,customerPhone:input.customerPhone,address:input.address,fulfillmentMethod:input.fulfillmentMethod,deliveryZoneId:input.deliveryZoneId??null,items:input.items,commissionPayer:"vendor"};
   const {error:insertError}=await db.from("checkout_sessions").insert({id:sessionId,owner_id:store.owner_id,store_id:store.id,checkout_data:checkoutData,subtotal,delivery_fee:deliveryFee,online_transaction_fee:onlineTransactionFee,total,currency:store.currency||"GMD"});
   if(insertError){console.error("[checkout] checkout session insert failed",{code:insertError.code,message:insertError.message,details:insertError.details,hint:insertError.hint});throw new Error("Could not prepare secure checkout. Please try again.");}
   const appUrl=env.NEXT_PUBLIC_APP_URL.replace(/\/+$/,"");
