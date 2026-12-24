@@ -27,7 +27,9 @@ export async function GET(request:Request){
  // so a delayed/missed webhook cannot leave a genuinely paid checkout spinning.
  if(session.status==="pending"&&session.provider_reference&&env.MODEMPAY_SECRET_KEY){
   try{
-   const response=await fetch(env.MODEMPAY_API_BASE_URL.replace(/\/+$/,"")+"/payments/"+encodeURIComponent(session.provider_reference),{
+   const modemPayOrigin=new URL(env.MODEMPAY_API_BASE_URL).origin;
+   // Hosted checkout intents are retrieved from the public v1 payment-intent endpoint.
+   const response=await fetch(modemPayOrigin+"/v1/payments/"+encodeURIComponent(session.provider_reference),{
     method:"GET",
     headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY.trim(),"Content-Type":"application/json"},
     cache:"no-store"
@@ -41,6 +43,7 @@ export async function GET(request:Request){
    const metadataSession=metadata.checkout_session_id??metadata.session_id;
    const verified= response.ok
     && intent?.status==="completed"
+    && intent?.test_mode!==true
     && providerId===session.provider_reference
     && Number.isFinite(amount)
     && Math.round(amount*100)===Math.round(Number(session.total)*100)
