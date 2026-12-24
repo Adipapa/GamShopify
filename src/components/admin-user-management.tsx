@@ -15,6 +15,8 @@ export function AdminUserManagement({ initialUsers }: { initialUsers: AdminUser[
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [cleanupBusy, setCleanupBusy] = useState(false);
+  const [cleanupMessage, setCleanupMessage] = useState("");
 
   const filtered = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -29,6 +31,25 @@ export function AdminUserManagement({ initialUsers }: { initialUsers: AdminUser[
       phone: user.phone, accountStatus: user.bannedUntil && new Date(user.bannedUntil).getTime() > Date.now() ? "suspended" : "active"
     });
     setError(""); setMessage("");
+  }
+
+  async function cleanupStores() {
+    const confirmed = window.confirm("This permanently deletes every store except Auto Vybe Gambia and Grind & Focus, and deletes non-admin accounts that own only removed stores. Financial history and admin accounts are protected. Continue?");
+    if (!confirmed) return;
+    const phrase = window.prompt('Type DELETE ALL OTHER STORES to confirm.');
+    if (phrase !== "DELETE ALL OTHER STORES") return;
+    setCleanupBusy(true); setCleanupMessage(""); setError("");
+    try {
+      const response = await fetch("/api/admin/cleanup-stores", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation: phrase })
+      });
+      const body = await response.json();
+      if (!response.ok && response.status !== 207) throw new Error(body.error ?? "Store cleanup failed.");
+      setCleanupMessage(body.message + " Stores deleted: " + body.deletedStores + "; accounts deleted: " + body.deletedUsers + "; protected accounts: " + body.protectedAccounts + "; accounts needing follow-up: " + body.failedAccounts + ".");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Store cleanup failed.");
+    } finally { setCleanupBusy(false); }
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -58,7 +79,7 @@ export function AdminUserManagement({ initialUsers }: { initialUsers: AdminUser[
   return <section id="users" className="mt-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-8 sm:p-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Access control</p><h2 className="mt-1 text-xl font-black">User management</h2><p className="mt-1 text-sm text-slate-500">Edit account details, business profiles and account access.</p></div>
-      <span className="text-sm text-slate-500">{filtered.length} of {users.length} users</span>
+      <div className="flex flex-wrap items-center gap-3"><span className="text-sm text-slate-500">{filtered.length} of {users.length} users</span><button type="button" onClick={cleanupStores} disabled={cleanupBusy} className="rounded-xl border border-rose-300 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:opacity-50">{cleanupBusy ? "Cleaning stores…" : "Keep Auto Vybe & Grind only"}</button></div>
     </div>
     <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by name, email, business or phone…" className="mt-5 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-600" />
     <div className="mt-4 overflow-x-auto">
@@ -97,5 +118,6 @@ export function AdminUserManagement({ initialUsers }: { initialUsers: AdminUser[
       </form>
     </div>}
     {message && <p role="status" className="mt-4 text-sm text-emerald-700">{message}</p>}
+    {cleanupMessage && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{cleanupMessage}</p>}
   </section>;
 }
