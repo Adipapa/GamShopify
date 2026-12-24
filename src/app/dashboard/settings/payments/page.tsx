@@ -38,7 +38,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
         <div className="mt-6 rounded-xl border border-[#dce7ff] bg-[#f5f8ff] p-4">
           <p className="text-xs font-bold uppercase tracking-wider text-[#60708d]">Vendora Commission</p>
           <p className="mt-1 text-2xl font-black text-[#10234f]" >1.75%</p>
-          <p className="mt-1 text-xs leading-5 text-[#60708d]">The customer pays this 1.75% commission on the product subtotal. Delivery is charged separately. Vendora retains the 1.75% commission; the vendor's order proceeds are paid to the wallet below after the order is marked completed.</p>
+          <p className="mt-1 text-xs leading-5 text-[#60708d]">The vendor pays Vendora's 1.75% commission on the product subtotal. Customers pay the product subtotal and delivery fee only. Vendora deducts its commission from the vendor's proceeds, and the remaining proceeds plus the full delivery fee are paid to the wallet below after the order is marked completed.</p>
         </div>
         <div className="mt-5 space-y-2 text-sm text-[#52617b]">
           <p>✓ Customers pay through Vendora's central Modem Pay account.</p>
