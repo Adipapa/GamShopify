@@ -58,9 +58,10 @@ export async function POST(request: Request) {
   }
 
   const platformFormat = Boolean(event.type && event.data);
-  const eventName = platformFormat
+  const rawEventName = platformFormat
     ? ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[event.type!] || event.type!
     : event.event;
+  const eventName = ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[String(rawEventName)] || rawEventName;
   const payload = platformFormat ? event.data : event.payload;
   if (!payload || !eventName) return NextResponse.json({ received: true, ignored: true });
 
