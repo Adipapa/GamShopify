@@ -62,8 +62,9 @@ export async function POST(request:Request){
   if(insertError){console.error("[checkout] checkout session insert failed",{code:insertError.code,message:insertError.message,details:insertError.details,hint:insertError.hint});throw new Error("Could not prepare secure checkout. Please try again.");}
   const appUrl=env.NEXT_PUBLIC_APP_URL.replace(/\/+$/,"");
   const returnUrl=appUrl+"/shop/"+encodeURIComponent(store.slug)+"/checkout/return?session="+sessionId;
+  const callbackUrl=appUrl+"/api/modem/webhook";
   const cancelUrl=returnUrl+"&payment=cancelled";
-  const response=await fetch(env.MODEMPAY_API_BASE_URL+"/payments",{method:"POST",headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({data:{amount:total,currency:store.currency||"GMD",customer_name:input.customerName,customer_phone:input.customerPhone,return_url:returnUrl,cancel_url:cancelUrl,external_reference:"VS-"+sessionId,metadata:{checkout_session_id:sessionId,store_id:store.id,vendora_commission_bps:175},from_sdk:false}}),cache:"no-store"});
+  const response=await fetch(env.MODEMPAY_API_BASE_URL+"/payments",{method:"POST",headers:{Authorization:"Bearer "+env.MODEMPAY_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({data:{amount:total,currency:store.currency||"GMD",customer_name:input.customerName,customer_phone:input.customerPhone,return_url:returnUrl,cancel_url:cancelUrl,callback_url:callbackUrl,external_reference:"VS-"+sessionId,metadata:{checkout_session_id:sessionId,store_id:store.id,vendora_commission_bps:175},from_sdk:false}}),cache:"no-store"});
   const result=await response.json().catch(()=>({}));
   const intent=result?.data??result;
   if(!response.ok||!intent?.payment_intent_id||!intent?.payment_link){
