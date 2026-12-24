@@ -15,6 +15,14 @@ function hasProductOptions(attributes: unknown) {
   return (Array.isArray(options.sizes) && options.sizes.length > 0) || (Array.isArray(options.colors) && options.colors.length > 0);
 }
 
+function readableOn(color: string) {
+  const hex = color.trim().replace("#", "");
+  if (!/^(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)) return "#ffffff";
+  const full = hex.length === 3 ? hex.split("").map(char => char + char).join("") : hex;
+  const channels = [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16) / 255).map(value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4));
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.42 ? "#111827" : "#ffffff";
+}
+
 export function Storefront({ store, products, productRatings = {}, editorMode = false, isOwner = false, selectedSection, onSelectSection, trustedSeller = false, page = "home" }: {
   store: Store; products: Product[]; productRatings?: Record<string,ProductRating>; editorMode?: boolean; isOwner?: boolean; selectedSection?: string; onSelectSection?: (section: string) => void; trustedSeller?: boolean; page?: "home" | "products" | "about";
 }) {
@@ -34,6 +42,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const requestedTemplate = theme.template ?? "lifestyle";
   const template = legacyTemplates[requestedTemplate] ?? (["impact","clean-commerce","lifestyle","electric"].includes(requestedTemplate) ? requestedTemplate : "lifestyle");
   const primary = theme.primaryColor || (template === "electric" ? "#000000" : "#0755e8"); const accent = theme.accentColor || (template === "electric" ? "#000000" : "#ff9f1c"); const background = theme.backgroundColor || "#FFFFFF";
+  const footerText = readableOn(primary); const footerMuted = footerText === "#ffffff" ? "text-white/80" : "text-slate-700"; const footerSubtle = footerText === "#ffffff" ? "text-white/65" : "text-slate-600";
   const isMinimal = template === "clean-commerce"; const isClassic = template === "atelier"; const isBold = template === "impact"; const isModern = template === "lifestyle"; const isElectric = template === "electric"; const isMosaic = template === "mosaic";
   const templateLabel = isModern ? "LIFESTYLE COLLECTION" : isMinimal ? "CLEAN COMMERCE" : isClassic ? "THE ATELIER EDIT" : isElectric ? "THE ELECTRIC EDIT" : isMosaic ? "THE MOSAIC COLLECTION" : "THE IMPACT DROP";
   const content = (store.content && typeof store.content === "object" ? store.content : {}) as StoreContent;
@@ -141,7 +150,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{(section.items && Array.isArray(section.items) ? section.items as string[] : ["New arrivals","Best sellers","Everyday essentials"]).slice(0,6).map((label,i)=><a key={label} href="#products" className="flex min-h-28 items-end rounded-2xl p-4 text-base font-black text-white shadow-sm transition hover:-translate-y-1 sm:min-h-36 sm:p-5 sm:text-lg" style={{background:"linear-gradient(135deg, "+(i%2?accent:primary)+", #0f172a)"}}>{label}</a>)}</div>
         </div> : ["hot_sales","featured_products"].includes(section.type) ? <div>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.2em]" style={{color:accent}}>{section.type === "hot_sales" ? "Trending now" : "Hand-picked for you"}</p><h2 className="mt-2 text-2xl font-black sm:text-3xl">{section.heading ?? (section.type === "hot_sales" ? "Hot sales" : "Featured products")}</h2><p className="mt-2 text-sm text-slate-500">{section.subheading ?? section.body ?? "Discover products from our store."}</p></div><a href="#products" className="text-sm font-bold" style={{color:primary}}>Shop all →</a></div>
-           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">{sectionProducts.map(product=><article key={product.id} className={`group min-w-0 overflow-hidden bg-white transition hover:-translate-y-1 hover:shadow-lg ${isElectric ? "rounded-2xl border-2" : "rounded-3xl border border-slate-200"}`} style={{borderColor:isElectric ? primary : "#e2e8f0",color:primary}}>
+           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">{sectionProducts.map(product=><article key={product.id} className={`group min-w-0 overflow-hidden bg-white transition hover:-translate-y-1 hover:shadow-lg ${isElectric ? "rounded-2xl border-2" : "rounded-3xl border border-slate-200"}`} style={{borderColor:primary,color:primary}}>
              <div className="relative aspect-square overflow-hidden bg-slate-100">
                <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="block h-full w-full">{product.images?.[0]?<Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.04]"/>:<div className="grid h-full place-items-center text-xs text-slate-400">Product photo</div>}</a>
                {product.stock_quantity<=0&&<span className="absolute left-2 top-2 rounded-md bg-slate-900 px-2 py-1 text-[10px] font-bold text-white">Sold out</span>}
@@ -180,7 +189,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         const inCart = cart[product.id] ?? 0;
         const category = productCategory(product);
         const rating = productRatings[product.id];
-        return <article key={product.id} className={`group min-w-0 overflow-hidden transition duration-300 ${isElectric ? "rounded-2xl border-2" : "rounded-2xl border border-slate-200"} ${isBold ? "bg-[#111] text-white shadow-xl hover:shadow-2xl" : "bg-white shadow-sm hover:-translate-y-1 hover:shadow-lg"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`} style={{borderColor:isElectric ? primary : "#e2e8f0",color:primary}}>
+        return <article key={product.id} className={`group min-w-0 overflow-hidden transition duration-300 rounded-2xl border-2 ${isBold ? "bg-[#111] text-white shadow-xl hover:shadow-2xl" : "bg-white shadow-sm hover:-translate-y-1 hover:shadow-lg"} ${isMosaic && index === 0 ? "col-span-2 sm:col-span-2 lg:col-span-2" : ""}`} style={{borderColor:primary,color:primary}}>
           <div className="relative overflow-hidden" style={isBold?{backgroundColor:background}:undefined}>
             <a href={"/shop/"+store.slug+"/"+product.slug} aria-label={"View "+product.name} className="relative block aspect-square w-full overflow-hidden">
               {product.images?.[0] ? <Image src={product.images[0]} alt={product.name} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center bg-slate-100 text-xs font-semibold uppercase tracking-wider text-slate-400">Image coming soon</div>}
@@ -215,7 +224,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
       <div className="mx-auto max-w-6xl">
         <div className="mb-9 flex flex-col items-center text-center">
           <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-white bg-white shadow-lg ring-1 ring-slate-200 sm:h-32 sm:w-32">
-            {store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={128} height={128} className="h-full w-full rounded-full object-contain p-2" /> : <span className="text-4xl font-black" style={{color:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
+            {store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={128} height={128} className="h-full w-full rounded-full object-contain p-2" /> : <span className="text-4xl font-black" style={{color:readableOn("#ffffff")}}>{store.name.slice(0,1).toUpperCase()}</span>}
           </div>
           <h1 className="mt-5 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{store.name}</h1>
           <p className="mt-1 text-sm font-medium text-slate-500">{store.category || "Online store"}</p>
@@ -315,50 +324,51 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </article>;
       })}</div>
     </section>}
-    {isElectric ? (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-4 py-9 text-slate-300 sm:px-6 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:primary,borderColor:accent}}>
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-10 sm:px-8 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:primary,color:footerText,borderColor:accent,borderTopWidth:3}}>
+      <div className="mx-auto grid max-w-6xl gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_.8fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            {store.logo_url ? <Image src={store.logo_url} alt={store.name+" logo"} width={144} height={52} sizes="144px" className="h-11 w-auto max-w-36 rounded bg-white p-1 object-contain"/> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-black text-white" style={{backgroundColor:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
-            <span className="truncate text-base font-black text-white">{store.name}</span>
+            {store.logo_url ? <Image src={store.logo_url} alt={store.name+" logo"} width={144} height={52} sizes="144px" className="h-11 w-auto max-w-36 rounded-lg border border-slate-200 bg-white p-1 object-contain"/> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-base font-black" style={{color:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
+            <span className="min-w-0 truncate text-base font-bold tracking-tight">{store.name}</span>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">{content.tagline?.trim() || store.description?.trim() || "Discover our collection and shop directly with us."}</p>
+          <p className={"mt-4 max-w-sm text-sm leading-6 "+footerMuted}>{content.tagline?.trim() || store.description?.trim() || "Discover our collection and shop directly with us."}</p>
           {(store.verified_business || store.trusted_seller || trustedSeller) && <div className="mt-4 flex flex-wrap gap-2">
-            {store.verified_business && <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">Verified Business</span>}
-            {(store.trusted_seller || trustedSeller) && <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300">Trusted Seller</span>}
+            {store.verified_business && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">Verified Business</span>}
+            {(store.trusted_seller || trustedSeller) && <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-sky-800">Trusted Seller</span>}
           </div>}
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-[.18em] text-white">Explore</h2>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm text-slate-300">
-            {nav.map(item => <a key={item.label} href={item.href} className="transition hover:text-white">{item.label}</a>)}
-            <a href={"/shop/"+store.slug+"/cart"} className="transition hover:text-white">Your cart</a>
+          <h2 className="text-xs font-bold uppercase tracking-[.16em]" style={{color:footerText}}>Explore</h2>
+          <div className={"mt-4 flex flex-col items-start gap-3 text-sm "+footerMuted}>
+            {nav.map(item => <a key={item.label} href={item.href} className="transition hover:underline" style={{textDecorationColor:primary}}>{item.label}</a>)}
+            <a href={"/shop/"+store.slug+"/cart"} className="transition hover:underline" style={{textDecorationColor:primary}}>Your cart</a>
           </div>
-          <div className="mt-5 flex flex-wrap gap-2 text-[11px] text-slate-400">
-            {store.delivery_enabled && <span className="rounded-full border border-slate-700 px-3 py-1.5">Delivery available</span>}
-            {store.pickup_enabled && <span className="rounded-full border border-slate-700 px-3 py-1.5">Store pickup</span>}
-          </div>
+          {(store.delivery_enabled || store.pickup_enabled) && <div className={"mt-5 flex flex-wrap gap-2 text-[11px] font-medium "+footerMuted}>
+            {store.delivery_enabled && <span className="rounded-full border px-3 py-1.5" style={{borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}>Delivery available</span>}
+            {store.pickup_enabled && <span className="rounded-full border px-3 py-1.5" style={{borderColor:accent,backgroundColor:"color-mix(in srgb, "+accent+" 14%, white)",color:"#111827"}}>Store pickup</span>}
+          </div>}
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-[.18em] text-white">Contact</h2>
-          <div className="mt-4 flex flex-col items-start gap-3 text-sm text-slate-300">
-            {store.contact_phone && <a href={"tel:"+store.contact_phone} className="transition hover:text-white">{store.contact_phone}</a>}
-            {store.contact_email && <a href={"mailto:"+store.contact_email} className="break-all transition hover:text-white">{store.contact_email}</a>}
-            {store.business_address && <p className="text-slate-400">{store.business_address}</p>}
+          <h2 className="text-xs font-bold uppercase tracking-[.16em]" style={{color:footerText}}>Get in touch</h2>
+          <div className={"mt-4 flex flex-col items-start gap-3 text-sm "+footerMuted}>
+            {store.contact_phone && <a href={"tel:"+store.contact_phone} className="transition hover:underline" style={{textDecorationColor:primary}}>{store.contact_phone}</a>}
+            {store.contact_email && <a href={"mailto:"+store.contact_email} className="break-all transition hover:underline" style={{textDecorationColor:primary}}>{store.contact_email}</a>}
+            {store.business_address && <p className="max-w-xs leading-6">{store.business_address}</p>}
+            {!store.contact_phone && !store.contact_email && !store.business_address && <p className={"text-sm "+footerSubtle}>Contact details will appear here when added by the store.</p>}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            {store.social_links?.website && <a href={store.social_links.website} target="_blank" rel="noopener noreferrer" aria-label="Website" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Globe size={16}/></a>}
-            {store.social_links?.instagram && <a href={store.social_links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Instagram size={16}/></a>}
-            {store.social_links?.facebook && <a href={store.social_links.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Facebook size={16}/></a>}
-            {store.social_links?.youtube && <a href={store.social_links.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Youtube size={16}/></a>}
-            {store.social_links?.whatsapp && <a href={store.social_links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><MessageCircle size={16}/></a>}
+            {store.social_links?.website && <a href={store.social_links.website} target="_blank" rel="noopener noreferrer" aria-label="Website" className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-0.5" style={{color:footerText,borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}><Globe size={16}/></a>}
+            {store.social_links?.instagram && <a href={store.social_links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-0.5" style={{color:footerText,borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}><Instagram size={16}/></a>}
+            {store.social_links?.facebook && <a href={store.social_links.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-0.5" style={{color:footerText,borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}><Facebook size={16}/></a>}
+            {store.social_links?.youtube && <a href={store.social_links.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-0.5" style={{color:footerText,borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}><Youtube size={16}/></a>}
+            {store.social_links?.whatsapp && <a href={store.social_links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-0.5" style={{color:footerText,borderColor:accent,backgroundColor:"color-mix(in srgb, "+footerText+" 10%, "+primary+")"}}><MessageCircle size={16}/></a>}
           </div>
         </div>
       </div>
-      <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-2 border-t border-slate-700 pt-5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className={"mx-auto mt-9 flex max-w-6xl flex-col gap-2 border-t pt-5 text-[11px] sm:flex-row sm:items-center sm:justify-between "+footerSubtle} style={{borderColor:accent}}>
         <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
-        <span>Powered by <a href="https://vendora.gm" className="font-bold text-slate-300 transition hover:text-white">Vendora</a></span>
+        <span>Powered by <a href="https://vendora.gm" className="font-semibold transition hover:underline" style={{color:footerText}}>Vendora</a></span>
       </div>
-    </footer>) : (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-8 text-center text-xs text-slate-400 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")}>{store.name} · Powered by Vendora</footer>)}
+    </footer>
   </main>;
 }
