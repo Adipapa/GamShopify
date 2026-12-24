@@ -23,7 +23,7 @@ const faqs = [
   { q: "Can I use my own business branding?", a: "Yes. You can add your logo, business details and brand colours, then choose a storefront design." },
   { q: "How much does Vendora cost?", a: "The Standard plan is D500 per month after the 14-day free trial. Online payments also have a 1.75% Vendora Commission, calculated on the product subtotal. Delivery charges are excluded." },
   { q: "How do customers receive their orders?", a: "You can configure delivery zones and charges for your store. Customers can select an available delivery option during ordering." },
-  { q: "How are online payments handled?", a: "Online payments are processed through the connected ModemPay payment service. ModemPay processing charges are separate from Vendora's 1.75% Vendora Commission." },
+  { q: "How are online payments handled?", a: "Online payments are processed through the connected ModemPay payment service. ModemPay processing charges are separate from Vendora Commission." },
   { q: "Can I cancel my subscription?", a: "You can stop using the service. Monthly renewals are currently paid by invoice; automatic recurring debit is not enabled." }
 ];
 
