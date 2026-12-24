@@ -315,50 +315,51 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </article>;
       })}</div>
     </section>}
-    {isElectric ? (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-4 py-9 text-slate-300 sm:px-6 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:primary,borderColor:accent}}>
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-10 sm:px-8 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:"color-mix(in srgb, "+primary+" 5%, white)",borderColor:primary+"25"}}>
+      <div className="mx-auto grid max-w-6xl gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_.8fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            {store.logo_url ? <Image src={store.logo_url} alt={store.name+" logo"} width={144} height={52} sizes="144px" className="h-11 w-auto max-w-36 rounded bg-white p-1 object-contain"/> : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-black text-white" style={{backgroundColor:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
-            <span className="truncate text-base font-black text-white">{store.name}</span>
+            {store.logo_url ? <Image src={store.logo_url} alt={store.name+" logo"} width={144} height={52} sizes="144px" className="h-11 w-auto max-w-36 rounded-lg border border-slate-200 bg-white p-1 object-contain"/> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-base font-black" style={{color:primary}}>{store.name.slice(0,1).toUpperCase()}</span>}
+            <span className="min-w-0 truncate text-base font-bold tracking-tight text-slate-900">{store.name}</span>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-slate-400">{content.tagline?.trim() || store.description?.trim() || "Discover our collection and shop directly with us."}</p>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-slate-600">{content.tagline?.trim() || store.description?.trim() || "Discover our collection and shop directly with us."}</p>
           {(store.verified_business || store.trusted_seller || trustedSeller) && <div className="mt-4 flex flex-wrap gap-2">
-            {store.verified_business && <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">Verified Business</span>}
-            {(store.trusted_seller || trustedSeller) && <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300">Trusted Seller</span>}
+            {store.verified_business && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">Verified Business</span>}
+            {(store.trusted_seller || trustedSeller) && <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-sky-800">Trusted Seller</span>}
           </div>}
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-[.18em] text-white">Explore</h2>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm text-slate-300">
-            {nav.map(item => <a key={item.label} href={item.href} className="transition hover:text-white">{item.label}</a>)}
-            <a href={"/shop/"+store.slug+"/cart"} className="transition hover:text-white">Your cart</a>
+          <h2 className="text-xs font-bold uppercase tracking-[.16em] text-slate-900">Explore</h2>
+          <div className="mt-4 flex flex-col items-start gap-3 text-sm text-slate-600">
+            {nav.map(item => <a key={item.label} href={item.href} className="transition hover:underline" style={{textDecorationColor:primary}}>{item.label}</a>)}
+            <a href={"/shop/"+store.slug+"/cart"} className="transition hover:underline" style={{textDecorationColor:primary}}>Your cart</a>
           </div>
-          <div className="mt-5 flex flex-wrap gap-2 text-[11px] text-slate-400">
-            {store.delivery_enabled && <span className="rounded-full border border-slate-700 px-3 py-1.5">Delivery available</span>}
-            {store.pickup_enabled && <span className="rounded-full border border-slate-700 px-3 py-1.5">Store pickup</span>}
-          </div>
+          {(store.delivery_enabled || store.pickup_enabled) && <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium text-slate-600">
+            {store.delivery_enabled && <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">Delivery available</span>}
+            {store.pickup_enabled && <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">Store pickup</span>}
+          </div>}
         </div>
         <div>
-          <h2 className="text-xs font-black uppercase tracking-[.18em] text-white">Contact</h2>
-          <div className="mt-4 flex flex-col items-start gap-3 text-sm text-slate-300">
-            {store.contact_phone && <a href={"tel:"+store.contact_phone} className="transition hover:text-white">{store.contact_phone}</a>}
-            {store.contact_email && <a href={"mailto:"+store.contact_email} className="break-all transition hover:text-white">{store.contact_email}</a>}
-            {store.business_address && <p className="text-slate-400">{store.business_address}</p>}
+          <h2 className="text-xs font-bold uppercase tracking-[.16em] text-slate-900">Get in touch</h2>
+          <div className="mt-4 flex flex-col items-start gap-3 text-sm text-slate-600">
+            {store.contact_phone && <a href={"tel:"+store.contact_phone} className="transition hover:underline" style={{textDecorationColor:primary}}>{store.contact_phone}</a>}
+            {store.contact_email && <a href={"mailto:"+store.contact_email} className="break-all transition hover:underline" style={{textDecorationColor:primary}}>{store.contact_email}</a>}
+            {store.business_address && <p className="max-w-xs leading-6">{store.business_address}</p>}
+            {!store.contact_phone && !store.contact_email && !store.business_address && <p className="text-sm text-slate-500">Contact details will appear here when added by the store.</p>}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            {store.social_links?.website && <a href={store.social_links.website} target="_blank" rel="noopener noreferrer" aria-label="Website" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Globe size={16}/></a>}
-            {store.social_links?.instagram && <a href={store.social_links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Instagram size={16}/></a>}
-            {store.social_links?.facebook && <a href={store.social_links.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Facebook size={16}/></a>}
-            {store.social_links?.youtube && <a href={store.social_links.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><Youtube size={16}/></a>}
-            {store.social_links?.whatsapp && <a href={store.social_links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full border border-slate-700 text-slate-300 transition hover:border-slate-400 hover:text-white"><MessageCircle size={16}/></a>}
+            {store.social_links?.website && <a href={store.social_links.website} target="_blank" rel="noopener noreferrer" aria-label="Website" className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:-translate-y-0.5" style={{color:primary}}><Globe size={16}/></a>}
+            {store.social_links?.instagram && <a href={store.social_links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:-translate-y-0.5" style={{color:primary}}><Instagram size={16}/></a>}
+            {store.social_links?.facebook && <a href={store.social_links.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:-translate-y-0.5" style={{color:primary}}><Facebook size={16}/></a>}
+            {store.social_links?.youtube && <a href={store.social_links.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:-translate-y-0.5" style={{color:primary}}><Youtube size={16}/></a>}
+            {store.social_links?.whatsapp && <a href={store.social_links.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:-translate-y-0.5" style={{color:primary}}><MessageCircle size={16}/></a>}
           </div>
         </div>
       </div>
-      <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-2 border-t border-slate-700 pt-5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto mt-9 flex max-w-6xl flex-col gap-2 border-t pt-5 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between" style={{borderColor:primary+"20"}}>
         <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
-        <span>Powered by <a href="https://vendora.gm" className="font-bold text-slate-300 transition hover:text-white">Vendora</a></span>
+        <span>Powered by <a href="https://vendora.gm" className="font-semibold transition hover:underline" style={{color:primary}}>Vendora</a></span>
       </div>
-    </footer>) : (<footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-8 text-center text-xs text-slate-400 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")}>{store.name} · Powered by Vendora</footer>)}
+    </footer>
   </main>;
 }
