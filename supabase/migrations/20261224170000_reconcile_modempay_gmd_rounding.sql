@@ -1,9 +1,7 @@
--- Reconcile Modem Pay rounding and vendor-paid commission while preserving
--- delayed-webhook and linked-order safeguards. Existing orders remain on the
--- customer-paid model; new checkout sessions explicitly mark commissionPayer=vendor.
-alter table public.orders add column if not exists commission_payer text not null default 'customer';
-alter table public.orders drop constraint if exists orders_commission_payer_check;
-alter table public.orders add constraint orders_commission_payer_check check (commission_payer in ('customer','vendor'));
+-- Reconcile Modem Pay's GMD whole-dalasi rounding while preserving the
+-- delayed-webhook and linked-order safeguards added by earlier migrations.
+-- Keep the storefront/order total unchanged; record the provider-settled amount
+-- in payments.amount and assign the rounding remainder to the merchant.
 create or replace function public.finalize_paid_checkout_session(
   p_session_id uuid, p_payment_intent_id text, p_amount numeric, p_currency text,
   p_event_id text, p_provider_payload jsonb
@@ -21,7 +19,6 @@ declare
   v_existing_payment public.payments%rowtype;
   v_expected_provider_amount numeric;
   v_rounding_remainder numeric;
-  v_commission_payer text;
 begin
   select * into v_session from public.checkout_sessions where id=p_session_id for update;
   if not found then raise exception 'Checkout session not found'; end if;
@@ -46,7 +43,6 @@ begin
 
   v_rounding_remainder := greatest(0, p_amount - v_session.total);
   v_data:=v_session.checkout_data;
-  v_commission_payer:=case when v_data->>'commissionPayer'='vendor' then 'vendor' else 'customer' end;
   v_token:=encode(gen_random_bytes(32),'hex');
 
   -- Preserve reconciliation of an order created before the provider callback.
@@ -84,7 +80,6 @@ begin
 
     update public.orders
     set delivery_zone_id=nullif(v_data->>'deliveryZoneId','')::uuid,
-        commission_payer=v_commission_payer,
         tracking_token=coalesce(tracking_token,v_token),payment_status='paid',updated_at=now()
     where id=v_order.id returning * into v_order;
 
@@ -101,14 +96,14 @@ begin
           status='paid',paid_at=now(),payment_link=coalesce(v_session.payment_link,payment_link),
           platform_fee_bps=175,platform_fee_amount=v_session.online_transaction_fee,
           vendora_net_commission_amount=v_session.online_transaction_fee,
-          merchant_net_amount=case when v_commission_payer='vendor' then greatest(0,v_session.subtotal-v_session.online_transaction_fee)+v_session.delivery_fee+v_rounding_remainder else v_session.subtotal+v_session.delivery_fee+v_rounding_remainder end
+          merchant_net_amount=v_session.subtotal+v_session.delivery_fee+v_rounding_remainder
       where id=v_existing_payment.id;
     else
       insert into public.payments(owner_id,store_id,order_id,provider,provider_reference,amount,currency,status,paid_at,
         payment_link,platform_fee_bps,platform_fee_amount,vendora_net_commission_amount,merchant_net_amount)
       values(v_session.owner_id,v_session.store_id,v_order.id,'modem_pay',p_payment_intent_id,p_amount,
         v_session.currency,'paid',now(),v_session.payment_link,175,v_session.online_transaction_fee,
-        v_session.online_transaction_fee,case when v_commission_payer='vendor' then greatest(0,v_session.subtotal-v_session.online_transaction_fee)+v_session.delivery_fee+v_rounding_remainder else v_session.subtotal+v_session.delivery_fee+v_rounding_remainder end);
+        v_session.online_transaction_fee,v_session.subtotal+v_session.delivery_fee+v_rounding_remainder);
     end if;
 
     update public.checkout_sessions
@@ -128,7 +123,7 @@ begin
   update public.orders
   set delivery_zone_id=nullif(v_data->>'deliveryZoneId','')::uuid,
       delivery_fee=v_session.delivery_fee,online_transaction_fee=v_session.online_transaction_fee,
-      total=v_session.total,commission_payer=v_commission_payer,tracking_token=v_token,payment_status='paid',updated_at=now()
+      total=v_session.total,tracking_token=v_token,payment_status='paid',updated_at=now()
   where id=v_result.order_id returning * into v_order;
 
   insert into public.payments(owner_id,store_id,order_id,provider,provider_reference,amount,currency,status,paid_at,
