@@ -8,7 +8,7 @@ type Template = {
 };
 
 const templates: Template[] = [
-  { id: "electric", name: "Basic", eyebrow: "FREE / DEFAULT", description: "A clean, mobile-friendly starting storefront with bold promotions, clear product actions and your brand identity.", primary: "#000000", accent: "#000000", background: "#FFFFFF", category: "Free template · Included with every store" },
+  { id: "electric", name: "Basic", eyebrow: "FREE / DEFAULT", description: "The Auto Vybe-inspired storefront: a bold campaign hero, clean white product cards, clear stock labels and your brand colours.", primary: "#000000", accent: "#000000", background: "#FFFFFF", category: "Free template · Included with every store" },
   { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
   { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
   { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
@@ -20,7 +20,7 @@ function PreviewArt({ template }: { template: Template }) {
     <div className="h-12 rounded-sm" style={{ background: "linear-gradient(145deg,#d9e0d7,#738a7b)" }} />
     <div className="h-12 rounded-sm" style={{ background: "linear-gradient(145deg,#e5c8a6,#a76e4e)" }} />
   </div>;
-  if (template.id === "impact") return <div className="grid min-h-[190px] grid-cols-[1.1fr_.9fr] overflow-hidden bg-[#111] text-white">
+  if (template.id === "impact" || template.id === "electric") return <div className="grid min-h-[190px] grid-cols-[1.1fr_.9fr] overflow-hidden bg-[#111] text-white">
     <div className="flex flex-col justify-center p-4 sm:p-5"><span className="text-[7px] font-black tracking-[.25em]" style={{color:template.accent}}>DROP 01 / NEW ARRIVAL</span><div className="mt-3 text-[27px] font-black uppercase leading-[.82] tracking-[-.07em] sm:text-[34px]">MAKE<br/>NOISE.</div><span className="mt-4 w-fit px-3 py-2 text-[7px] font-black uppercase tracking-widest text-black" style={{background:template.accent}}>SHOP THE DROP ↗</span></div>
     <div className="relative overflow-hidden" style={{background:"linear-gradient(145deg,#555,#171717 58%,#b1a38d)"}}><div className="absolute -right-5 top-5 h-36 w-24 rotate-12 rounded-[40%] border-[12px] border-white/20 bg-gradient-to-b from-stone-300 to-stone-700 shadow-2xl"/><div className="absolute bottom-3 left-3 text-[8px] font-black tracking-widest">01 / 06</div></div>
   </div>;
