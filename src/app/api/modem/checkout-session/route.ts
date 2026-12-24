@@ -4,6 +4,7 @@ import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {env} from "@/lib/env";
 import {calculateVendoraCommission,VENDORA_COMMISSION_BPS} from "@/lib/commission";
+import {enforceRateLimit,rateLimitHeaders} from "@/lib/rate-limit";
 
 const schema=z.object({
  storeId:z.string().uuid(),
@@ -15,8 +16,14 @@ const schema=z.object({
  items:z.array(z.object({productId:z.string().uuid(),quantity:z.number().int().min(1).max(30),size:z.string().trim().min(1).max(40).optional(),color:z.string().trim().min(1).max(40).optional()})).min(1).max(30)
 });
 export async function POST(request:Request){
+ const globalLimit=await enforceRateLimit(request,"checkout-global",25,600);
+ if(globalLimit.unavailable)return NextResponse.json({error:"Checkout is temporarily unavailable. Please try again shortly."},{status:503,headers:rateLimitHeaders(globalLimit)});
+ if(!globalLimit.allowed)return NextResponse.json({error:"Too many checkout attempts. Please wait a few minutes and try again."},{status:429,headers:rateLimitHeaders(globalLimit)});
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"Check your checkout details and try again."},{status:400});
+ const storeLimit=await enforceRateLimit(request,"checkout-store:"+parsed.data.storeId,8,600);
+ if(storeLimit.unavailable)return NextResponse.json({error:"Checkout is temporarily unavailable. Please try again shortly."},{status:503,headers:rateLimitHeaders(storeLimit)});
+ if(!storeLimit.allowed)return NextResponse.json({error:"Too many checkout attempts for this store. Please wait a few minutes and try again."},{status:429,headers:rateLimitHeaders(storeLimit)});
  if(!env.MODEMPAY_SECRET_KEY||!/^sk_(live|test)_/.test(env.MODEMPAY_SECRET_KEY.trim()))return NextResponse.json({error:"Online payment is temporarily unavailable. Please contact the store."},{status:503});
  try{
   const input=parsed.data;

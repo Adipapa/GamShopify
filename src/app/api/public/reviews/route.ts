@@ -1,8 +1,12 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
+import {enforceRateLimit,rateLimitHeaders} from "@/lib/rate-limit";
 const schema=z.object({orderNumber:z.string().trim().min(5).max(40),token:z.string().regex(/^[a-f0-9]{64}$/i),productId:z.string().uuid(),rating:z.number().int().min(1).max(5),title:z.string().trim().max(100).default(""),body:z.string().trim().min(10).max(1500)});
 export async function POST(request:Request){
+ const limit=await enforceRateLimit(request,"public-review",12,3600);
+ if(limit.unavailable)return NextResponse.json({error:"Review submission is temporarily unavailable."},{status:503,headers:rateLimitHeaders(limit)});
+ if(!limit.allowed)return NextResponse.json({error:"Too many review submissions. Please try again later."},{status:429,headers:rateLimitHeaders(limit)});
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"Choose a rating and write at least 10 characters about your experience."},{status:400});
  const input=parsed.data;const db=createAdminClient();
