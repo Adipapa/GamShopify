@@ -22,7 +22,7 @@ const categories = [
   "Sports & Outdoors", "Other"
 ];
 
-export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
+export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep, initialDeliveryZones = [] }: {
   store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number; initialDeliveryZones?: DeliveryZone[];
 }) {
   const [step, setStep] = useState(Math.min(3, Math.max(0, initialStep ?? (store.setup_step >= 6 ? 3 : store.setup_step >= 4 ? 2 : store.setup_step >= 2 ? 1 : 0))));
