@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid or unconfigured webhook signature." }, { status: 400 });
   }
 
+  const platformFormat = Boolean(event.type && event.data);
   const eventName = platformFormat
     ? ({ "payment_intent.succeeded": "charge.succeeded", "payment_intent.failed": "charge.failed", "payment_intent.cancelled": "charge.cancelled" } as Record<string, string>)[event.type!] || event.type!
     : event.event;
