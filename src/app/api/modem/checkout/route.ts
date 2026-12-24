@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   const { data: order } = await admin.from("orders")
-    .select("id,owner_id,store_id,order_number,customer_name,customer_phone,subtotal,delivery_fee,online_transaction_fee,total,currency,payment_status")
+    .select("id,owner_id,store_id,order_number,customer_name,customer_phone,subtotal,delivery_fee,online_transaction_fee,commission_payer,total,currency,payment_status")
     .eq("id", parsed.data.orderId).eq("tracking_token", parsed.data.trackingToken).maybeSingle();
 
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     platform_fee_bps: 175,
     platform_fee_amount: Number(order.online_transaction_fee || 0),
     vendora_net_commission_amount: Number(order.online_transaction_fee || 0),
-    merchant_net_amount: Number(order.subtotal || 0) + Number(order.delivery_fee || 0)
+    merchant_net_amount: Number(order.subtotal || 0) - (order.commission_payer === "vendor" ? Number(order.online_transaction_fee || 0) : 0) + Number(order.delivery_fee || 0)
   });
 
   if (error) {
