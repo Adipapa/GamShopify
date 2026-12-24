@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
+import {enforceRateLimit,rateLimitHeaders} from "@/lib/rate-limit";
 
 const schema=z.object({
  orderNumber:z.string().trim().min(5).max(40),
@@ -9,6 +10,9 @@ const schema=z.object({
  description:z.string().trim().min(20).max(2000)
 });
 export async function POST(request:Request){
+ const limit=await enforceRateLimit(request,"public-complaint",5,3600);
+ if(limit.unavailable)return NextResponse.json({error:"Complaint submission is temporarily unavailable."},{status:503,headers:rateLimitHeaders(limit)});
+ if(!limit.allowed)return NextResponse.json({error:"Too many complaint submissions. Please try again later."},{status:429,headers:rateLimitHeaders(limit)});
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"Please provide a complaint category and at least 20 characters of detail."},{status:400});
  const db=createAdminClient();
