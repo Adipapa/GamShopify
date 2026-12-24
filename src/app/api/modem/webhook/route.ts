@@ -206,13 +206,26 @@ export async function POST(request: Request) {
       : eventName === "transfer.queued" ? "queued" : "failed";
     if (payout.status === "completed" && eventName !== "transfer.reversed") return NextResponse.json({ received: true, stale: true });
     if (["failed", "cancelled"].includes(payout.status) && ["transfer.queued", "transfer.flagged"].includes(eventName)) return NextResponse.json({ received: true, stale: true });
+    const transferReference = typeof payload.id === "string" ? payload.id : null;
+    const settlementNote = eventName === "transfer.failed" ? "Modem Pay reported a failed vendor transfer."
+      : eventName === "transfer.reversed" ? "Modem Pay reversed the vendor transfer."
+      : eventName === "transfer.cancelled" ? "Modem Pay cancelled the queued vendor transfer." : null;
+    const settledAt = payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null;
     await admin.from("vendor_payouts").update({
       status: payoutStatus,
       provider_payload: event,
-      error_message: eventName === "transfer.failed" ? "Modem Pay reported a failed payout." : eventName === "transfer.reversed" ? "The payout was reversed by the provider." : eventName === "transfer.cancelled" ? "The queued payout was cancelled." : null,
-      paid_at: payoutStatus === "completed" ? (typeof payload.updatedAt === "string" ? payload.updatedAt : new Date().toISOString()) : null,
+      error_message: settlementNote,
+      paid_at: settledAt,
       updated_at: new Date().toISOString()
     }).eq("id", payout.id);
+    if (payoutStatus === "completed" || ["transfer.failed", "transfer.reversed", "transfer.cancelled"].includes(eventName)) {
+      const allocationUpdate = payoutStatus === "completed"
+        ? { settlement_status: "reconciled", provider_settlement_reference: transferReference, settlement_note: null, settlement_at: settledAt }
+        : { settlement_status: "exception", provider_settlement_reference: transferReference, settlement_note: settlementNote, settlement_at: null };
+      const { error: allocationError } = await admin.from("payments").update(allocationUpdate)
+        .eq("order_id", payout.order_id).eq("provider", "modem_pay").eq("status", "paid");
+      if (allocationError) console.error("[modempay] automatic allocation reconciliation failed", allocationError);
+    }
     return NextResponse.json({ received: true });
   }
 
