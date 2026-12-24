@@ -46,7 +46,7 @@ export async function GET(request:Request){
     && intent?.test_mode!==true
     && providerId===session.provider_reference
     && Number.isFinite(amount)
-    && Math.round(amount*100)===Math.round(Number(session.total)*100)
+    && Math.round(amount*100)===Math.round((String(session.currency||"GMD").toUpperCase()==="GMD"?Math.ceil(Number(session.total)-1e-9):Number(session.total))*100)
     && currency===String(session.currency||"GMD").toUpperCase()
     && (!metadataSession||metadataSession===session.id);
 
