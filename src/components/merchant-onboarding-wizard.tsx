@@ -12,6 +12,8 @@ type Store = {
   theme: { template?: string } | null; setup_step: number; setup_completed_at: string | null;
 };
 type Merchant = { business_name: string; phone: string | null } | null;
+type DeliveryZone = { id: string; name: string; charge: number; is_active: boolean };
+const greaterBanjulPlaces = ["Banjul","Serekunda","Kanifing","Bakau","Fajara","Kotu","Kololi","Senegambia","Bijilo","Brusubi","Sukuta","Latrikunda","Lamin","Abuko","Yundum","Old Yundum","Brikama","Mandinari","Tanji","Farato","Jambanjelly","Banjulinding"];
 
 const steps = ["Store details", "Products", "Delivery & contact", "Review & publish"];
 const categories = [
@@ -21,10 +23,14 @@ const categories = [
 ];
 
 export function MerchantOnboardingWizard({ store, merchant, initialProductCount, initialStep }: {
-  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number;
+  store: Store; merchant: Merchant; initialProductCount: number; initialStep?: number; initialDeliveryZones?: DeliveryZone[];
 }) {
   const [step, setStep] = useState(Math.min(3, Math.max(0, initialStep ?? (store.setup_step >= 6 ? 3 : store.setup_step >= 4 ? 2 : store.setup_step >= 2 ? 1 : 0))));
   const [productCount, setProductCount] = useState(initialProductCount);
+  const [deliveryZones] = useState(initialDeliveryZones ?? []);
+  const [selectedDeliveryZoneIds, setSelectedDeliveryZoneIds] = useState(deliveryZones.filter(zone => zone.is_active).map(zone => zone.id));
+  const [deliveryCharge, setDeliveryCharge] = useState(String(deliveryZones.find(zone => zone.is_active)?.charge ?? "0"));
+  const [deliverySearch, setDeliverySearch] = useState("");
   const [name, setName] = useState(store.name ?? merchant?.business_name ?? "");
   const [slug, setSlug] = useState(store.slug ?? "");
   const [description, setDescription] = useState(store.description ?? "");
@@ -80,7 +86,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
     void saveProgress(1);
   }
 
-  function continueFromDelivery() {
+  async function continueFromDelivery() {
     if (!deliveryEnabled && !pickupEnabled) {
       setError("Choose at least one fulfilment option: delivery or customer pickup.");
       return;
@@ -156,7 +162,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
             <input type="checkbox" checked={pickupEnabled} onChange={e => setPickupEnabled(e.target.checked)} className="mt-1 h-4 w-4" />
             <span><strong className="block text-sm">Customer pickup</strong><span className="mt-1 block text-xs text-slate-500">Allow customers to collect orders from your location.</span></span>
           </label>
-          {deliveryEnabled && <label className="block text-sm font-bold">Business or dispatch address
+          {deliveryEnabled && <div className="space-y-4 rounded-xl border border-slate-200 p-4">\n            <div><strong className="block text-sm">Where will you deliver?</strong><p className="mt-1 text-xs leading-5 text-slate-500">Start with Greater Banjul or search for towns and communities anywhere in The Gambia. Select every area you serve and set the delivery charge.</p></div>\n            <button type="button" onClick={() => setSelectedDeliveryZoneIds(deliveryZones.filter(zone => greaterBanjulPlaces.includes(zone.name)).map(zone => zone.id))} className="min-h-10 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800">Select Greater Banjul area</button>\n            <label className="block text-xs font-bold text-slate-600">Delivery charge for selected areas (D)\n              <input type="number" min="0" max="100000" step="0.01" value={deliveryCharge} onChange={event => setDeliveryCharge(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-3 text-sm font-normal" placeholder="e.g. 100"/>\n            </label>\n            <label className="block text-xs font-bold text-slate-600">Search all Gambian locations\n              <input type="search" value={deliverySearch} onChange={event => setDeliverySearch(event.target.value)} placeholder="Search Banjul, Brikama, Farafenni, Basse…" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-3 text-sm font-normal"/>\n            </label>\n            <div className="max-h-56 overflow-y-auto rounded-lg border border-slate-100">\n              {deliveryZones.filter(zone => zone.name.toLowerCase().includes(deliverySearch.trim().toLowerCase())).map(zone => <label key={zone.id} className="flex min-h-11 items-center gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-0"><input type="checkbox" checked={selectedDeliveryZoneIds.includes(zone.id)} onChange={event => setSelectedDeliveryZoneIds(current => event.target.checked ? [...current, zone.id] : current.filter(id => id !== zone.id))} className="h-4 w-4"/><span>{zone.name}</span></label>)}\n              {!deliveryZones.length && <p className="p-3 text-xs text-amber-700">The delivery location list is unavailable. Please refresh this page or add areas later in Delivery settings.</p>}\n            </div>\n            <p className="text-xs text-slate-500">{selectedDeliveryZoneIds.length} delivery areas selected. You can change prices and coverage later in Settings → Delivery.</p>\n          </div>}\n          {deliveryEnabled && <label className="block text-sm font-bold">Business or dispatch address
             <textarea rows={3} value={businessAddress} onChange={e => setBusinessAddress(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal" placeholder="Enter your delivery starting point or business address." />
           </label>}
         </div>}
@@ -184,7 +190,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           </div>
           <div className="rounded-xl border border-slate-200 p-4">
             <h2 className="font-bold">Fulfilment and contact</h2>
-            <p className="mt-2 text-sm text-slate-600">{deliveryEnabled ? "Delivery enabled" : ""}{deliveryEnabled && pickupEnabled ? " · " : ""}{pickupEnabled ? "Pickup enabled" : ""}</p>
+            <p className="mt-2 text-sm text-slate-600">{deliveryEnabled ? "Delivery enabled · " + selectedDeliveryZoneIds.length + " areas selected" : ""}{deliveryEnabled && pickupEnabled ? " · " : ""}{pickupEnabled ? "Pickup enabled" : ""}</p>
             <p className="mt-1 text-sm text-slate-600">{contactEmail || contactPhone || "No customer contact added"}</p>
           </div>
           <p className="text-sm leading-6 text-slate-500">Completing setup saves your progress and takes you to your merchant dashboard. You can preview your store and publish it when you are ready.</p>
@@ -201,7 +207,7 @@ export function MerchantOnboardingWizard({ store, merchant, initialProductCount,
           
           {step === 2 && <button type="button" disabled={busy} onClick={continueFromDelivery} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">Save and review</button>}
           
-          {step === 3 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Completing setup…" : "Complete store setup"}</button>}
+          {step === 3 && <button type="button" disabled={busy || productCount < 1 || (!deliveryEnabled && !pickupEnabled) || (deliveryEnabled && selectedDeliveryZoneIds.length < 1) || (!contactEmail.trim() && !contactPhone.trim())} onClick={() => void saveProgress(7, true)} className="min-h-12 w-full rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? "Completing setup…" : "Complete store setup"}</button>}
         </div>
       </div>
       <p className="mt-5 text-center text-xs text-slate-400">You can update your products, design, payments and delivery settings at any time.</p>
