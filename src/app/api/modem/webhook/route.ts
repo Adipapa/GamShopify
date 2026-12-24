@@ -196,10 +196,19 @@ export async function POST(request: Request) {
   if (["transfer.succeeded", "transfer.failed", "transfer.reversed", "transfer.flagged", "transfer.queued", "transfer.cancelled"].includes(eventName)) {
     const transferId = payload.id;
     if (!transferId && !payload.external_reference) return NextResponse.json({ received: true, ignored: true });
-    let attemptQuery = admin.from("vendor_payout_attempts").select("id,payout_id,status,external_reference");
-    if (transferId) attemptQuery = attemptQuery.eq("provider_reference", transferId);
-    else attemptQuery = attemptQuery.eq("external_reference", payload.external_reference!);
-    const { data: attempt } = await attemptQuery.maybeSingle();
+    let attempt = null as { id: string; payout_id: string; status: string; external_reference: string } | null;
+    if (transferId) {
+      const { data } = await admin.from("vendor_payout_attempts")
+        .select("id,payout_id,status,external_reference")
+        .eq("provider_reference", transferId).maybeSingle();
+      attempt = data;
+    }
+    if (!attempt && payload.external_reference) {
+      const { data } = await admin.from("vendor_payout_attempts")
+        .select("id,payout_id,status,external_reference")
+        .eq("external_reference", payload.external_reference).maybeSingle();
+      attempt = data;
+    }
     if (!attempt) return NextResponse.json({ received: true, unmatched: true });
 
     const payoutStatus = eventName === "transfer.succeeded" ? "completed"
