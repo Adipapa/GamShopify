@@ -66,7 +66,7 @@ function DashboardPreview() {
         </ul>
       </div>
       <div className="relative min-h-[300px] overflow-hidden bg-[#e9e5dd] sm:min-h-[390px]">
-        <Image src="/images/orders.jpeg" alt="Vendora merchant reviewing orders in the dashboard" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-cover"/>
+        <Image src="/images/dashboard.jpeg" alt="Vendora merchant dashboard showing business performance" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-cover"/>
         <div className="absolute inset-y-5 left-4 right-4 flex items-center justify-center sm:inset-y-8 sm:left-10 sm:right-10">
           <div className="w-full max-w-[560px] border border-[#dce3f0] bg-white/95 shadow-2xl backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-[#e5eaf3] px-4 py-3"><span className="text-xs font-semibold text-[#071746]">Vendora · Merchant dashboard</span><span className="text-[10px] text-[#0755e8]">BHS Essentials</span></div>
@@ -113,7 +113,7 @@ export default async function Home() {
 
     <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8 sm:pb-16"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
   {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"/images/autovybe.png",alt:"Auto Vybe Gambia online storefront"},
-  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productview.png",alt:"Products customers can explore"},
+  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productmanage.png",alt:"Product management in the Vendora dashboard"},
   {title:"Online payments",text:"Take payments securely with ModemPay.",image:"/images/payment.jpeg",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
   {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"/images/delivery.jpeg",alt:"Delivery and fulfilment for online orders"}
 ].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className="object-cover"/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
