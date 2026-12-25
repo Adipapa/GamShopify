@@ -30,7 +30,20 @@ export async function POST(request: Request) {
       console.error("[auth/signup] Supabase user creation rejected", {
         message: error?.message ?? "No user returned", status: error?.status ?? null, code: error?.code ?? null
       });
-      return NextResponse.redirect(new URL("/signup?error=signup", request.url), 303);
+      const code = String(error?.code || "").toLowerCase();
+      const message = String(error?.message || "").toLowerCase();
+      const reason = code.includes("already") || code.includes("exists") || message.includes("already registered") || message.includes("already been registered")
+        ? "email_exists"
+        : code.includes("invalid_email") || message.includes("invalid email")
+          ? "invalid_email"
+          : code.includes("weak_password") || (message.includes("password") && message.includes("weak"))
+            ? "weak_password"
+            : code.includes("rate_limit") || code.includes("too_many") || error?.status === 429
+              ? "rate_limited"
+              : code.includes("signup_disabled") || message.includes("signups not allowed")
+                ? "signup_disabled"
+                : "";
+      return NextResponse.redirect(new URL("/signup?error=signup" + (reason ? "&reason=" + reason : ""), request.url), 303);
     }
 
     const userId = data.user.id;
