@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-media/**" },
       { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-logos/**" },
-      { protocol: "https", hostname: "images.unsplash.com" }
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "international-partnerships.ec.europa.eu" }
     ]
   },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
