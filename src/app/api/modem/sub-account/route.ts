@@ -40,7 +40,9 @@ export async function POST(request: Request) {
   const previous = (existing?.metadata ?? {}) as Record<string, unknown>;
   const oldNumber = typeof previous.payout_account_number === "string" ? previous.payout_account_number : "";
   const oldNetwork = typeof previous.settlement_network_code === "string" ? previous.settlement_network_code : "";
-  const changed = oldNumber !== accountNumber || oldNetwork !== network;
+  // First-time wallet setup is immediately usable. Apply the security hold only when an existing saved destination is changed.
+  const hasExistingDestination = Boolean(oldNumber);
+  const changed = hasExistingDestination && (oldNumber !== accountNumber || oldNetwork !== network);
   const now = new Date();
   const availableAt = changed ? new Date(now.getTime() + SECURITY_HOLD_HOURS * 60 * 60 * 1000) : null;
   const metadata = {
