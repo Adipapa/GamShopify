@@ -138,7 +138,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
     <div className="mt-2 space-y-1.5 border-t border-slate-200 pt-3 text-xs">
      <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span>{money(Number(order.subtotal))}</span></div>
      <div className="flex justify-between"><span className="text-slate-500">Delivery</span><span>{money(Number(order.delivery_fee))}</span></div>
-     {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div className="flex justify-between"><span className="text-slate-500">Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
+     {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div className="flex justify-between"><span className="text-slate-500">Vendora Commission (7.5%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
      <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black"><span>Total</span><span>{money(Number(order.total))}</span></div>
     </div>
     <div className="mt-3 grid grid-cols-2 gap-2">
@@ -176,7 +176,7 @@ export function OrderConfirmation({slug,orderNumber,token}:{slug:string;orderNum
    <div style={{borderTop:"2px solid "+primary,paddingTop:"18px"}}>
     <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Subtotal</span><span>{money(Number(order.subtotal))}</span></div>
     <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Delivery</span><span>{money(Number(order.delivery_fee))}</span></div>
-    {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Vendora Commission (1.75%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
+    {order.commission_payer!=="vendor"&&Number(order.online_transaction_fee)>0&&<div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"5px 0"}}><span>Vendora Commission (7.5%)</span><span>{money(Number(order.online_transaction_fee))}</span></div>}
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #e2e8f0",marginTop:"10px",paddingTop:"14px"}}><div><div style={{fontSize:"12px",color:"#64748b"}}>FULFILMENT · {fulfillment.toUpperCase()}</div><div style={{fontSize:"12px",color:"#64748b",marginTop:"7px"}}>PAYMENT · {(order.payment_status==="unpaid"?"UNPAID":order.payment_status).toUpperCase()}</div></div><div style={{textAlign:"right"}}><div style={{fontSize:"12px",color:"#64748b",letterSpacing:"1px"}}>TOTAL</div><div style={{fontSize:"30px",fontWeight:900,color:primary,marginTop:"5px"}}>{money(Number(order.total))}</div></div></div>
    </div>
 
