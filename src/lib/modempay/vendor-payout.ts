@@ -10,7 +10,7 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     .select("id,owner_id,store_id,status,payment_status,subtotal,delivery_fee,online_transaction_fee,commission_payer,total,currency")
     .eq("id", orderId).maybeSingle();
   if (orderError || !order) return { status: "order_not_found" };
-  if (order.status !== "completed" || order.payment_status !== "paid") return { status: "not_eligible" };
+  if (order.status === "cancelled" || order.payment_status !== "paid") return { status: "not_eligible" };
 
   const { data: connection } = await admin.from("payment_connections")
     .select("status,metadata")
