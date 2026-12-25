@@ -61,8 +61,7 @@ export async function POST(request:Request){
   const {data:connection}=await db.from("payment_connections").select("status,metadata").eq("store_id",store.id).eq("owner_id",store.owner_id).eq("provider","modem_pay").maybeSingle();
   const payout=(connection?.metadata??{}) as Record<string,unknown>;
   if(connection?.status!=="connected"||typeof payout.payout_account_number!=="string"||!payout.payout_account_number||typeof payout.settlement_network_code!=="string")return NextResponse.json({error:"This store has not completed its online payment setup. Please contact the store."},{status:409});
-  const payoutAvailableAt=typeof payout.payout_available_at==="string"?Date.parse(payout.payout_available_at):0;
-  if(Number.isFinite(payoutAvailableAt)&&payoutAvailableAt>Date.now())return NextResponse.json({error:"This store's payout wallet was recently changed and is under a 48-hour security hold. Please try again later."},{status:409});
+  // Wallet changes are effective immediately; do not block checkout based on an old hold timestamp.
   const onlineTransactionFee=calculateVendoraCommission(subtotal);
   // The customer pays only the product subtotal and delivery. Vendora's commission is deducted from the vendor's proceeds after payment.
   const total=Math.round((subtotal+deliveryFee)*100)/100;
