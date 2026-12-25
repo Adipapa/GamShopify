@@ -10,7 +10,7 @@ const errorMessages: Record<string, string> = {
   setup: "Account setup failed unexpectedly. Please try again later."
 };
 
-const heroImage = "https://drive.google.com/thumbnail?id=1XXs3-6viKLUUZCIAZD7GFeVeViQ1D3Ej&sz=w1800";
+const heroImage = "/images/hero.jpeg";
 
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const params = await searchParams;
