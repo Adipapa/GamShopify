@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 604800,
     remotePatterns: [
       { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-media/**" },
-      { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-logos/**" }
+      { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-logos/**" },
+      { protocol: "https", hostname: "images.unsplash.com" }
     ]
   },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
