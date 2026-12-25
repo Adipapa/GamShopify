@@ -20,15 +20,6 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   const accountNumber = typeof destination?.account_number === "string" ? destination.account_number : "";
   const network = typeof destination?.network === "string" ? destination.network : "";
   const beneficiaryName = typeof destination?.beneficiary_name === "string" ? destination.beneficiary_name : "Vendora merchant";
-  if (!accountNumber || !["1001", "1002"].includes(network)) {
-    await admin.from("vendor_payouts").update({
-      status: "destination_review",
-      error_message: "No immutable payout destination snapshot exists for this order. Manual verification is required.",
-      updated_at: new Date().toISOString()
-    }).eq("order_id", order.id);
-    return { status: "destination_review", message: "This order has no locked payout destination and requires manual review." };
-  }
-
   const { data: settledPayment } = await admin.from("payments")
     .select("amount")
     .eq("order_id", order.id)
@@ -42,6 +33,25 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   const amount = Math.max(0, Math.round((Number(order.subtotal) + Number(order.delivery_fee || 0) + roundingRemainder - vendorCommission) * 100) / 100);
   const currency = order.currency || "GMD";
   const accountLast4 = accountNumber.slice(-4);
+
+  if (!accountNumber || !["1001", "1002"].includes(network)) {
+    const reviewMessage = "No immutable payout destination snapshot exists for this order. Manual verification is required.";
+    const { data: existingPayout } = await admin.from("vendor_payouts").select("id,status").eq("order_id", order.id).maybeSingle();
+    if (existingPayout?.status === "completed") return { status: "completed" };
+    if (existingPayout) {
+      await admin.from("vendor_payouts").update({
+        status: "destination_review", error_message: reviewMessage, updated_at: new Date().toISOString()
+      }).eq("id", existingPayout.id);
+    } else {
+      await admin.from("vendor_payouts").insert({
+        order_id: order.id, owner_id: order.owner_id, store_id: order.store_id,
+        amount, currency, network: "unknown", account_number_last4: null,
+        idempotency_key: "vendora-order-" + order.id, status: "destination_review",
+        error_message: reviewMessage
+      });
+    }
+    return { status: "destination_review", message: "This order has no locked payout destination and requires manual review." };
+  }
 
   if (amount < 10) {
     const { error } = await admin.from("vendor_payouts").insert({
