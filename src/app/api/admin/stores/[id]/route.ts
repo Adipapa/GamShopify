@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { platformAdminEmails } from "@/lib/env";
 
 const schema = z.object({
-  action: z.enum(["suspend", "restore"]),
+  action: z.enum(["publish", "suspend", "restore"]),
   reason: z.string().trim().max(500).default("")
 });
 
@@ -32,6 +32,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     .select("id,owner_id,name,slug,status").eq("id", id).maybeSingle();
   if (lookupError) return NextResponse.json({ error: "Could not load store." }, { status: 500 });
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
+
+  if (parsed.data.action === "publish") {
+    if (store.status === "suspended") return NextResponse.json({ error: "Restore the store before publishing it." }, { status: 409 });
+    if (store.status === "published") return NextResponse.json({ ok: true, status: "published" });
+    const { error: updateError } = await db.from("stores").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id);
+    if (updateError) return NextResponse.json({ error: "Could not publish store." }, { status: 500 });
+    const { error: auditError } = await db.from("audit_logs").insert({ actor_id: actor.id, store_id: store.id, action: "admin.store.published", target_type: "store", target_id: store.id, details: { store_name: store.name, previous_status: store.status } });
+    if (auditError) { await db.from("stores").update({ status: store.status, published_at: null }).eq("id", id); return NextResponse.json({ error: "Audit record failed; store status was rolled back." }, { status: 500 }); }
+    return NextResponse.json({ ok: true, status: "published" });
+  }
 
   if (parsed.data.action === "suspend") {
     if (store.status === "suspended") return NextResponse.json({ ok: true, status: "suspended" });
