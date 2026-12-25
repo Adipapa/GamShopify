@@ -17,9 +17,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
   const metadata = (connection?.metadata ?? {}) as Record<string,unknown>;
   const configured = connection?.status === "connected" && typeof metadata.payout_account_number === "string" && !!metadata.payout_account_number;
   const ready = !!env.MODEMPAY_SECRET_KEY;
-  const payoutAvailableAt = typeof metadata.payout_available_at === "string" ? new Date(metadata.payout_available_at) : null;
-  const securityHoldActive = !!payoutAvailableAt && Number.isFinite(payoutAvailableAt.getTime()) && payoutAvailableAt.getTime() > Date.now();
-  const message = params.modem === "security_hold" ? "Your payout destination was changed. A 48-hour security hold is now active; new checkouts and payouts to the changed wallet are blocked during this period." : params.modem === "saved" ? "Your vendor payout wallet has been saved."
+  const message = params.modem === "saved" ? "Your vendor payout wallet has been saved and is available immediately for new payments."
     : params.error === "not_configured" ? "Vendora's central Modem Pay API key has not been configured."
     : params.error === "save_failed" ? "Vendora could not save your payout details. Please try again."
     : params.error === "audit_failed" ? "Vendora could not securely record this wallet change, so the change was not accepted. Please try again or contact support."
@@ -43,11 +41,6 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
           <p className="mt-1 text-2xl font-black text-[#10234f]" >7.5%</p>
           <p className="mt-1 text-xs leading-5 text-[#60708d]">The vendor pays Vendora's 7.5% commission on the product subtotal. Customers pay the product subtotal and delivery fee only. Vendora deducts its commission from the vendor's proceeds, and the remaining proceeds plus the full delivery fee are paid to the wallet below after payment is confirmed and funds are available in Vendora's Modem Pay balance.</p>
         </div>
-        {securityHoldActive && <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          <p className="font-black">48-hour payout security hold</p>
-          <p className="mt-1">This wallet cannot receive payouts and customers cannot place new online orders with this store until {payoutAvailableAt!.toLocaleString()}.</p>
-          <p className="mt-1">Orders created before the wallet change keep their original payout destination.</p>
-        </div>}
         <div className="mt-5 space-y-2 text-sm text-[#52617b]">
           <p>✓ Customers pay through Vendora's central Modem Pay account.</p>
           <p>✓ No separate Modem Pay merchant account is required for your store.</p>
@@ -70,7 +63,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
         )}
         {configured && <p className="mt-4 text-xs text-[#758198]">Current wallet: {String(metadata.settlement_code === "1002" ? "Afrimoney" : "Wave")} ending in {String(metadata.account_last4 || "—")}. Update the details above to change the payout destination.</p>}
       </section>
-      <p className="mt-5 text-xs leading-5 text-[#8993a6]">For security, every payout-wallet change starts a 48-hour hold and is recorded in Vendora's audit log. Each order keeps the payout wallet that was on file when the order was created; changing this setting cannot redirect an existing order. Payouts are sent from Vendora's central Modem Pay balance. Processing fees may apply.</p>
+      <p className="mt-5 text-xs leading-5 text-[#8993a6]">Payout-wallet changes take effect immediately and are recorded in Vendora's audit log. Each order keeps the payout wallet that was on file when the order was created; changing this setting cannot redirect an existing order. Payouts are sent from Vendora's central Modem Pay balance. Processing fees may apply.</p>
     </div>
   </main>;
 }
