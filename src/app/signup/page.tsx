@@ -30,7 +30,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         <h1 className="mt-6 max-w-xl text-4xl font-semibold leading-[1.06] tracking-[-.04em] sm:text-5xl">Give your business a home <span className="text-[#0755e8]">online.</span></h1>
         <p className="mt-5 max-w-xl text-base leading-7 text-[#53617d]">Create your storefront, showcase your products and start building your online presence with Vendora.</p>
         <div className="relative mt-8 aspect-[5/3] overflow-hidden rounded-xl bg-[#edf3ff]">
-          <Image src={heroImage} alt="Gambian entrepreneur and local retail business" fill priority sizes="(max-width: 1024px) 100vw, 45vw" unoptimized className="object-cover"/>
+          <Image src={heroImage} alt="Gambian entrepreneur and local retail business" fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover"/>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071746]/75 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7"><p className="text-sm font-semibold text-white">Your brand. Your products. Your store.</p></div>
         </div>
       </div>
