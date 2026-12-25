@@ -4,15 +4,15 @@ import Link from "next/link";
 type LoginPageProps = { searchParams: Promise<{ error?: string; message?: string; next?: string; reason?: string }> };
 const errorMessages: Record<string, string> = {
   missing: "Enter your email address and password.",
-  invalid: "The email address or password is incorrect.",
+  invalid: "We couldn't sign you in. Check your email address and password, then try again.",
   setup: "We could not complete login because authentication is not configured correctly. Please try again later.",
   callback: "The email confirmation link is invalid, expired or already used. Please request a new confirmation email."
 };
 const authReasonMessages: Record<string, string> = {
-  invalid_credentials: "Supabase rejected this email/password combination. Confirm that this account exists in the Supabase project configured for this environment and that the password is correct.",
-  email_not_confirmed: "Supabase says this email address has not been confirmed.",
-  user_not_found: "Supabase could not find this account in the configured project.",
-  auth_rejected: "Supabase rejected the sign-in. Check the server log for the detailed reason."
+  email_not_confirmed: "Please confirm your email address before signing in. Check your inbox for the confirmation message.",
+  rate_limited: "Too many sign-in attempts. Wait a few minutes before trying again.",
+  account_disabled: "This account is currently unavailable. Contact Vendora support for help.",
+  service_unavailable: "Sign-in is temporarily unavailable. Please try again shortly."
 };
 function safeNextPath(value?: string) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard"; }
 
@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const error = params.error ? errorMessages[params.error] : undefined;
-  const authReason = params.reason ? authReasonMessages[params.reason] ?? `Supabase sign-in error code: ${params.reason}` : undefined;
+  const authReason = params.reason ? authReasonMessages[params.reason] : undefined;
 
   return <main className="min-h-screen bg-white text-[#071746]">
     <header className="border-b border-[#e5eaf3] bg-white">
