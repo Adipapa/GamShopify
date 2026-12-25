@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 
 const ALLOWED_NETWORKS = new Set(["1001", "1002"]);
+const SECURITY_HOLD_HOURS = 48;
 
 export async function POST(request: Request) {
   const expectedOrigin = new URL(env.NEXT_PUBLIC_APP_URL).origin;
@@ -40,8 +41,13 @@ export async function POST(request: Request) {
   const oldNumber = typeof previous.payout_account_number === "string" ? previous.payout_account_number : "";
   const oldNetwork = typeof previous.settlement_network_code === "string" ? previous.settlement_network_code : "";
   const changed = oldNumber !== accountNumber || oldNetwork !== network;
+  // Apply the security hold only when an already-configured Wave wallet is replaced
+  // with a different Wave number. First-time setup and network changes are immediate.
+  const waveToWaveNumberChange = !!oldNumber && oldNetwork === "1001" && network === "1001" && oldNumber !== accountNumber;
   const now = new Date();
-  // Wallet changes are effective immediately. Keep an audit record without delaying availability.
+  const availableAt = waveToWaveNumberChange
+    ? new Date(now.getTime() + SECURITY_HOLD_HOURS * 60 * 60 * 1000)
+    : now;
   const metadata = {
     ...previous,
     payout_method: "mobile_money",
@@ -51,8 +57,8 @@ export async function POST(request: Request) {
     account_last4: accountNumber.slice(-4),
     payout_beneficiary_name: store.name,
     vendora_commission_bps: 750,
-    payout_available_at: now.toISOString(),
-    payout_change_pending: false,
+    payout_available_at: availableAt.toISOString(),
+    payout_change_pending: waveToWaveNumberChange,
     ...(changed ? {
       previous_payout_account_number: oldNumber || null,
       previous_settlement_network_code: oldNetwork || null,
@@ -85,7 +91,7 @@ export async function POST(request: Request) {
       new_network: network,
       new_account_last4: accountNumber.slice(-4),
       changed_at: now.toISOString(),
-      available_at: now.toISOString(),
+      available_at: availableAt.toISOString(),
       change_source: "vendor_settings"
     });
     if (auditError) {
@@ -104,6 +110,6 @@ export async function POST(request: Request) {
   }
 
   const target = new URL("/dashboard/settings/payments", env.NEXT_PUBLIC_APP_URL);
-  target.searchParams.set("modem", "saved");
+  target.searchParams.set("modem", waveToWaveNumberChange ? "security_hold" : "saved");
   return NextResponse.redirect(target, 303);
 }
