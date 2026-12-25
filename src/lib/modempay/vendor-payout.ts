@@ -48,6 +48,7 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     return { status: "held_minimum" };
   }
 
+  // Reserve before checking the balance so every paid order has a durable payout record.
   // The database serializes reservations per order. A new key is created only
   // after the preceding provider attempt is confirmed failed. Pending or
   // ambiguous attempts are always resumed with their original key.
@@ -75,6 +76,50 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   }
   if (!reservation.should_send) return { status: reservation.payout_status || "already_recorded" };
 
+  // Modem Pay separates unsettled customer funds from spendable payout funds.
+  // Quote the exact payout fee and only send once payout_balance covers amount + fee.
+  let feeQuote: any;
+  let balance: any;
+  try {
+    const authHeaders = { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY, "Content-Type": "application/json" };
+    const [feeResponse, balanceResponse] = await Promise.all([
+      fetch(env.MODEMPAY_API_BASE_URL + "/transfers/fees", {
+        method: "POST", headers: authHeaders,
+        body: JSON.stringify({ amount, currency, network }), cache: "no-store"
+      }),
+      fetch(env.MODEMPAY_API_BASE_URL + "/balances", {
+        method: "GET", headers: { Authorization: "Bearer " + env.MODEMPAY_SECRET_KEY }, cache: "no-store"
+      })
+    ]);
+    feeQuote = await feeResponse.json().catch(() => ({}));
+    balance = await balanceResponse.json().catch(() => ({}));
+    if (!feeResponse.ok || !balanceResponse.ok) throw new Error("Could not verify Modem Pay payout fee and available balance.");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not verify Modem Pay payout balance.";
+    await admin.from("vendor_payout_attempts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.attempt_id);
+    await admin.from("vendor_payouts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.payout_id);
+    return { status: "awaiting_balance", message };
+  }
+  const feeData = feeQuote?.data ?? feeQuote;
+  const balanceData = balance?.data ?? balance;
+  const payoutFee = Number(feeData?.fee);
+  const payoutBalance = Number(balanceData?.payout_balance);
+  if (!Number.isFinite(payoutFee) || payoutFee < 0 || !Number.isFinite(payoutBalance)) {
+    const message = "Modem Pay returned an unreadable payout fee or payout balance; no transfer was attempted.";
+    await admin.from("vendor_payout_attempts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.attempt_id);
+    await admin.from("vendor_payouts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.payout_id);
+    return { status: "awaiting_balance", message };
+  }
+  if (payoutBalance + 0.000001 < amount + payoutFee) {
+    const message = "Waiting for Modem Pay settlement. Spendable balance: " + payoutBalance.toFixed(2) + " GMD; required: " + (amount + payoutFee).toFixed(2) + " GMD including payout fee.";
+    await admin.from("vendor_payout_attempts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.attempt_id);
+    await admin.from("vendor_payouts").update({ status: "awaiting_balance", error_message: message, updated_at: new Date().toISOString() }).eq("id", reservation.payout_id);
+    return { status: "awaiting_balance", message };
+  }
+
+  // Move the reserved attempt back to initiating immediately before the provider call.
+  await admin.from("vendor_payout_attempts").update({ status: "initiating", error_message: null, updated_at: new Date().toISOString() }).eq("id", reservation.attempt_id);
+  await admin.from("vendor_payouts").update({ status: "initiating", error_message: null, updated_at: new Date().toISOString() }).eq("id", reservation.payout_id);
   const externalReference = "vendora-" + order.id.replaceAll("-", "") + "-a" + reservation.attempt_number;
   let response: Response;
   let body: any;
