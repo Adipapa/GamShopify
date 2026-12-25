@@ -131,7 +131,12 @@ export async function POST(request: Request) {
         });
         if (noticeError) console.error("[notifications] paid order alert failed", noticeError);
       }
-      return NextResponse.json({ received: true, orderCreated: true, duplicate: !!finalized.already_paid });
+      // Pay the vendor immediately after the signed payment event finalizes the order.
+      const payout = await dispatchVendorPayout(finalized.order_id);
+      if (["failed", "initiating", "reservation_failed", "wallet_not_configured", "not_configured"].includes(payout.status)) {
+        console.error("[modempay] immediate vendor payout requires attention", { orderId: finalized.order_id, status: payout.status, message: payout.message });
+      }
+      return NextResponse.json({ received: true, orderCreated: true, duplicate: !!finalized.already_paid, payoutStatus: payout.status });
     }
     await admin.from("checkout_sessions").update({
       status: eventName === "charge.cancelled" ? "cancelled" : "failed",
@@ -302,8 +307,15 @@ export async function POST(request: Request) {
       const now = new Date().toISOString();
       await admin.from("payments").update({ status: "paid", paid_at: now }).eq("id", payment.id);
       await admin.from("orders").update({ payment_status: "paid" }).eq("id", payment.order_id);
-      const { data: paidOrder } = await admin.from("orders").select("status").eq("id", payment.order_id).maybeSingle();
-      if (paidOrder?.status === "completed") await dispatchVendorPayout(payment.order_id);
+    }
+    // Trigger the live vendor transfer immediately after verified payment.
+    // The payout reservation and provider idempotency key protect webhook retries.
+    const { data: paidOrder } = await admin.from("orders").select("status").eq("id", payment.order_id).maybeSingle();
+    if (paidOrder?.status !== "cancelled") {
+      const payout = await dispatchVendorPayout(payment.order_id);
+      if (["failed", "initiating", "reservation_failed", "wallet_not_configured", "not_configured"].includes(payout.status)) {
+        console.error("[modempay] immediate vendor payout requires attention", { orderId: payment.order_id, status: payout.status, message: payout.message });
+      }
     }
   } else if (eventName === "charge.failed" || eventName === "charge.cancelled") {
     if (payment.status === "pending") {
