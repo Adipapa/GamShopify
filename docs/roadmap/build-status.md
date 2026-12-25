@@ -2,7 +2,7 @@
 
 ## Main branch baseline
 
-The main branch contains the Supabase-backed Next.js application, merchant authentication and setup, 14-day trial records, AI store drafts, product creation and CSV import, public storefront and order placement, merchant order management, delivery/payment settings, platform admin overview, database migrations and CI checks.
+The main branch contains the Supabase-backed Next.js application, merchant authentication and setup, free commission-only vendor access, AI store drafts, product creation and CSV import, public storefront and order placement, merchant order management, delivery/payment settings, platform admin overview, database migrations and CI checks.
 
 ## Reconciliation notes
 
