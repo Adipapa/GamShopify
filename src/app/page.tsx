@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const benefits = [
   { title: "A storefront that feels like your brand", text: "Choose a storefront design, add your logo and use your brand colours.", image: "/images/customers.jpeg", alt: "Clothing boutique with a curated rail of garments" },
   { title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options.", image: "/images/productview.png", alt: "Products displayed in a Vendora storefront" },
-  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/orders.jpeg", alt: "Vendora merchant reviewing orders in the dashboard" }
+  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/dashboard.jpeg", alt: "Vendora merchant dashboard showing business performance" }
 ];
 
 const steps = [
