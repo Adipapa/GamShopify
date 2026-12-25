@@ -62,7 +62,6 @@ export default function PublishPage() {
           {busy ? "Submitting…" : "Submit for admin review"}
         </button>
       ) : (
-      ) : (
         <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <p className="font-bold text-emerald-900">Your webshop is published and live.</p>
           <p className="mt-1 text-sm text-emerald-800">Customers can now visit your store using the address above.</p>
