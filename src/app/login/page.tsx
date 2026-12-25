@@ -38,7 +38,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.06] tracking-[-.04em] sm:text-5xl lg:text-6xl">Your business. Your brand. <span className="text-[#0755e8]">Your online store.</span></h1>
         <p className="mt-5 max-w-xl text-base leading-7 text-[#53617d] sm:text-lg sm:leading-8">Log in to manage products, review customer orders and keep your business moving from one simple dashboard.</p>
         <div className="relative mt-8 aspect-[5/3] overflow-hidden rounded-xl bg-[#edf3ff]">
-          <Image src={heroImage} alt="Gambian entrepreneur and local retail business" fill priority sizes="(max-width: 1024px) 100vw, 55vw" unoptimized className="object-cover"/>
+          <Image src={heroImage} alt="Gambian entrepreneur and local retail business" fill priority sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover"/>
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071746]/75 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7"><p className="text-sm font-semibold text-white">Made for local businesses. Built to grow with you.</p></div>
         </div>
       </div>
