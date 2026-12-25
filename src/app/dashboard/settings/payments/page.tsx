@@ -17,7 +17,10 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
   const metadata = (connection?.metadata ?? {}) as Record<string,unknown>;
   const configured = connection?.status === "connected" && typeof metadata.payout_account_number === "string" && !!metadata.payout_account_number;
   const ready = !!env.MODEMPAY_SECRET_KEY;
-  const message = params.modem === "saved" ? "Your vendor payout wallet has been saved and is available immediately for new payments."
+  const payoutAvailableAt = typeof metadata.payout_available_at === "string" ? new Date(metadata.payout_available_at) : null;
+  const securityHoldActive = !!payoutAvailableAt && Number.isFinite(payoutAvailableAt.getTime()) && payoutAvailableAt.getTime() > Date.now();
+  const message = params.modem === "security_hold" ? "Your Wave number was changed. A 48-hour security hold is active for this store's new online checkouts."
+    : params.modem === "saved" ? "Your vendor payout wallet has been saved. New vendors can receive payments immediately."
     : params.error === "not_configured" ? "Vendora's central Modem Pay API key has not been configured."
     : params.error === "save_failed" ? "Vendora could not save your payout details. Please try again."
     : params.error === "audit_failed" ? "Vendora could not securely record this wallet change, so the change was not accepted. Please try again or contact support."
@@ -31,6 +34,11 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
       <h1 className="mt-2 text-3xl font-black tracking-tight text-[#10234f] sm:text-4xl">Vendor payout details</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-[#68758d]">Vendora collects customer payments through one central Modem Pay merchant account. Add the Wave or Afrimoney wallet where your store should receive its order proceeds. You do not need a separate Modem Pay merchant account.</p>
       {message && <div role="status" className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">{message}</div>}
+      {securityHoldActive && <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+        <p className="font-black">48-hour Wave number change security hold</p>
+        <p className="mt-1">New online checkouts are paused until {payoutAvailableAt!.toLocaleString()}. This applies only when an existing Wave wallet number is replaced with a different Wave number. A vendor adding their first number is not held.</p>
+        <p className="mt-1">Orders created before the change keep their original payout destination.</p>
+      </div>}
       <section className="mt-7 rounded-2xl border border-[#e2e9f5] bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#10234f] text-xl font-black text-white">M</div><div><h2 className="font-black text-[#10234f]">Modem Pay vendor payouts</h2><p className="text-xs text-[#758198]">Wave or Afrimoney wallet</p></div></div>
@@ -63,7 +71,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
         )}
         {configured && <p className="mt-4 text-xs text-[#758198]">Current wallet: {String(metadata.settlement_code === "1002" ? "Afrimoney" : "Wave")} ending in {String(metadata.account_last4 || "—")}. Update the details above to change the payout destination.</p>}
       </section>
-      <p className="mt-5 text-xs leading-5 text-[#8993a6]">Payout-wallet changes take effect immediately and are recorded in Vendora's audit log. Each order keeps the payout wallet that was on file when the order was created; changing this setting cannot redirect an existing order. Payouts are sent from Vendora's central Modem Pay balance. Processing fees may apply.</p>
+      <p className="mt-5 text-xs leading-5 text-[#8993a6]">First-time wallet setup is available immediately. For security, replacing one Wave number with another activates a 48-hour hold on new online checkouts; switching networks does not. Every change is recorded in Vendora's audit log. Each order keeps the payout wallet that was on file when the order was created. Payouts are sent from Vendora's central Modem Pay balance. Processing fees may apply.</p>
     </div>
   </main>;
 }
