@@ -103,7 +103,7 @@ export default async function Home() {
     <DashboardPreview/>
 
     <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8 sm:pb-16"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
-  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"photo-1441986300917-64674bd600d8",alt:"Clothing displayed in a boutique"},
+  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"https://drive.google.com/thumbnail?id=1XXs3-6viKLUUZCIAZD7GFeVeViQ1D3Ej&sz=w1800",alt:"A local business storefront showcasing its brand and products"},
   {title:"Product management",text:"Showcase your products beautifully.",image:"photo-1608248543803-ba4f8c70ae0b",alt:"Skincare products arranged on a counter"},
   {title:"Online payments",text:"Take payments securely with ModemPay.",image:"https://drive.google.com/thumbnail?id=1R5M2pTHqtchRio5253cLHvVRIAQQuPsR&sz=w1800",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
   {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=85",alt:"Gambian motorcycle courier preparing a parcel for delivery"}
