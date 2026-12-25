@@ -85,6 +85,8 @@ begin
 end;
 $$;
 
+revoke all on function public.capture_order_payout_destination() from public, anon, authenticated;
+
 drop trigger if exists capture_order_payout_destination on public.orders;
 create trigger capture_order_payout_destination
 before insert on public.orders
