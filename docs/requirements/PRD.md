@@ -109,7 +109,7 @@ Required capabilities:
 - Merchant and store directory.
 - View store status and plan.
 - Suspend/reactivate a store with an audit trail.
-- Manage subscription plans and feature limits.
+- Manage commission settings and marketplace transaction controls.
 - Configure payment-provider availability.
 - View platform-level order and usage metrics.
 - Manage support requests and operational notices.

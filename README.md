@@ -13,7 +13,7 @@ A merchant describes their business, generates a store draft, adds products, rev
 - Wave Business as the only planned initial payment provider.
 - Platform subdomains only; custom domains are out of initial scope.
 - Merchant-managed delivery zones, delivery charges and pickup.
-- Monthly subscriptions with a 14-day free trial.
+- Free vendor accounts with no monthly subscription or trial; Vendora earns a 7.5% commission on successful product sales.
 - Gambia-first launch with international-ready data model.
 
 See confirmed decisions in docs/decisions/confirmed-product-decisions.md.
@@ -23,7 +23,7 @@ See confirmed decisions in docs/decisions/confirmed-product-decisions.md.
 - src/app — public landing page, merchant dashboard, storefront routes and API handlers.
 - src/components — reusable merchant and storefront UI.
 - src/lib — Supabase, AI, CSV parsing, environment validation and shared utilities.
-- supabase/migrations — tenant schema/RLS, trial provisioning, media storage and atomic checkout.
+- supabase/migrations — tenant schema/RLS, historical billing schema, media storage and atomic checkout.
 - docs — product requirements, architecture, roadmap and implementation decisions.
 
 ## Implemented foundation
@@ -31,7 +31,7 @@ See confirmed decisions in docs/decisions/confirmed-product-decisions.md.
 - Public marketing landing page and responsive merchant portal.
 - Supabase email/password signup and login routes.
 - Merchant profile and store creation.
-- 14-day trial provisioning and monthly plan overview.
+- Free merchant onboarding with no subscription or trial.
 - AI prompt-to-store draft generation with schema validation, version saving and merchant approval before applying.
 - Product creation with image uploads and CSV import preview/validation.
 - Published store route and platform-subdomain rewrite.
@@ -61,7 +61,7 @@ The initial code foundation passes the repository's GitHub Actions typecheck, li
 
 Not yet production-ready:
 - Wave checkout is a guarded placeholder. Production integration needs Wave's written SaaS approval, merchant connection model, API credentials, webhook contract, settlement confirmation and acceptance of the configured Vendora store domain.
-- Subscription billing checkout/renewal is not active. Monthly plan display and the 14-day trial record are implemented; a supported monthly billing route must be confirmed.
+- Vendor subscriptions and trials have been removed. Historical subscription invoices and records are retained for audit only.
 - AI image generation and conversational post-generation editing are not implemented.
 - The storefront renderer is a basic initial theme; generated section layouts, advanced themes and SEO controls need further work.
 - Delivery-zone CRUD, automated customer notifications, refunds, product editing/archiving, variants and richer inventory tools remain to be completed.

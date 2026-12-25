@@ -2,7 +2,7 @@
 
 ## Main branch baseline
 
-The main branch contains the Supabase-backed Next.js application, merchant authentication and setup, 14-day trial records, AI store drafts, product creation and CSV import, public storefront and order placement, merchant order management, delivery/payment settings, platform admin overview, database migrations and CI checks.
+The main branch contains the Supabase-backed Next.js application, merchant authentication and setup, free commission-only vendor access, AI store drafts, product creation and CSV import, public storefront and order placement, merchant order management, delivery/payment settings, platform admin overview, database migrations and CI checks.
 
 ## Reconciliation notes
 
@@ -14,7 +14,7 @@ Pull Request #1 was developed independently against an older base and introduces
 - Complete AI Store Studio editing, live preview, undo/version restore and image-generation asset management.
 - Product variants, categories, stock adjustment controls and customer management.
 - Delivery-zone editing and delivery-address validation.
-- Subscription plan configuration, monthly pricing, billing checkout, renewals, grace periods and billing UI.
+- Free commission-based vendor access and transaction-level marketplace accounting.
 - Cross-tenant security and end-to-end tests, rate limiting, abuse protection and audit review.
 - Production hosting, wildcard DNS/TLS, secrets, backups and restore rehearsal.
 - Performance, accessibility, privacy, legal and operational readiness checks.

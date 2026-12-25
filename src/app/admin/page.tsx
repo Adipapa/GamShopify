@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { platformAdminEmails } from "@/lib/env";
 import { AdminUserManagement } from "@/components/admin-user-management";
-import { AdminSubscriptionFinance } from "@/components/admin-subscription-finance";
 import { AdminPlatformOperations } from "@/components/admin-platform-operations";
 import { AdminMarketplaceModeration } from "@/components/admin-marketplace-moderation";
 import { AdminStoreManagement } from "@/components/admin-store-management";
@@ -24,7 +23,7 @@ const money = (value?: number | string | null, currency = "GMD") => value === nu
 const shortId = (value?: string | null) => value ? value.slice(0, 8) : "—";
 const statusClass = (status?: string | null) => {
   if (["published", "active", "paid", "completed", "connected"].includes(status ?? "")) return "bg-emerald-50 text-emerald-700";
-  if (["pending", "trialing", "processing", "ready", "past_due"].includes(status ?? "")) return "bg-amber-50 text-amber-700";
+  if (["pending", "processing", "ready"].includes(status ?? "")) return "bg-amber-50 text-amber-700";
   if (["suspended", "cancelled", "failed", "refunded", "expired"].includes(status ?? "")) return "bg-rose-50 text-rose-700";
   return "bg-slate-100 text-slate-600";
 };
@@ -52,9 +51,9 @@ export default async function AdminPage() {
   revenueSince.setHours(0,0,0,0);
   const [
     merchantsCount, storesCount, publishedCount, ordersCount, pendingOrdersCount,
-    productsCount, customersCount, subscriptionsCount, activeSubscriptionsCount,
+    productsCount, customersCount,
     paymentsCount, paidPaymentsCount, generationsCount,
-    merchantsResult, storesResult, ordersResult, subscriptionsResult, paymentsResult, generationsResult,
+    merchantsResult, storesResult, ordersResult, paymentsResult, generationsResult,
     usersResult, revenueHistoryResult, unpaidOrdersResult
   ] = await Promise.all([
     admin.from("merchants").select("*", { count: "exact", head: true }),
@@ -64,15 +63,12 @@ export default async function AdminPage() {
     admin.from("orders").select("*", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("products").select("*", { count: "exact", head: true }),
     admin.from("customers").select("*", { count: "exact", head: true }),
-    admin.from("subscriptions").select("*", { count: "exact", head: true }),
-    admin.from("subscriptions").select("*", { count: "exact", head: true }).in("status", ["active", "trialing"]),
     admin.from("payments").select("*", { count: "exact", head: true }),
     admin.from("payments").select("*", { count: "exact", head: true }).eq("status", "paid"),
     admin.from("ai_generations").select("*", { count: "exact", head: true }),
     admin.from("merchants").select("id,owner_id,business_name,phone,country_code,created_at").order("created_at", { ascending: false }).limit(1000),
     admin.from("stores").select("id,owner_id,name,slug,status,currency,verified_business,trusted_seller,created_at").order("created_at", { ascending: false }).limit(1000),
     admin.from("orders").select("id,owner_id,store_id,order_number,customer_name,total,currency,status,payment_status,created_at").order("created_at", { ascending: false }).limit(8),
-    admin.from("subscriptions").select("id,owner_id,plan_code,status,trial_ends_at,current_period_end,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("payments").select("id,owner_id,store_id,order_id,amount,currency,status,provider,provider_reference,created_at").order("created_at", { ascending: false }).limit(8),
     admin.from("ai_generations").select("id,owner_id,store_id,status,prompt,created_at").order("created_at", { ascending: false }).limit(8),
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
@@ -135,14 +131,13 @@ export default async function AdminPage() {
   for(const order of unpaidOrdersResult.data??[]){const currency=order.currency||"GMD";unpaidByCurrency.set(currency,(unpaidByCurrency.get(currency)??0)+Number(order.total||0));}
   const revenueCurrencies = [...new Set([...collectedByCurrency.keys(),...unpaidByCurrency.keys()])];
   const revenueCurrencyList = revenueCurrencies.length?revenueCurrencies:["GMD"];
-  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, subscriptionsResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error, moderationProductsResult.error, auditEntriesResult.error, moderationStoresResult.error, complaintsResult.error].filter(Boolean);
+  const errors = [merchantsResult.error, storesResult.error, ordersResult.error, paymentsResult.error, generationsResult.error, revenueHistoryResult.error, unpaidOrdersResult.error, moderationProductsResult.error, auditEntriesResult.error, moderationStoresResult.error, complaintsResult.error].filter(Boolean);
   const cards = [
     { label: "Merchants", value: merchantsCount.count, note: "Registered business profiles", icon: "M" },
     { label: "Stores", value: storesCount.count, note: `${publishedCount.count ?? 0} published`, icon: "S" },
     { label: "Orders", value: ordersCount.count, note: `${pendingOrdersCount.count ?? 0} awaiting action`, icon: "O" },
     { label: "Products", value: productsCount.count, note: "Across all merchant stores", icon: "P" },
     { label: "Customers", value: customersCount.count, note: "Store customer records", icon: "C" },
-    { label: "Subscriptions", value: subscriptionsCount.count, note: `${activeSubscriptionsCount.count ?? 0} active or trialing`, icon: "↻" },
     { label: "Payments", value: paymentsCount.count, note: `${paidPaymentsCount.count ?? 0} marked paid`, icon: "₳" },
     { label: "AI generations", value: generationsCount.count, note: "Store creation and updates", icon: "AI" }
   ];
@@ -157,9 +152,8 @@ export default async function AdminPage() {
       <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4">{cards.map(card => <article key={card.label} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5"><div className="flex items-center justify-between gap-1"><p className="text-xs font-semibold text-slate-500 sm:text-sm">{card.label}</p><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{card.icon}</span></div><p className="mt-3 break-words text-2xl font-black tabular-nums sm:text-3xl">{card.value ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.note}</p></article>)}</div>
       <section id="overview" className="mt-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:mt-6 sm:p-5">
         <SectionTitle eyebrow="Financial performance" title="Revenue analytics"/>
-        <p className="mb-4 text-xs leading-5 text-slate-500">Merchant sales payments and Vendora subscription billing are separate. Merchant payment figures below exclude unpaid customer orders; subscription income, MRR and receivables are reported in the dedicated platform billing section.</p>
+        <p className="mb-4 text-xs leading-5 text-slate-500">Merchant sales payments are shown below. Unpaid customer orders are not counted as collected revenue.</p>
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
-          <article className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">Vendora subscription income</p><p className="mt-2 text-lg font-black text-slate-800 sm:text-xl">Tracked separately below</p><p className="mt-1 text-[10px] leading-4 text-slate-500">Paid subscription invoices, recurring revenue, trial conversions and outstanding invoices are shown in Platform billing.</p></article>
           {revenueCurrencyList.map(currency=><article key={currency} className="rounded-xl bg-slate-50 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">Merchant payments collected · {currency}</p><p className="mt-2 break-words text-xl font-black tabular-nums sm:text-2xl">{money(collectedByCurrency.get(currency)??0,currency)}</p><p className="mt-1 text-[10px] text-slate-500">{(revenueByCurrency.get(currency)?.size??0)} months with payments</p></article>)}
           {revenueCurrencyList.map(currency=><article key={"unpaid-"+currency} className="rounded-xl bg-amber-50 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-amber-800 sm:text-xs">Unpaid order value · {currency}</p><p className="mt-2 break-words text-xl font-black tabular-nums text-amber-950 sm:text-2xl">{money(unpaidByCurrency.get(currency)??0,currency)}</p><p className="mt-1 text-[10px] text-amber-800">Not collected revenue</p></article>)}
         </div>
@@ -173,7 +167,6 @@ export default async function AdminPage() {
       <AdminPlatformOperations/>
       <AdminStoreManagement initialStores={(storesResult.data ?? []).map(store => ({ id: store.id, owner_id: store.owner_id, name: store.name, slug: store.slug, status: store.status, created_at: store.created_at }))} ownerEmails={Object.fromEntries(userEmails)}/>
       <AdminComplaints initialComplaints={adminComplaints}/>
-      <AdminSubscriptionFinance/>
 
       <AdminUserManagement initialUsers={adminUsers}/>
       <AdminMarketplaceModeration initialProducts={moderationProducts} auditEntries={auditEntries}/>
@@ -193,10 +186,6 @@ export default async function AdminPage() {
         {(ordersResult.data ?? []).length === 0 && <Empty>No orders have been placed yet.</Empty>}
       </section>
 
-      <section id="subscriptions" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle eyebrow="Billing" title="Subscriptions" count={subscriptionsCount.count}/>
-        <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Merchant</th><th className="px-4 py-3">Plan</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Trial ends</th><th className="px-4 py-3">Period ends</th></tr></thead><tbody className="divide-y divide-slate-100">{(subscriptionsResult.data ?? []).map(s => <tr key={s.id}><td className="px-4 py-3 font-medium">{merchantEmail(s.owner_id)}</td><td className="px-4 py-3 capitalize">{s.plan_code}</td><td className="px-4 py-3"><Status value={s.status}/></td><td className="px-4 py-3 text-slate-500">{dateTime(s.trial_ends_at)}</td><td className="px-4 py-3 text-slate-500">{dateTime(s.current_period_end)}</td></tr>)}</tbody></Table>
-        {(subscriptionsResult.data ?? []).length === 0 && <Empty>No subscriptions found.</Empty>}
-      </section>
 
       <section id="payments" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle eyebrow="Transactions" title="Recent payments" count={paymentsCount.count}/>
         <Table><thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Merchant</th><th className="px-4 py-3">Provider</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th></tr></thead><tbody className="divide-y divide-slate-100">{(paymentsResult.data ?? []).map(p => <tr key={p.id}><td className="px-4 py-3 font-mono text-xs">{p.provider_reference || shortId(p.id)}</td><td className="px-4 py-3 text-slate-600">{merchantEmail(p.owner_id)}</td><td className="px-4 py-3 uppercase">{p.provider}</td><td className="px-4 py-3 font-semibold">{money(p.amount,p.currency)}</td><td className="px-4 py-3"><Status value={p.status}/></td><td className="px-4 py-3 text-slate-500">{dateTime(p.created_at)}</td></tr>)}</tbody></Table>
@@ -225,7 +214,6 @@ export default async function AdminPage() {
           #merchants .admin-data-table td:nth-child(1):before{content:"Business"}#merchants .admin-data-table td:nth-child(2):before{content:"Account email"}#merchants .admin-data-table td:nth-child(3):before{content:"Phone"}#merchants .admin-data-table td:nth-child(4):before{content:"Country"}#merchants .admin-data-table td:nth-child(5):before{content:"Joined"}
           #stores .admin-data-table td:nth-child(1):before{content:"Store"}#stores .admin-data-table td:nth-child(2):before{content:"Owner"}#stores .admin-data-table td:nth-child(3):before{content:"Store URL"}#stores .admin-data-table td:nth-child(4):before{content:"Currency"}#stores .admin-data-table td:nth-child(5):before{content:"Trust badges"}#stores .admin-data-table td:nth-child(6):before{content:"Status"}#stores .admin-data-table td:nth-child(7):before{content:"Created"}
           #orders .admin-data-table td:nth-child(1):before{content:"Order"}#orders .admin-data-table td:nth-child(2):before{content:"Customer"}#orders .admin-data-table td:nth-child(3):before{content:"Merchant"}#orders .admin-data-table td:nth-child(4):before{content:"Order value"}#orders .admin-data-table td:nth-child(5):before{content:"Order status"}#orders .admin-data-table td:nth-child(6):before{content:"Payment status"}#orders .admin-data-table td:nth-child(7):before{content:"Date"}
-          #subscriptions .admin-data-table td:nth-child(1):before{content:"Merchant"}#subscriptions .admin-data-table td:nth-child(2):before{content:"Plan"}#subscriptions .admin-data-table td:nth-child(3):before{content:"Status"}#subscriptions .admin-data-table td:nth-child(4):before{content:"Trial ends"}#subscriptions .admin-data-table td:nth-child(5):before{content:"Period ends"}
           #payments .admin-data-table td:nth-child(1):before{content:"Reference"}#payments .admin-data-table td:nth-child(2):before{content:"Merchant"}#payments .admin-data-table td:nth-child(3):before{content:"Provider"}#payments .admin-data-table td:nth-child(4):before{content:"Amount"}#payments .admin-data-table td:nth-child(5):before{content:"Status"}#payments .admin-data-table td:nth-child(6):before{content:"Date"}
           #ai-activity .admin-data-table td:nth-child(1):before{content:"Merchant"}#ai-activity .admin-data-table td:nth-child(2):before{content:"Prompt"}#ai-activity .admin-data-table td:nth-child(3):before{content:"Status"}#ai-activity .admin-data-table td:nth-child(4):before{content:"Date"}
         }

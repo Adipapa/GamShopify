@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CreditCard, Truck, ShoppingBag, Receipt, ShieldCheck, Star, MessageSquareWarning, Boxes, Palette, Share2 } from "lucide-react";
+import { CreditCard, Truck, ShoppingBag, ShieldCheck, Star, MessageSquareWarning, Boxes, Palette, Share2 } from "lucide-react";
 
 const settings = [
   { href: "/dashboard/settings/payments", title: "Payments", description: "Connect Modem Pay and manage your payout details.", icon: CreditCard },
@@ -11,7 +11,6 @@ const settings = [
   { href: "/dashboard/appearance", title: "Store appearance", description: "Choose your storefront template, logo and brand colours.", icon: Palette },
   { href: "/dashboard/settings/delivery", title: "Delivery", description: "Set delivery areas, charges and pickup availability.", icon: Truck },
   { href: "/dashboard/settings/orders", title: "Order settings", description: "Pause new orders or manage delivery and pickup options.", icon: ShoppingBag },
-  { href: "/dashboard/billing", title: "Billing", description: "Review your Vendora plan and subscription.", icon: Receipt },
   { href: "/dashboard/inventory", title: "Inventory", description: "Review stock levels and low-stock products.", icon: Boxes },
   { href: "/dashboard/verification", title: "Business verification", description: "Apply for a Verified Business badge.", icon: ShieldCheck },
   { href: "/dashboard/reviews", title: "Customer reviews", description: "Manage ratings and customer feedback.", icon: Star },

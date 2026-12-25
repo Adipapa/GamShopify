@@ -6,7 +6,7 @@
 - Initial payment provider: Wave only. Do not represent integration as production-ready until Wave approves the platform model and credentials are tested.
 - Initial domain model: platform subdomains only; no custom domains in the first release.
 - Fulfilment: merchant-configured delivery zones/fees and customer pickup.
-- Merchant billing: monthly subscriptions with a 14-day trial.
+- Vendor pricing: free access with no monthly subscription or trial; Vendora earns a 7.5% commission on successful product sales.
 - Architecture must support additional countries, currencies, languages and payment providers without rewriting the core.
 - Initial launch market: The Gambia; default currency GMD.
 - Never store Wave PINs or passwords. Use provider-issued credentials/authorization only.
