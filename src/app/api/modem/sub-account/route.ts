@@ -87,8 +87,17 @@ export async function POST(request: Request) {
       change_source: "vendor_settings"
     });
     if (auditError) {
-      console.error("[modempay] payout destination audit insert failed", auditError);
-      // Keep the destination in its 48-hour hold if the audit write fails.
+      console.error("[modempay] payout destination audit insert failed; reverting settings", auditError);
+      if (existing?.id) {
+        await admin.from("payment_connections").update({
+          status: existing.status,
+          metadata: previous
+        }).eq("id", existing.id);
+      } else {
+        await admin.from("payment_connections").delete()
+          .eq("store_id", store.id).eq("owner_id", user.id).eq("provider", "modem_pay");
+      }
+      return NextResponse.redirect(new URL("/dashboard/settings/payments?error=audit_failed", env.NEXT_PUBLIC_APP_URL), 303);
     }
   }
 
