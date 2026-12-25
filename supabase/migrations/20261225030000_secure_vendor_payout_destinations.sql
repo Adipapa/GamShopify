@@ -38,6 +38,40 @@ alter table public.vendor_payouts drop constraint if exists vendor_payouts_statu
 alter table public.vendor_payouts add constraint vendor_payouts_status_check
   check (status in ('initiating','awaiting_balance','destination_review','pending','completed','failed','pending_review','queued','held_minimum'));
 
+-- Existing paid orders predate immutable snapshots. Do not guess their destination:
+-- move every unpaid/failed legacy allocation into the admin manual-review queue.
+update public.vendor_payouts
+set status='destination_review',
+    error_message='Legacy payout has no immutable destination snapshot. Verify the intended wallet and payment history manually before retrying.',
+    updated_at=now()
+where status <> 'completed'
+  and payout_account_number is null;
+
+insert into public.vendor_payouts(
+  order_id,owner_id,store_id,amount,currency,network,account_number_last4,
+  idempotency_key,status,error_message
+)
+select
+  o.id,o.owner_id,o.store_id,
+  greatest(0,round((
+    coalesce(o.subtotal,0)+coalesce(o.delivery_fee,0)
+    +greatest(0,coalesce(p.amount,o.total)-coalesce(o.total,0))
+    -case when o.commission_payer='vendor' then coalesce(o.online_transaction_fee,0) else 0 end
+  )*100)/100),
+  coalesce(o.currency,'GMD'),'unknown',null,
+  'vendora-order-'||o.id::text,'destination_review',
+  'Legacy paid order has no immutable payout destination snapshot. Verify the intended wallet and payment history manually before paying.'
+from public.orders o
+left join lateral (
+  select amount from public.payments
+  where order_id=o.id and provider='modem_pay' and status='paid'
+  order by paid_at desc nulls last limit 1
+) p on true
+where o.payment_status='paid'
+  and o.status <> 'cancelled'
+  and not exists(select 1 from public.vendor_payouts vp where vp.order_id=o.id)
+on conflict (order_id) do nothing;
+
 -- Every new order gets an immutable destination snapshot. A recently changed wallet
 -- cannot be used for new orders until the 48-hour security hold expires.
 create or replace function public.capture_order_payout_destination()
