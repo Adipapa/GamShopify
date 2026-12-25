@@ -1,13 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 
-type SignupPageProps = { searchParams: Promise<{ error?: string; stage?: string }> };
+type SignupPageProps = { searchParams: Promise<{ error?: string; stage?: string; reason?: string }> };
 const errorMessages: Record<string, string> = {
   invalid: "Enter your name, a valid email address and a password of at least 10 characters.",
-  signup: "We could not create your account. The email may already be registered, or the signup request was rejected.",
+  signup: "We couldn't create your account. Review the message below and try again.",
   profile: "Your login was created, but we could not create your merchant profile. Please contact support.",
   store: "Your merchant profile was created, but your store setup failed. Please contact support.",
   setup: "Account setup failed unexpectedly. Please try again later."
+};
+
+const signupReasonMessages: Record<string, string> = {
+  email_exists: "An account already uses this email address. Log in instead, or use a different email.",
+  invalid_email: "That email address doesn't look valid. Check for typing errors.",
+  weak_password: "Choose a stronger password with at least 10 characters.",
+  rate_limited: "Too many account attempts were made. Wait a few minutes and try again.",
+  signup_disabled: "New account registration is temporarily unavailable. Please contact Vendora support."
 };
 
 const heroImage = "/images/hero.jpeg";
@@ -39,7 +47,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         <div className="inline-flex rounded-full bg-[#edf3ff] px-3 py-1.5 text-xs font-semibold text-[#0755e8]">FREE TO JOIN</div>
         <h2 className="mt-5 text-3xl font-semibold tracking-tight text-[#071746]">Create your account.</h2>
         <p className="mt-2 text-sm leading-6 text-[#68758d]">A few details to get your online store started.</p>
-        {message && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{message}{params.error === "setup" && params.stage && <p className="mt-1 text-xs">Reference stage: {params.stage}</p>}</div>}
+        {message && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{message}{params.reason && signupReasonMessages[params.reason] && <p className="mt-2">{signupReasonMessages[params.reason]}</p>}{params.error === "setup" && params.stage && <p className="mt-1 text-xs">Reference stage: {params.stage}</p>}</div>}
         <form action="/auth/signup" method="post" className="mt-7 space-y-4">
           <label className="block text-sm font-semibold text-[#243657]">Your name<input name="name" required autoComplete="name" placeholder="Your full name" className="mt-2 w-full rounded-lg border border-[#dce3f0] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#0755e8] focus:ring-4 focus:ring-blue-100"/></label>
           <label className="block text-sm font-semibold text-[#243657]">Email address<input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="mt-2 w-full rounded-lg border border-[#dce3f0] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#0755e8] focus:ring-4 focus:ring-blue-100"/></label>
