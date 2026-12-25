@@ -41,8 +41,13 @@ export async function POST(request: Request) {
   const oldNumber = typeof previous.payout_account_number === "string" ? previous.payout_account_number : "";
   const oldNetwork = typeof previous.settlement_network_code === "string" ? previous.settlement_network_code : "";
   const changed = oldNumber !== accountNumber || oldNetwork !== network;
+  // Apply the security hold only when an already-configured Wave wallet is replaced
+  // with a different Wave number. First-time setup and network changes are immediate.
+  const waveToWaveNumberChange = !!oldNumber && oldNetwork === "1001" && network === "1001" && oldNumber !== accountNumber;
   const now = new Date();
-  const availableAt = changed ? new Date(now.getTime() + SECURITY_HOLD_HOURS * 60 * 60 * 1000) : null;
+  const availableAt = waveToWaveNumberChange
+    ? new Date(now.getTime() + SECURITY_HOLD_HOURS * 60 * 60 * 1000)
+    : now;
   const metadata = {
     ...previous,
     payout_method: "mobile_money",
@@ -52,13 +57,13 @@ export async function POST(request: Request) {
     account_last4: accountNumber.slice(-4),
     payout_beneficiary_name: store.name,
     vendora_commission_bps: 750,
+    payout_available_at: availableAt.toISOString(),
+    payout_change_pending: waveToWaveNumberChange,
     ...(changed ? {
       previous_payout_account_number: oldNumber || null,
       previous_settlement_network_code: oldNetwork || null,
       previous_payout_beneficiary_name: typeof previous.payout_beneficiary_name === "string" ? previous.payout_beneficiary_name : null,
       payout_destination_changed_at: now.toISOString(),
-      payout_available_at: availableAt!.toISOString(),
-      payout_change_pending: true
     } : {})
   };
 
@@ -76,7 +81,7 @@ export async function POST(request: Request) {
     return NextResponse.redirect(new URL("/dashboard/settings/payments?error=save_failed", env.NEXT_PUBLIC_APP_URL), 303);
   }
 
-  if (changed && availableAt) {
+  if (changed) {
     const { error: auditError } = await admin.from("payout_destination_audit").insert({
       owner_id: user.id,
       store_id: store.id,
@@ -105,6 +110,6 @@ export async function POST(request: Request) {
   }
 
   const target = new URL("/dashboard/settings/payments", env.NEXT_PUBLIC_APP_URL);
-  target.searchParams.set("modem", changed ? "security_hold" : "saved");
+  target.searchParams.set("modem", waveToWaveNumberChange ? "security_hold" : "saved");
   return NextResponse.redirect(target, 303);
 }
