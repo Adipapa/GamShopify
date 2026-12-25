@@ -14,7 +14,7 @@ Pull Request #1 was developed independently against an older base and introduces
 - Complete AI Store Studio editing, live preview, undo/version restore and image-generation asset management.
 - Product variants, categories, stock adjustment controls and customer management.
 - Delivery-zone editing and delivery-address validation.
-- Subscription plan configuration, monthly pricing, billing checkout, renewals, grace periods and billing UI.
+- Free commission-based vendor access and transaction-level marketplace accounting.
 - Cross-tenant security and end-to-end tests, rate limiting, abuse protection and audit review.
 - Production hosting, wildcard DNS/TLS, secrets, backups and restore rehearsal.
 - Performance, accessibility, privacy, legal and operational readiness checks.
