@@ -41,7 +41,17 @@ export async function POST(request: Request) {
         status: error.status ?? null,
         code: error.code ?? null,
       });
-      const reason = encodeURIComponent(error.code || "auth_rejected");
+      const code = String(error.code || "").toLowerCase();
+      const message = error.message.toLowerCase();
+      const reason = code.includes("email_not_confirmed") || message.includes("email not confirmed")
+        ? "email_not_confirmed"
+        : code.includes("rate_limit") || code.includes("too_many") || error.status === 429
+          ? "rate_limited"
+          : code.includes("user_banned") || code.includes("user_disabled")
+            ? "account_disabled"
+            : error.status === 500 || error.status === 503
+              ? "service_unavailable"
+              : "invalid_credentials";
       return redirectTo(request, `/login?error=invalid&reason=${reason}`);
     }
 
