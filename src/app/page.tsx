@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 const benefits = [
   { title: "A storefront that feels like your brand", text: "Choose a storefront design, add your logo and use your brand colours.", image: "/images/customers.jpeg", fit: "object-cover", alt: "Clothing boutique with a curated rail of garments" },
-  { title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options.", image: "/images/productview.png", fit: "object-contain", alt: "Products displayed in a Vendora storefront" },
-  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/dashboard.jpeg", fit: "object-contain", alt: "Vendora merchant dashboard showing business performance" }
+  { title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options.", image: "/images/productview.png", fit: "object-cover", alt: "Products displayed in a Vendora storefront" },
+  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/dashboard.jpeg", fit: "object-cover", alt: "Vendora merchant dashboard showing business performance" }
 ];
 
 const steps = [
@@ -66,7 +66,7 @@ function DashboardPreview() {
         </ul>
       </div>
       <div className="relative min-h-[300px] overflow-hidden bg-[#e9e5dd] sm:min-h-[390px]">
-        <Image src="/images/dashboard.jpeg" alt="Vendora merchant reviewing orders in the dashboard" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-contain object-center"/>
+        <Image src="/images/dashboard.jpeg" alt="Vendora merchant reviewing orders in the dashboard" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-cover object-center"/>
       </div>
     </div>
   </section>;
@@ -103,8 +103,8 @@ export default async function Home() {
     <DashboardPreview/>
 
     <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8 sm:pb-16"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
-  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"/images/autovybe.png",fit:"object-contain",alt:"Auto Vybe Gambia online storefront"},
-  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productmanage.png",fit:"object-contain",alt:"Product management in the Vendora dashboard"},
+  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"/images/autovybe.png",fit:"object-cover",alt:"Auto Vybe Gambia online storefront"},
+  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productmanage.png",fit:"object-cover",alt:"Product management in the Vendora dashboard"},
   {title:"Online payments",text:"Take payments securely with ModemPay.",image:"/images/payment.jpeg",fit:"object-cover",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
   {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"/images/delivery.jpeg",fit:"object-cover",alt:"Delivery and fulfilment for online orders"}
 ].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className={`${item.fit} object-center`}/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
