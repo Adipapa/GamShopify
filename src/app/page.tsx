@@ -7,9 +7,9 @@ import { ArrowRight, Check, ChevronDown } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 const benefits = [
-  { title: "A storefront that feels like your brand", text: "Choose a storefront design, add your logo and use your brand colours.", image: "/images/customers.jpeg", alt: "Clothing boutique with a curated rail of garments" },
-  { title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options.", image: "/images/productview.png", alt: "Products displayed in a Vendora storefront" },
-  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/dashboard.jpeg", alt: "Vendora merchant dashboard showing business performance" }
+  { title: "A storefront that feels like your brand", text: "Choose a storefront design, add your logo and use your brand colours.", image: "/images/customers.jpeg", fit: "object-cover", alt: "Clothing boutique with a curated rail of garments" },
+  { title: "Products customers can explore", text: "Show clear product photos, descriptions, prices, sizes and colour options.", image: "/images/productview.png", fit: "object-contain", alt: "Products displayed in a Vendora storefront" },
+  { title: "Orders in one dashboard", text: "Review incoming orders and keep your products and stock organised.", image: "/images/dashboard.jpeg", fit: "object-contain", alt: "Vendora merchant dashboard showing business performance" }
 ];
 
 const steps = [
@@ -103,11 +103,11 @@ export default async function Home() {
     <DashboardPreview/>
 
     <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-8 sm:pb-16"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
-  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"/images/autovybe.png",alt:"Auto Vybe Gambia online storefront"},
-  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productmanage.png",alt:"Product management in the Vendora dashboard"},
-  {title:"Online payments",text:"Take payments securely with ModemPay.",image:"/images/payment.jpeg",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
-  {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"/images/delivery.jpeg",alt:"Delivery and fulfilment for online orders"}
-].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className="object-contain object-center"/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
+  {title:"Your own storefront",text:"Build a store that reflects your brand.",image:"/images/autovybe.png",fit:"object-contain",alt:"Auto Vybe Gambia online storefront"},
+  {title:"Product management",text:"Showcase your products beautifully.",image:"/images/productmanage.png",fit:"object-contain",alt:"Product management in the Vendora dashboard"},
+  {title:"Online payments",text:"Take payments securely with ModemPay.",image:"/images/payment.jpeg",fit:"object-cover",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
+  {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"/images/delivery.jpeg",fit:"object-cover",alt:"Delivery and fulfilment for online orders"}
+].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized className={`${item.fit} object-center`}/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
 
     <section aria-labelledby="registered-vendors-heading" className="border-y border-[#e9edf5] bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -135,7 +135,7 @@ export default async function Home() {
 
     <section id="features" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-black uppercase tracking-[.2em] text-[#0755e8]">Everything in one place</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">More than just a product page.</h2><p className="mt-3 text-sm leading-6 text-[#68758d] sm:text-base">The practical tools to bring your business online and stay organised as orders come in.</p></div>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">{benefits.map(({title,text,image,alt})=><article key={title} className="overflow-hidden border border-[#e8edf6] bg-white"><div className="relative aspect-[16/9] bg-[#f1f3f6]"><Image src={image} alt={alt} fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className="object-cover"/></div><div className="p-5"><h3 className="text-base font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#68758d]">{text}</p></div></article>)}</div>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">{benefits.map(({title,text,image,fit,alt})=><article key={title} className="overflow-hidden border border-[#e8edf6] bg-white"><div className="relative aspect-[16/9] bg-[#f1f3f6]"><Image src={image} alt={alt} fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className={`${fit} object-center`}/></div><div className="p-5"><h3 className="text-base font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#68758d]">{text}</p></div></article>)}</div>
       <div className="mt-5 grid gap-4 md:grid-cols-2"><article className="overflow-hidden border border-[#e8edf6] bg-[#071746] text-white"><div className="relative h-40"><Image src="/images/payment.jpeg" alt="Customer paying with a bank card" fill sizes="50vw" unoptimized className="object-cover"/></div><div className="p-6 sm:p-8"><h3 className="text-xl font-semibold">Accept online payments</h3><p className="mt-2 max-w-lg text-sm leading-6 text-blue-100/80">Give customers an online payment option through the connected ModemPay payment service. Vendora Commission is deducted from the vendor’s proceeds, not added to the customer’s checkout total.</p></div></article><article className="overflow-hidden border border-[#e8edf6] bg-white"><div className="relative h-40"><Image src="/images/deliveryoptions.png" alt="Parcel delivery and fulfilment" fill sizes="50vw" unoptimized className="object-cover"/></div><div className="p-6 sm:p-8"><h3 className="text-xl font-semibold">Set your delivery options</h3><p className="mt-2 max-w-lg text-sm leading-6 text-[#68758d]">Configure delivery zones and charges for your store, so customers can choose an available delivery option when placing an order.</p></div></article></div>
     </section>
 
