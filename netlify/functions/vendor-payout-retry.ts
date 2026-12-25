@@ -7,7 +7,7 @@ export const handler = schedule("*/5 * * * *", async () => {
     console.error("[vendor-payout-retry] Missing NEXT_PUBLIC_APP_URL/URL or CRON_SECRET");
     return { statusCode: 500, body: "Vendor payout retry is not configured." };
   }
-  const response = await fetch(baseUrl.replace(/\\/$/, "") + "/api/cron/vendor-payouts", {
+  const response = await fetch(baseUrl.replace(/\/$/, "") + "/api/cron/vendor-payouts", {
     method: "POST",
     headers: { Authorization: "Bearer " + secret }
   });
