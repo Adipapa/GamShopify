@@ -102,10 +102,6 @@ begin
   v_metadata := coalesce(v_connection.metadata, '{}'::jsonb);
   v_available_at := nullif(v_metadata->>'payout_available_at','')::timestamptz;
   if v_available_at is not null and v_available_at > now() then
-    raise exception 'Vendor payout destination is under a security hold until %', v_available_at;
-  end if;
-
-  if v_available_at is not null and v_available_at > now() then
     -- A payment intent may have been created just before the wallet changed.
     -- During the hold, preserve that in-flight order on the previous wallet.
     v_account := coalesce(v_metadata->>'previous_payout_account_number','');
