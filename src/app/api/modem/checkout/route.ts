@@ -37,6 +37,10 @@ export async function POST(request: Request) {
   if (connection?.status !== "connected" || typeof payoutDetails.payout_account_number !== "string" || !payoutDetails.payout_account_number || typeof payoutDetails.settlement_network_code !== "string") {
     return NextResponse.json({ error: "This store has not configured its vendor payout wallet yet. Please contact the store." }, { status: 409 });
   }
+  const payoutAvailableAt = typeof payoutDetails.payout_available_at === "string" ? Date.parse(payoutDetails.payout_available_at) : 0;
+  if (Number.isFinite(payoutAvailableAt) && payoutAvailableAt > Date.now()) {
+    return NextResponse.json({ error: "This store's payout wallet was recently changed and is under a 48-hour security hold. Please try again later." }, { status: 409 });
+  }
 
   const { data: existingPayment } = await admin.from("payments")
     .select("provider_reference,payment_link,status")
