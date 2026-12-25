@@ -1,6 +1,6 @@
--- Vendora now makes vendor payout-wallet changes effective immediately.
--- Preserve the immutable per-order destination snapshot, but stop selecting the
--- previous wallet based on a security-hold timestamp.
+-- Keep first-time payout setup immediate, while preserving the 48-hour hold
+-- only for an existing Wave number replaced by another Wave number.
+-- During the hold, any already-started checkout must retain its old destination.
 create or replace function public.capture_order_payout_destination()
 returns trigger
 language plpgsql
@@ -10,6 +10,7 @@ as $$
 declare
   v_connection public.payment_connections%rowtype;
   v_metadata jsonb;
+  v_available_at timestamptz;
   v_account text;
   v_network text;
   v_beneficiary text;
@@ -26,9 +27,16 @@ begin
   end if;
 
   v_metadata := coalesce(v_connection.metadata, '{}'::jsonb);
-  v_account := coalesce(v_metadata->>'payout_account_number', '');
-  v_network := coalesce(v_metadata->>'settlement_network_code', '');
-  v_beneficiary := coalesce(v_metadata->>'payout_beneficiary_name', 'Vendora merchant');
+  v_available_at := nullif(v_metadata->>'payout_available_at','')::timestamptz;
+  if v_available_at is not null and v_available_at > now() then
+    v_account := coalesce(v_metadata->>'previous_payout_account_number','');
+    v_network := coalesce(v_metadata->>'previous_settlement_network_code','');
+    v_beneficiary := coalesce(v_metadata->>'previous_payout_beneficiary_name','Vendora merchant');
+  else
+    v_account := coalesce(v_metadata->>'payout_account_number','');
+    v_network := coalesce(v_metadata->>'settlement_network_code','');
+    v_beneficiary := coalesce(v_metadata->>'payout_beneficiary_name','Vendora merchant');
+  end if;
 
   if v_account = '' or v_network not in ('1001','1002') then
     raise exception 'Vendor payout destination is incomplete';
