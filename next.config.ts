@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "international-partnerships.ec.europa.eu" },
       { protocol: "https", hostname: "www.intracen.org" },
       { protocol: "https", hostname: "cdn.hashnode.com" },
-      { protocol: "https", hostname: "www.startupincubator.gm" }
+      { protocol: "https", hostname: "www.startupincubator.gm" },
+      { protocol: "https", hostname: "drive.google.com", pathname: "/thumbnail" }
     ]
   },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
