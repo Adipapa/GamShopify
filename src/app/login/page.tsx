@@ -16,7 +16,7 @@ const authReasonMessages: Record<string, string> = {
 };
 function safeNextPath(value?: string) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard"; }
 
-const heroImage = "https://drive.google.com/thumbnail?id=1XXs3-6viKLUUZCIAZD7GFeVeViQ1D3Ej&sz=w1800";
+const heroImage = "/images/hero.jpeg";
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
