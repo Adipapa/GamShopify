@@ -51,13 +51,13 @@ export async function POST(request: Request) {
     account_last4: accountNumber.slice(-4),
     payout_beneficiary_name: store.name,
     vendora_commission_bps: 750,
+    payout_available_at: now.toISOString(),
+    payout_change_pending: false,
     ...(changed ? {
       previous_payout_account_number: oldNumber || null,
       previous_settlement_network_code: oldNetwork || null,
       previous_payout_beneficiary_name: typeof previous.payout_beneficiary_name === "string" ? previous.payout_beneficiary_name : null,
       payout_destination_changed_at: now.toISOString(),
-      payout_available_at: now.toISOString(),
-      payout_change_pending: false
     } : {})
   };
 
