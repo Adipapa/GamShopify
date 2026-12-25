@@ -66,16 +66,7 @@ function DashboardPreview() {
         </ul>
       </div>
       <div className="relative min-h-[300px] overflow-hidden bg-[#e9e5dd] sm:min-h-[390px]">
-        <Image src="https://drive.google.com/thumbnail?id=1uk2bV1LwrUUG_ghbsJrvxRBST-cAovcj&sz=w1800" alt="Vendora merchant reviewing orders in the dashboard" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-cover"/>
-        <div className="absolute inset-y-5 left-4 right-4 flex items-center justify-center sm:inset-y-8 sm:left-10 sm:right-10">
-          <div className="w-full max-w-[560px] border border-[#dce3f0] bg-white/95 shadow-2xl backdrop-blur-sm">
-            <div className="flex items-center justify-between border-b border-[#e5eaf3] px-4 py-3"><span className="text-xs font-semibold text-[#071746]">Vendora · Merchant dashboard</span><span className="text-[10px] text-[#0755e8]">BHS Essentials</span></div>
-            <div className="grid grid-cols-[86px_1fr] sm:grid-cols-[120px_1fr]">
-              <aside className="space-y-2 border-r border-[#e5eaf3] p-3">{["Overview","Products","Orders","Settings"].map((x,i)=><p key={x} className={`px-1 py-1.5 text-[9px] ${i===0?"bg-blue-50 font-semibold text-[#0755e8]":"text-[#68758d]"}`}>{x}</p>)}</aside>
-              <div className="min-w-0 p-3 sm:p-4"><p className="text-sm font-semibold text-[#071746]">Store overview</p><div className="mt-3 grid grid-cols-3 gap-2">{[["Orders","247"],["Sales","D 1,248,500"],["Visitors","12.4K"]].map(([label,value])=><div key={label} className="border border-[#e5eaf3] p-2"><p className="text-[9px] text-[#68758d]">{label}</p><p className="mt-1 text-xs font-semibold text-[#071746]">{value}</p></div>)}</div><div className="mt-3 grid grid-cols-2 gap-2"><div className="border border-[#e5eaf3] p-2"><p className="text-[9px] font-semibold text-[#071746]">Recent orders</p>{["#ORD-1001 · D 35,000","#ORD-1000 · D 42,500","#ORD-0999 · D 28,000"].map(x=><p key={x} className="mt-2 border-t border-slate-100 pt-2 text-[8px] text-[#53617d]">{x}</p>)}</div><div className="border border-[#e5eaf3] p-2"><p className="text-[9px] font-semibold text-[#071746]">Sales overview</p><div className="mt-4 flex h-14 items-end gap-1">{[25,38,30,54,43,68,58,82,65,94].map((h,i)=><span key={i} className="flex-1 bg-[#0755e8]/70" style={{height:`${h}%`}}/>)}</div></div></div></div>
-            </div>
-          </div>
-        </div>
+        <Image src="https://drive.google.com/thumbnail?id=1uk2bV1LwrUUG_ghbsJrvxRBST-cAovcj&sz=w1800" alt="Vendora merchant reviewing orders in the dashboard" fill sizes="(max-width: 1024px) 100vw, 60vw" unoptimized className="object-contain object-center"/>
       </div>
     </div>
   </section>;
@@ -116,7 +107,7 @@ export default async function Home() {
   {title:"Product management",text:"Showcase your products beautifully.",image:"photo-1608248543803-ba4f8c70ae0b",alt:"Skincare products arranged on a counter"},
   {title:"Online payments",text:"Take payments securely with ModemPay.",image:"https://drive.google.com/thumbnail?id=1R5M2pTHqtchRio5253cLHvVRIAQQuPsR&sz=w1800",alt:"Gambian small-business owner accepting a ModemPay QR payment"},
   {title:"Delivery and fulfilment",text:"Get orders to customers across The Gambia.",image:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=85",alt:"Gambian motorcycle courier preparing a parcel for delivery"}
-].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image.startsWith("http") ? item.image : `https://images.unsplash.com/${item.image}?auto=format&fit=crop&w=700&q=82`} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized={item.image.startsWith("https://drive.google.com/")} className="object-cover"/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
+].map(item=><article key={item.title} className="overflow-hidden border border-[#e5eaf3] bg-white"><div className="relative aspect-[5/3] bg-[#f1f3f6]"><Image src={item.image.startsWith("http") ? item.image : `https://images.unsplash.com/${item.image}?auto=format&fit=crop&w=700&q=82`} alt={item.alt} fill sizes="(max-width: 640px) 100vw, 25vw" unoptimized={item.image.startsWith("https://drive.google.com/")} className="object-contain object-center"/></div><div className="p-4"><h3 className="text-sm font-semibold text-[#071746]">{item.title}</h3><p className="mt-1 text-xs leading-5 text-[#68758d]">{item.text}</p></div></article>)}</div></section>
 
     <section aria-labelledby="registered-vendors-heading" className="border-y border-[#e9edf5] bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
