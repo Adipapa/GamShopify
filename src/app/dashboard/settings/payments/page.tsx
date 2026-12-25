@@ -22,6 +22,7 @@ export default async function PaymentsSettings({searchParams}:{searchParams:Prom
   const message = params.modem === "security_hold" ? "Your payout destination was changed. A 48-hour security hold is now active; new checkouts and payouts to the changed wallet are blocked during this period." : params.modem === "saved" ? "Your vendor payout wallet has been saved."
     : params.error === "not_configured" ? "Vendora's central Modem Pay API key has not been configured."
     : params.error === "save_failed" ? "Vendora could not save your payout details. Please try again."
+    : params.error === "audit_failed" ? "Vendora could not securely record this wallet change, so the change was not accepted. Please try again or contact support."
     : params.error === "invalid" ? "Enter a valid Wave or Afrimoney wallet number."
     : params.error === "store" ? "Create your store before configuring payouts." : null;
   return <main className="min-h-screen bg-[#fffdf9] px-5 py-8 sm:px-8 sm:py-12">
