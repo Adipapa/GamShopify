@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         });
         if (noticeError) console.error("[notifications] paid order alert failed", noticeError);
       }
-      // Pay the vendor immediately after the signed payment event finalizes the order.
+      // Attempt the vendor payout after payment confirmation. The dispatcher waits until Modem Pay's settled payout balance covers the transfer and fee.
       const payout = await dispatchVendorPayout(finalized.order_id);
       if (["failed", "initiating", "reservation_failed", "wallet_not_configured", "not_configured"].includes(payout.status)) {
         console.error("[modempay] immediate vendor payout requires attention", { orderId: finalized.order_id, status: payout.status, message: payout.message });
@@ -308,8 +308,8 @@ export async function POST(request: Request) {
       await admin.from("payments").update({ status: "paid", paid_at: now }).eq("id", payment.id);
       await admin.from("orders").update({ payment_status: "paid" }).eq("id", payment.order_id);
     }
-    // Trigger the live vendor transfer immediately after verified payment.
-    // The payout reservation and provider idempotency key protect webhook retries.
+    // Attempt the live vendor payout after verified payment.
+    // The dispatcher checks spendable payout balance and the payout reservation protects retries.
     const { data: paidOrder } = await admin.from("orders").select("status").eq("id", payment.order_id).maybeSingle();
     if (paidOrder?.status !== "cancelled") {
       const payout = await dispatchVendorPayout(payment.order_id);
