@@ -55,14 +55,6 @@ export async function POST(request: Request) {
       return NextResponse.redirect(new URL("/signup?error=store", request.url), 303);
     }
 
-    stage = "create_trial_subscription";
-    const { error: subscriptionError } = await admin.from("subscriptions").upsert({
-      owner_id: userId, plan_code: "standard", status: "trialing",
-      trial_started_at: new Date().toISOString(),
-      trial_ends_at: new Date(Date.now() + 14 * 86400000).toISOString()
-    }, { onConflict: "owner_id" });
-    if (subscriptionError) console.error("[auth/signup] Trial subscription setup failed", subscriptionError.message);
-
     stage = "establish_user_session";
     if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
       throw new Error("Supabase public URL or anon key is not configured.");
