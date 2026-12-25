@@ -43,15 +43,15 @@ export async function POST(request: Request) {
 
   if (store.status !== "published") {
     const { error } = await supabase.from("stores")
-      .update({ status: "pending_review", onboarding_step: "completed", theme: selectedTheme })
+      .update({ status: "published", published_at: new Date().toISOString(), onboarding_step: "completed", theme: selectedTheme })
       .eq("id", store.id)
       .eq("owner_id", user.id);
-    if (error) return NextResponse.json({ error: "Could not submit your store for review." }, { status: 500 });
+    if (error) return NextResponse.json({ error: "Could not publish your store." }, { status: 500 });
   } else {
     const { error } = await supabase.from("stores").update({ onboarding_step: "completed", theme: selectedTheme }).eq("id", store.id).eq("owner_id", user.id);
-    if (error) return NextResponse.json({ error: "Could not save your store changes." }, { status: 500 });
+    if (error) return NextResponse.json({ error: "Could not complete store publishing." }, { status: 500 });
   }
 
   const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "vendora.gm";
-  return NextResponse.json({ ok: true, status: store.status === "published" ? "published" : "pending_review", message: store.status === "published" ? "Your published store has been updated." : "Your store has been submitted for admin review. It will become public after approval.", url: store.status === "published" ? `https://${rootDomain}/shop/${store.slug}` : null });
+  return NextResponse.json({ ok: true, url: `https://${rootDomain}/shop/${store.slug}` });
 }
