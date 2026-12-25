@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       customer_phone: order.customer_phone,
       return_url: returnUrl,
       cancel_url: cancelUrl,
-      metadata: { order_id: order.id, order_number: order.order_number, store_id: order.store_id, online_transaction_fee: Number(order.online_transaction_fee || 0), vendora_commission_bps: 175 },
+      metadata: { order_id: order.id, order_number: order.order_number, store_id: order.store_id, online_transaction_fee: Number(order.online_transaction_fee || 0), vendora_commission_bps: 750 },
       from_sdk: false
     } }),
     cache: "no-store"
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     amount: order.total,
     currency: order.currency || "GMD",
     status: "pending",
-    platform_fee_bps: 175,
+    platform_fee_bps: 750,
     platform_fee_amount: Number(order.online_transaction_fee || 0),
     vendora_net_commission_amount: Number(order.online_transaction_fee || 0),
     merchant_net_amount: Number(order.subtotal || 0) - (order.commission_payer === "vendor" ? Number(order.online_transaction_fee || 0) : 0) + Number(order.delivery_fee || 0)
