@@ -7,13 +7,11 @@ const sections = [
   { id: "platform-operations", label: "Operations & settlements", icon: "↗" },
   { id: "store-management", label: "Store controls", icon: "▣" },
   { id: "customer-complaints", label: "Complaints", icon: "!" },
-  { id: "subscription-finance", label: "Subscription finance", icon: "₳" },
   { id: "marketplace-moderation", label: "Marketplace moderation", icon: "✓" },
   { id: "users", label: "Users", icon: "♙" },
   { id: "merchants", label: "Merchants", icon: "♧" },
   { id: "stores", label: "Stores", icon: "▤" },
   { id: "orders", label: "Orders", icon: "▣" },
-  { id: "subscriptions", label: "Subscriptions", icon: "↻" },
   { id: "payments", label: "Payments", icon: "◈" },
   { id: "ai-activity", label: "AI activity", icon: "✳" },
 ] as const;
