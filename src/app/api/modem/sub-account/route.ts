@@ -4,7 +4,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 
 const ALLOWED_NETWORKS = new Set(["1001", "1002"]);
-const SECURITY_HOLD_HOURS = 48;
 
 export async function POST(request: Request) {
   const expectedOrigin = new URL(env.NEXT_PUBLIC_APP_URL).origin;
@@ -40,11 +39,9 @@ export async function POST(request: Request) {
   const previous = (existing?.metadata ?? {}) as Record<string, unknown>;
   const oldNumber = typeof previous.payout_account_number === "string" ? previous.payout_account_number : "";
   const oldNetwork = typeof previous.settlement_network_code === "string" ? previous.settlement_network_code : "";
-  // First-time wallet setup is immediately usable. Apply the security hold only when an existing saved destination is changed.
-  const hasExistingDestination = Boolean(oldNumber);
-  const changed = hasExistingDestination && (oldNumber !== accountNumber || oldNetwork !== network);
+  const changed = oldNumber !== accountNumber || oldNetwork !== network;
   const now = new Date();
-  const availableAt = changed ? new Date(now.getTime() + SECURITY_HOLD_HOURS * 60 * 60 * 1000) : null;
+  // Wallet changes are effective immediately. Keep an audit record without delaying availability.
   const metadata = {
     ...previous,
     payout_method: "mobile_money",
@@ -59,8 +56,8 @@ export async function POST(request: Request) {
       previous_settlement_network_code: oldNetwork || null,
       previous_payout_beneficiary_name: typeof previous.payout_beneficiary_name === "string" ? previous.payout_beneficiary_name : null,
       payout_destination_changed_at: now.toISOString(),
-      payout_available_at: availableAt!.toISOString(),
-      payout_change_pending: true
+      payout_available_at: now.toISOString(),
+      payout_change_pending: false
     } : {})
   };
 
@@ -78,7 +75,7 @@ export async function POST(request: Request) {
     return NextResponse.redirect(new URL("/dashboard/settings/payments?error=save_failed", env.NEXT_PUBLIC_APP_URL), 303);
   }
 
-  if (changed && availableAt) {
+  if (changed) {
     const { error: auditError } = await admin.from("payout_destination_audit").insert({
       owner_id: user.id,
       store_id: store.id,
@@ -88,7 +85,7 @@ export async function POST(request: Request) {
       new_network: network,
       new_account_last4: accountNumber.slice(-4),
       changed_at: now.toISOString(),
-      available_at: availableAt.toISOString(),
+      available_at: now.toISOString(),
       change_source: "vendor_settings"
     });
     if (auditError) {
@@ -107,6 +104,6 @@ export async function POST(request: Request) {
   }
 
   const target = new URL("/dashboard/settings/payments", env.NEXT_PUBLIC_APP_URL);
-  target.searchParams.set("modem", changed ? "security_hold" : "saved");
+  target.searchParams.set("modem", "saved");
   return NextResponse.redirect(target, 303);
 }
