@@ -105,9 +105,17 @@ begin
     raise exception 'Vendor payout destination is under a security hold until %', v_available_at;
   end if;
 
-  v_account := coalesce(v_metadata->>'payout_account_number','');
-  v_network := coalesce(v_metadata->>'settlement_network_code','');
-  v_beneficiary := coalesce(v_metadata->>'payout_beneficiary_name','Vendora merchant');
+  if v_available_at is not null and v_available_at > now() then
+    -- A payment intent may have been created just before the wallet changed.
+    -- During the hold, preserve that in-flight order on the previous wallet.
+    v_account := coalesce(v_metadata->>'previous_payout_account_number','');
+    v_network := coalesce(v_metadata->>'previous_settlement_network_code','');
+    v_beneficiary := coalesce(v_metadata->>'previous_payout_beneficiary_name','Vendora merchant');
+  else
+    v_account := coalesce(v_metadata->>'payout_account_number','');
+    v_network := coalesce(v_metadata->>'settlement_network_code','');
+    v_beneficiary := coalesce(v_metadata->>'payout_beneficiary_name','Vendora merchant');
+  end if;
   if v_account = '' or v_network not in ('1001','1002') then
     raise exception 'Vendor payout destination is incomplete';
   end if;
