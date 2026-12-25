@@ -10,7 +10,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-media/**" },
       { protocol: "https", hostname: "oawbvuccsewzjbitpmdp.supabase.co", pathname: "/storage/v1/object/public/store-logos/**" },
       { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "international-partnerships.ec.europa.eu" }
+      { protocol: "https", hostname: "international-partnerships.ec.europa.eu" },
+      { protocol: "https", hostname: "www.intracen.org" },
+      { protocol: "https", hostname: "cdn.hashnode.com" },
+      { protocol: "https", hostname: "www.startupincubator.gm" }
     ]
   },
   experimental: { serverActions: { bodySizeLimit: "2mb" } }
