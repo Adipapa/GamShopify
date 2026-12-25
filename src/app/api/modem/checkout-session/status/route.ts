@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {z} from "zod";
 import {createAdminClient} from "@/lib/supabase/admin";
 import {env} from "@/lib/env";
+import {dispatchVendorPayout} from "@/lib/modempay/vendor-payout";
 import {enforceRateLimit,rateLimitHeaders} from "@/lib/rate-limit";
 const schema=z.string().uuid();
 
@@ -23,6 +24,10 @@ export async function GET(request:Request){
  if(error||!session)return NextResponse.json({error:"Checkout session not found."},{status:404});
 
  if(session.status==="paid"&&session.order_id&&session.tracking_token){
+  const payout=await dispatchVendorPayout(session.order_id);
+  if(["failed","initiating","reservation_failed","wallet_not_configured","not_configured"].includes(payout.status)){
+   console.error("[modempay] paid checkout payout requires attention",{orderId:session.order_id,status:payout.status,message:payout.message});
+  }
   const orderUrl=await getOrderUrl(db,session);
   return orderUrl?NextResponse.json({status:"paid",orderUrl}):NextResponse.json({error:"Paid order is being prepared. Refresh shortly."},{status:503});
  }
@@ -76,6 +81,10 @@ export async function GET(request:Request){
       href:"/dashboard/orders"
      });
      if(noticeError)console.error("[notifications] paid order alert failed",noticeError);
+    }
+    const payout=await dispatchVendorPayout(finalized.order_id);
+    if(["failed","initiating","reservation_failed","wallet_not_configured","not_configured"].includes(payout.status)){
+     console.error("[modempay] verified return payout requires attention",{orderId:finalized.order_id,status:payout.status,message:payout.message});
     }
     const paidSession={...session,status:"paid",order_id:finalized.order_id,tracking_token:finalized.tracking_token};
     const orderUrl=await getOrderUrl(db,paidSession);
