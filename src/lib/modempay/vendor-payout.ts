@@ -12,15 +12,21 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
   if (orderError || !order) return { status: "order_not_found" };
   if (order.status === "cancelled" || order.payment_status !== "paid") return { status: "not_eligible" };
 
-  const { data: connection } = await admin.from("payment_connections")
-    .select("status,metadata")
-    .eq("store_id", order.store_id).eq("owner_id", order.owner_id).eq("provider", "modem_pay").maybeSingle();
-  const details = (connection?.metadata ?? {}) as Record<string, unknown>;
-  const accountNumber = typeof details.payout_account_number === "string" ? details.payout_account_number : "";
-  const network = typeof details.settlement_network_code === "string" ? details.settlement_network_code : "";
-  const beneficiaryName = typeof details.payout_beneficiary_name === "string" ? details.payout_beneficiary_name : "Vendora merchant";
-  if (connection?.status !== "connected" || !accountNumber || !["1001", "1002"].includes(network)) {
-    return { status: "wallet_not_configured" };
+  // Never read the vendor's current settings here. The immutable snapshot was
+  // captured when the order was created and cannot be redirected by a later edit.
+  const { data: destination } = await admin.from("order_payout_destinations")
+    .select("network,account_number,beneficiary_name")
+    .eq("order_id", order.id).maybeSingle();
+  const accountNumber = typeof destination?.account_number === "string" ? destination.account_number : "";
+  const network = typeof destination?.network === "string" ? destination.network : "";
+  const beneficiaryName = typeof destination?.beneficiary_name === "string" ? destination.beneficiary_name : "Vendora merchant";
+  if (!accountNumber || !["1001", "1002"].includes(network)) {
+    await admin.from("vendor_payouts").update({
+      status: "destination_review",
+      error_message: "No immutable payout destination snapshot exists for this order. Manual verification is required.",
+      updated_at: new Date().toISOString()
+    }).eq("order_id", order.id);
+    return { status: "destination_review", message: "This order has no locked payout destination and requires manual review." };
   }
 
   const { data: settledPayment } = await admin.from("payments")
@@ -59,7 +65,9 @@ export async function dispatchVendorPayout(orderId: string): Promise<PayoutResul
     p_amount: amount,
     p_currency: currency,
     p_network: network,
-    p_account_number_last4: accountLast4
+    p_account_number_last4: accountLast4,
+    p_account_number: accountNumber,
+    p_beneficiary_name: beneficiaryName
   });
   const reservation = (Array.isArray(reservationResult) ? reservationResult[0] : reservationResult) as {
     payout_id: string;
