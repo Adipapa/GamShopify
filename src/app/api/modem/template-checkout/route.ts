@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not prepare the template purchase." }, { status: 500 });
   }
 
-  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\\/+$/, "");
+  const appUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const returnUrl = appUrl + "/dashboard/appearance?template-payment=return";
   const response = await fetch(env.MODEMPAY_API_BASE_URL + "/payments", {
     method: "POST",
