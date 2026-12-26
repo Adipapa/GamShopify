@@ -12,6 +12,7 @@ const templates: Template[] = [
   { id: "impact", name: "Impact", eyebrow: "PAID / BOLD & EDITORIAL", description: "A premium campaign-led storefront with oversized headlines, dark panels, strong calls to action and punchy product cards.", primary: "#111111", accent: "#E8FF3B", background: "#F5F5F2", category: "One-time purchase · Fashion · Sneakers · Streetwear" },
   { id: "clean-commerce", name: "Clean Commerce", eyebrow: "PAID / PRODUCT FIRST", description: "A premium, spacious shopping experience with clear categories, generous product photography and easy-to-scan collections.", primary: "#193A35", accent: "#B6D9C8", background: "#F7FAF8", category: "One-time purchase · Electronics · Grocery · Everyday retail" },
   { id: "lifestyle", name: "Lifestyle", eyebrow: "PAID / IMMERSIVE", description: "A premium full-bleed visual story with a split campaign hero, editorial copy and curated product moments.", primary: "#263B32", accent: "#D7A76D", background: "#F3F0E8", category: "One-time purchase · Home · Fashion · Travel · Wellness" },
+  { id: "atelier", name: "Atelier Premium", eyebrow: "PAID / LUXURY EDITORIAL", description: "A luxury storefront with an immersive split hero, refined typography, curated collections, premium product cards and an elegant brand story.", primary: "#171411", accent: "#B58A4A", background: "#FBF7F1", category: "One-time purchase · Beauty · Fashion · Lifestyle · Premium retail" },
 ];
 
 function PreviewArt({ template }: { template: Template }) {
@@ -20,6 +21,7 @@ function PreviewArt({ template }: { template: Template }) {
     <div className="h-12 rounded-sm" style={{ background: "linear-gradient(145deg,#d9e0d7,#738a7b)" }} />
     <div className="h-12 rounded-sm" style={{ background: "linear-gradient(145deg,#e5c8a6,#a76e4e)" }} />
   </div>;
+  if (template.id === "atelier") return <div className="overflow-hidden bg-[#fbf7f1] text-[#171411]"><div className="h-3 bg-[#171411] text-center text-[6px] font-semibold tracking-widest text-white">✧ FREE DELIVERY IN THE GAMBIA ✧</div><div className="flex h-9 items-center justify-between border-b border-[#e7ded2] px-3"><b className="font-serif text-[10px] tracking-wide">YOUR BRAND</b><span className="text-[7px] tracking-widest">HOME　 PRODUCTS　 ABOUT　 ♡</span></div><div className="grid min-h-[145px] grid-cols-[1fr_.9fr] bg-[#eee2d4]"><div className="flex flex-col justify-center p-3"><span className="text-[6px] font-bold uppercase tracking-[.2em] text-[#9c7443]">THE PREMIUM EDIT</span><b className="mt-2 font-serif text-[21px] leading-[.98]">Natural beauty.<br/><i>Real confidence.</i></b><p className="mt-2 text-[7px] text-[#66594e]">Discover products selected with care.</p><span className="mt-3 w-fit bg-[#171411] px-3 py-2 text-[6px] font-bold tracking-widest text-white">SHOP NOW ↗</span></div><div className="m-2 bg-gradient-to-br from-[#cdb39c] via-[#98765f] to-[#e4d1bc]"/></div><div className="grid grid-cols-4 gap-1 border-y border-[#e7ded2] p-2 text-center text-[6px]"><span>FREE DELIVERY</span><span>SECURE PAYMENTS</span><span>SUPPORT</span><span>TRUSTED SELLER</span></div><div className="p-3"><b className="font-serif text-[12px]">Our Collections</b><div className="mt-2 grid grid-cols-3 gap-1.5">{["BEAUTY","STYLE","WELLNESS"].map((x,i)=><div key={x} className="flex h-12 items-end bg-gradient-to-br from-[#dfc8b5] to-[#8f715e] p-1 text-[6px] font-bold text-white">{x}</div>)}</div><b className="mt-3 block font-serif text-[12px]">Featured Products</b><div className="mt-2 grid grid-cols-3 gap-1.5">{blocks}</div></div><div className="bg-[#171411] p-3 font-serif text-[9px] text-[#f8eee2]">YOUR BRAND　 ·　 DISCOVER MORE</div></div>;
   if (template.id === "impact" || template.id === "electric") return <div className="grid min-h-[190px] grid-cols-[1.1fr_.9fr] overflow-hidden bg-[#111] text-white">
     <div className="flex flex-col justify-center p-4 sm:p-5"><span className="text-[7px] font-black tracking-[.25em]" style={{color:template.accent}}>DROP 01 / NEW ARRIVAL</span><div className="mt-3 text-[27px] font-black uppercase leading-[.82] tracking-[-.07em] sm:text-[34px]">MAKE<br/>NOISE.</div><span className="mt-4 w-fit px-3 py-2 text-[7px] font-black uppercase tracking-widest text-black" style={{background:template.accent}}>SHOP THE DROP ↗</span></div>
     <div className="relative overflow-hidden" style={{background:"linear-gradient(145deg,#555,#171717 58%,#b1a38d)"}}><div className="absolute -right-5 top-5 h-36 w-24 rotate-12 rounded-[40%] border-[12px] border-white/20 bg-gradient-to-b from-stone-300 to-stone-700 shadow-2xl"/><div className="absolute bottom-3 left-3 text-[8px] font-black tracking-widest">01 / 06</div></div>
@@ -109,7 +111,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
         if (!vivid && !dark) return;
         const primary = vivid?.hex ?? dark?.hex ?? "#000000";
-        setPrimaryColor(primary); setAccentColor(vivid?.hex ?? "#000000"); setBackgroundColor("#FFFFFF");
+        setPrimaryColor(primary); setAccentColor(vivid?.hex ?? (startingTemplate === "atelier" ? "#B58A4A" : "#000000")); setBackgroundColor(startingTemplate === "atelier" ? "#FBF7F1" : "#FFFFFF");
       } catch { /* Keep the saved or template-default palette if the logo cannot be sampled. */ }
     };
     image.src = initialLogo;
@@ -159,8 +161,8 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         const vivid = colors.filter(v=>v.sat>.28 && v.bright>45 && v.bright<235).sort((a,b)=>(b.count*(b.sat+.15))-(a.count*(a.sat+.15)))[0];
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
         const primary = vivid?.hex ?? dark?.hex ?? "#000000";
-        const accent = vivid?.hex ?? "#000000";
-        setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor("#fffdf9");
+        const accent = vivid?.hex ?? (template === "atelier" ? "#B58A4A" : "#000000");
+        setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor(template === "atelier" ? "#FBF7F1" : "#fffdf9");
       } catch { /* Keep the selected template palette if the image cannot be sampled. */ }
     };
     image.src = objectUrl;

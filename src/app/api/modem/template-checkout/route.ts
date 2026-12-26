@@ -5,7 +5,9 @@ import { env } from "@/lib/env";
 
 const PRICE = 250;
 const CURRENCY = "GMD";
-const PAID_TEMPLATES = ["impact", "clean-commerce", "lifestyle"] as const;
+const ADMIN_STORE_OWNER_ID = "e7b02a80-bfc1-4957-9e65-6b9a2fce1bbe";
+const ADMIN_STORE_ID = "43478420-75c1-46bd-b65d-1dc713251a3c";
+const PAID_TEMPLATES = ["impact", "clean-commerce", "lifestyle", "atelier"] as const;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -18,14 +20,18 @@ export async function POST(request: Request) {
   if (!/^[0-9a-f-]{36}$/i.test(storeId) || !PAID_TEMPLATES.includes(templateId)) {
     return NextResponse.json({ error: "Choose a valid store and premium template." }, { status: 400 });
   }
-  if (!env.MODEMPAY_SECRET_KEY || !/^sk_(live|test)_/.test(env.MODEMPAY_SECRET_KEY.trim())) {
-    return NextResponse.json({ error: "Template payments are temporarily unavailable." }, { status: 503 });
-  }
 
   const admin = createAdminClient();
   const { data: store } = await admin.from("stores").select("id,name,slug,owner_id,currency,contact_phone")
     .eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
+
+  const isAdminStore = user.id === ADMIN_STORE_OWNER_ID && store.id === ADMIN_STORE_ID;
+  if (isAdminStore) return NextResponse.json({ ok: true, unlocked: true, templateId });
+
+  if (!env.MODEMPAY_SECRET_KEY || !/^sk_(live|test)_/.test(env.MODEMPAY_SECRET_KEY.trim())) {
+    return NextResponse.json({ error: "Template payments are temporarily unavailable." }, { status: 503 });
+  }
 
   const { data: existing } = await admin.from("store_template_purchases")
     .select("id,status,payment_link,provider_reference,amount,currency")

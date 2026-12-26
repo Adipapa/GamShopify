@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (current.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
 
   const previousTheme = current.theme && typeof current.theme === "object" ? current.theme as Record<string, unknown> : {};
-  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle"].includes(String(previousTheme.template ?? ""));
+  const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle", "atelier"].includes(String(previousTheme.template ?? ""));
   if (!isPremiumTemplate && (contentSections !== undefined || heroImage !== undefined)) {
     return NextResponse.json({ error: "Storefront section editing is available with premium templates." }, { status: 403 });
   }
