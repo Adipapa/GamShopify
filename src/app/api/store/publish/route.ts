@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const currentTheme = store.theme && typeof store.theme === "object" ? store.theme as Record<string, unknown> : {};
   const selectedTemplate = typeof currentTheme.template === "string" && currentTheme.template ? currentTheme.template : "electric";
   const selectedTheme = { ...currentTheme, template: selectedTemplate };
-  if (!["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric"].includes(selectedTemplate)) {
+  if (!["modern", "minimal", "classic", "bold", "impact", "clean-commerce", "lifestyle", "electric", "atelier"].includes(selectedTemplate)) {
     return NextResponse.json({ error: "Choose a valid store template before publishing." }, { status: 400 });
   }
   if (!store.name?.trim() || !store.slug?.trim() || !store.category?.trim()) {
