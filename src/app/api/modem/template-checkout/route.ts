@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 
 const PRICE = 250;
 const CURRENCY = "GMD";
-const PAID_TEMPLATES = ["impact", "clean-commerce", "lifestyle"] as const;
+const PAID_TEMPLATES = ["impact", "clean-commerce", "lifestyle", "atelier"] as const;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
