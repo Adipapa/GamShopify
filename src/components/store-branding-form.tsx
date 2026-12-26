@@ -111,7 +111,7 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
         if (!vivid && !dark) return;
         const primary = vivid?.hex ?? dark?.hex ?? "#000000";
-        setPrimaryColor(primary); setAccentColor(vivid?.hex ?? "#000000"); setBackgroundColor("#FFFFFF");
+        setPrimaryColor(primary); setAccentColor(vivid?.hex ?? (startingTemplate === "atelier" ? "#B58A4A" : "#000000")); setBackgroundColor(startingTemplate === "atelier" ? "#FBF7F1" : "#FFFFFF");
       } catch { /* Keep the saved or template-default palette if the logo cannot be sampled. */ }
     };
     image.src = initialLogo;
