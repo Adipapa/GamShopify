@@ -161,8 +161,8 @@ export function StoreBrandingForm({ storeId, storeName, products = [], initialTe
         const vivid = colors.filter(v=>v.sat>.28 && v.bright>45 && v.bright<235).sort((a,b)=>(b.count*(b.sat+.15))-(a.count*(a.sat+.15)))[0];
         const dark = colors.filter(v=>v.bright<150).sort((a,b)=>(b.count*(1-b.bright/300))-(a.count*(1-a.bright/300)))[0];
         const primary = vivid?.hex ?? dark?.hex ?? "#000000";
-        const accent = vivid?.hex ?? "#000000";
-        setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor("#fffdf9");
+        const accent = vivid?.hex ?? (template === "atelier" ? "#B58A4A" : "#000000");
+        setPrimaryColor(primary); setAccentColor(accent); setBackgroundColor(template === "atelier" ? "#FBF7F1" : "#fffdf9");
       } catch { /* Keep the selected template palette if the image cannot be sampled. */ }
     };
     image.src = objectUrl;
