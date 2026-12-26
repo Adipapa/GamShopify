@@ -24,6 +24,10 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const [primaryColor, setPrimaryColor] = useState(initialTheme.primaryColor ?? "#0755e8");
   const [accentColor, setAccentColor] = useState(initialTheme.accentColor ?? "#ff9f1c");
   const [backgroundColor, setBackgroundColor] = useState(initialTheme.backgroundColor ?? "#FFFFFF");
+  const [atelierHeaderStyle, setAtelierHeaderStyle] = useState(initialTheme.atelierHeaderStyle ?? "editorial");
+  const [atelierFooterStyle, setAtelierFooterStyle] = useState(initialTheme.atelierFooterStyle ?? "dark");
+  const [atelierCardStyle, setAtelierCardStyle] = useState(initialTheme.atelierCardStyle ?? "editorial");
+  const [atelierReviewStyle, setAtelierReviewStyle] = useState(initialTheme.atelierReviewStyle ?? "stars");
   const [contentSections, setContentSections] = useState<ContentSection[]>(initialContent.sections ?? []);
   const [heroImage, setHeroImage] = useState(initialContent.heroImage ?? "");
   const [uploadingHero, setUploadingHero] = useState(false);
@@ -37,7 +41,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   const isPremiumTemplate = ["impact", "clean-commerce", "lifestyle", "atelier"].includes(String(initialTheme.template ?? ""));
   const previewStore = {
     ...store, name, description,
-    theme: { ...initialTheme, primaryColor, accentColor, backgroundColor },
+    theme: { ...initialTheme, primaryColor, accentColor, backgroundColor, atelierHeaderStyle, atelierFooterStyle, atelierCardStyle, atelierReviewStyle },
     content: { ...previewContent, sections: contentSections, heroImage }
   };
 
@@ -46,11 +50,11 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     try {
       const response = await fetch("/api/store/preview-update", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage: heroImage || null })
+        body: JSON.stringify({ storeId: store.id, name, description, primaryColor, accentColor, backgroundColor, atelierHeaderStyle, atelierFooterStyle, atelierCardStyle, atelierReviewStyle, contentSections, heroImage: heroImage || null })
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? "Could not save changes.");
-      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor }, content: { ...previewContent, sections: contentSections, heroImage: heroImage || null } });
+      setStore({ ...store, name, description, theme: { ...initialTheme, primaryColor, accentColor, backgroundColor, atelierHeaderStyle, atelierFooterStyle, atelierCardStyle, atelierReviewStyle }, content: { ...previewContent, sections: contentSections, heroImage: heroImage || null } });
       setMessage("Changes saved. Your storefront is updated.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save changes."); }
     finally { setBusy(false); }
@@ -153,6 +157,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <label className="block text-sm font-semibold">Store introduction<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={500} rows={5} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <Link href="/dashboard/appearance" className="inline-block text-sm font-bold text-emerald-700 underline">Change logo or template</Link>
       </div>}
+      {selected === "header" && String(initialTheme.template)==="atelier" && <div className="mt-5 rounded-xl bg-slate-50 p-4"><p className="text-sm font-bold">Header layout</p><label className="mt-3 block text-sm font-semibold">Navigation style<select value={atelierHeaderStyle} onChange={event=>setAtelierHeaderStyle(event.target.value)} className="mt-2 w-full rounded-xl border bg-white p-3 font-normal"><option value="editorial">Editorial — brand left, navigation centred</option><option value="centered">Centered — more spacious brand header</option><option value="compact">Compact — reduced header height</option></select></label></div>}
       {selected === "hero" && <div className="mt-5 space-y-3">
         <p className="text-sm font-bold">Hero image</p>
         <div className="overflow-hidden rounded-xl border bg-slate-50">
@@ -182,7 +187,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>moveSection(-1)} disabled={currentContentIndex===0} className="rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30">Move up</button><button type="button" onClick={()=>moveSection(1)} disabled={currentContentIndex===contentSections.length-1} className="rounded-lg border px-3 py-2 text-xs font-bold disabled:opacity-30">Move down</button><button type="button" onClick={removeSection} className="ml-auto rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600">Remove section</button></div>
       </div>}
       {selected === "products" && <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p className="font-bold">Product collection</p><p className="mt-1 text-slate-600">{products.length} products currently appear in this preview.</p><Link href="/dashboard/products" className="mt-3 inline-block font-bold text-emerald-700 underline">Manage products</Link></div>}
-      {selected === "footer" && <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">The footer currently shows your store name and the Vendora platform credit.</p>}
+      {selected === "footer" && <div className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4"><p className="text-sm font-bold">Footer design</p>{String(initialTheme.template)==="atelier" ? <label className="block text-sm font-semibold">Footer colour treatment<select value={atelierFooterStyle} onChange={event=>setAtelierFooterStyle(event.target.value)} className="mt-2 w-full rounded-xl border bg-white p-3 font-normal"><option value="dark">Luxury dark</option><option value="brand">Use my primary brand colour</option><option value="light">Light editorial</option></select></label> : <p className="text-sm text-slate-600">The footer shows your store details, navigation and social links.</p>}</div>}
       <div className="mt-5 border-t pt-5"><p className="text-sm font-bold">Brand colours</p><div className="mt-3 grid grid-cols-3 gap-2">
         {[{ label: "Primary", value: primaryColor, set: setPrimaryColor }, { label: "Accent", value: accentColor, set: setAccentColor }, { label: "Background", value: backgroundColor, set: setBackgroundColor }].map(colour => <label key={colour.label} className="text-xs text-slate-500">{colour.label}<input aria-label={colour.label + " colour"} type="color" value={colour.value} onChange={event => colour.set(event.target.value)} className="mt-2 h-10 w-full cursor-pointer rounded-lg border p-1" /></label>)}
       </div></div>
