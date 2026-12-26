@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { dispatchVendorPayout } from "@/lib/modempay/vendor-payout";
+import { sendMerchantPush } from "@/lib/merchant-push";
 
 type ModemWebhook = {
   id?: string;
@@ -130,6 +131,13 @@ export async function POST(request: Request) {
           href: "/dashboard/orders"
         });
         if (noticeError) console.error("[notifications] paid order alert failed", noticeError);
+        // Push delivery is best-effort: it must never prevent a paid order from being confirmed.
+        await sendMerchantPush(finalized.owner_id, {
+          title: "New order " + finalized.order_number,
+          body: String(finalized.customer_name || "A customer") + " placed an order · " + totalText,
+          url: "/dashboard/orders",
+          tag: "vendora-order-" + finalized.order_id
+        });
       }
       // Attempt the vendor payout after payment confirmation. The dispatcher waits until Modem Pay's settled payout balance covers the transfer and fee.
       const payout = await dispatchVendorPayout(finalized.order_id);
