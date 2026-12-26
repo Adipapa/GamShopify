@@ -1,0 +1,18 @@
+{
+  "name": "Vendora",
+  "short_name": "Vendora",
+  "description": "Manage your Vendora store and orders.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/images/vendorlogo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
