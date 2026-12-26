@@ -6,6 +6,7 @@ const templates = {
  impact:{template:"impact",primaryColor:"#111111",accentColor:"#E8FF3B",backgroundColor:"#F5F5F2",fontStyle:"display"},
  "clean-commerce":{template:"clean-commerce",primaryColor:"#193A35",accentColor:"#B6D9C8",backgroundColor:"#F7FAF8",fontStyle:"clean"},
  lifestyle:{template:"lifestyle",primaryColor:"#263B32",accentColor:"#D7A76D",backgroundColor:"#F3F0E8",fontStyle:"editorial"},
+ atelier:{template:"atelier",primaryColor:"#171411",accentColor:"#B58A4A",backgroundColor:"#FBF7F1",fontStyle:"editorial"},
  electric:{template:"electric",primaryColor:"#000000",accentColor:"#000000",backgroundColor:"#FFFFFF",fontStyle:"display"}
 } as const;
 
