@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: { default: "Vendora — Your online store, made simple", template: "%s | Vendora" },
   description: "Create, manage and grow your online shop. Built for businesses in The Gambia.",
   applicationName: "Vendora",
+  manifest: "/manifest.json",
   icons: {
     icon: [{ url: "/images/vendorlogo.png", type: "image/png" }],
     shortcut: ["/images/vendorlogo.png"],
