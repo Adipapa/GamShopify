@@ -2,6 +2,8 @@ import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 
+const ADMIN_STORE_OWNER_ID="e7b02a80-bfc1-4957-9e65-6b9a2fce1bbe";
+const ADMIN_STORE_ID="43478420-75c1-46bd-b65d-1dc713251a3c";
 const templates = {
  impact:{template:"impact",primaryColor:"#111111",accentColor:"#E8FF3B",backgroundColor:"#F5F5F2",fontStyle:"display"},
  "clean-commerce":{template:"clean-commerce",primaryColor:"#193A35",accentColor:"#B6D9C8",backgroundColor:"#F7FAF8",fontStyle:"clean"},
@@ -21,7 +23,8 @@ export async function POST(request:Request){
  if(!/^[0-9a-f-]{36}$/i.test(storeId)||!(template in templates)||![primaryColor,accentColor,backgroundColor].every(color=>colorPattern.test(color)))return NextResponse.json({error:"Choose a valid template and brand colours."},{status:400});
  const {data:store}=await supabase.from("stores").select("id,logo_url").eq("id",storeId).eq("owner_id",user.id).maybeSingle();
  if(!store)return NextResponse.json({error:"Store not found."},{status:404});
- if(template!=="electric"){
+ const isAdminStore=user.id===ADMIN_STORE_OWNER_ID&&store.id===ADMIN_STORE_ID;
+ if(template!=="electric"&&!isAdminStore){
   const admin=createAdminClient();
   const {data:entitlement}=await admin.from("store_template_purchases").select("id").eq("store_id",storeId).eq("owner_id",user.id).eq("template_id",template).eq("status","paid").maybeSingle();
   if(!entitlement)return NextResponse.json({error:"Unlock this premium template with a one-time D250 payment before applying it."},{status:402});
