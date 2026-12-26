@@ -6,7 +6,7 @@ import { Storefront } from "@/components/storefront";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
 type CollectionGroup = { id: string; name: string; description?: string; image?: string; productIds: string[] };
-type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[]; [key: string]: unknown };
+type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; itemImages?: string[]; productIds?: string[]; groups?: CollectionGroup[]; [key: string]: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 const baseSections = [
   { id: "header", label: "Header & navigation", detail: "Store name and brand identity" },
