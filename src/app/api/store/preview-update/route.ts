@@ -17,7 +17,11 @@ const schema = z.object({
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   contentSections: z.array(contentSectionSchema).max(12).optional(),
-  heroImage: z.string().url().max(2048).nullable().optional()
+  heroImage: z.string().url().max(2048).nullable().optional(),
+  atelierHeaderStyle: z.enum(["editorial","centered","compact"]).optional(),
+  atelierFooterStyle: z.enum(["dark","brand","light"]).optional(),
+  atelierCardStyle: z.enum(["editorial","framed","minimal"]).optional(),
+  atelierReviewStyle: z.enum(["stars","pill","minimal"]).optional()
 });
 
 export async function POST(request: Request) {
@@ -27,7 +31,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Check your store details and colours." }, { status: 400 });
 
-  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage } = parsed.data;
+  const { storeId, name, description, primaryColor, accentColor, backgroundColor, contentSections, heroImage, atelierHeaderStyle, atelierFooterStyle, atelierCardStyle, atelierReviewStyle } = parsed.data;
   const { data: current } = await supabase.from("stores").select("theme,content,status").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!current) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   if (current.status === "suspended") return NextResponse.json({ error: "This store is suspended. Contact Vendora support to request restoration." }, { status: 403 });
@@ -38,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Storefront section editing is available with premium templates." }, { status: 403 });
   }
   const theme = isPremiumTemplate
-    ? { ...previousTheme, primaryColor, accentColor, backgroundColor }
+    ? { ...previousTheme, primaryColor, accentColor, backgroundColor, ...(atelierHeaderStyle ? {atelierHeaderStyle} : {}), ...(atelierFooterStyle ? {atelierFooterStyle} : {}), ...(atelierCardStyle ? {atelierCardStyle} : {}), ...(atelierReviewStyle ? {atelierReviewStyle} : {}) }
     : { ...previousTheme, primaryColor: "#3513A6", accentColor: "#FF6B35", backgroundColor: "#F7F3FF" };
   const update: Record<string, unknown> = { name, description, theme };
   if (contentSections !== undefined || heroImage !== undefined) {
