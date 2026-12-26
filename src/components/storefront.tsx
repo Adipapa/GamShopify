@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ShoppingCart, Star, Globe, Instagram, Facebook, Youtube, MessageCircle, Search, ArrowUpRight } from "lucide-react";
+import { ShoppingCart, Star, Globe, Instagram, Facebook, Youtube, MessageCircle, Search } from "lucide-react";
 import Image from "next/image";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
