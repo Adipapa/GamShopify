@@ -108,6 +108,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
   const nav = [{ label: "Home", href: "/shop/"+store.slug }, { label: "Products", href: "/shop/"+store.slug+"/products" }, { label: "About", href: "/shop/"+store.slug+"/about" }];
   return <main data-store-template={template} className={`min-h-screen ${isClassic ? "font-serif" : "font-sans"}`} style={{ backgroundColor: background }}>
     {!isMinimal && !isClassic && <div className="px-5 py-2 text-center text-xs font-semibold text-white" style={{ backgroundColor: primary }}>{isElectric ? "SHOP THE LATEST · " + store.name : isBold ? "THE IMPACT DROP · SHOP THE LATEST" : isMosaic ? "DISCOVER MORE · " + store.name : isModern ? "A CONSIDERED COLLECTION · " + store.name : "Welcome to " + store.name}</div>}
+    {isClassic && <div className="bg-[#171411] px-4 py-2 text-center text-[10px] font-semibold tracking-wide text-[#f8eee2]">✧　Free delivery across The Gambia on qualifying orders　✧</div>}
     <header onClick={editorMode ? () => onSelectSection?.("header") : undefined} className={`${isClassic ? "border-b border-[#e7ded2] bg-[#fbf7f1]" : isMinimal ? "border-b border-slate-100 bg-white" : (isBold || isElectric) ? "border-b-4 bg-white" : isMosaic ? "border-b border-slate-200 bg-[#f4f5f7]" : "border-b border-slate-100 bg-white"} ${editorMode ? "cursor-pointer" : ""} ${selectedClass("header")}`} style={isClassic ? {borderColor:"#e7ded2"} : isBold ? {borderColor:primary} : undefined}>
       <div className={`mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 px-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-2 sm:px-5 ${isClassic ? "py-3 sm:py-4" : isMinimal ? "py-2 sm:py-4" : (isBold || isElectric) ? "py-2 sm:py-3" : isMosaic ? "py-2 sm:py-3" : "py-2 sm:py-4"}`}>
         <div className={`flex min-w-0 items-center gap-1 sm:gap-3 ${isClassic ? "text-xl font-serif tracking-wide sm:text-2xl" : (isBold || isElectric) ? "text-2xl font-black uppercase tracking-tight" : isMosaic ? "text-lg font-black tracking-tight" : "text-xl font-black"}`}>{store.logo_url ? <Image src={store.logo_url} alt={store.name + " logo"} width={192} height={56} sizes="(max-width: 640px) 64px, 192px" className="h-9 w-auto max-w-16 object-contain sm:h-12 sm:max-w-48" /> : <span className="max-w-16 truncate text-xs sm:max-w-none sm:text-inherit">{store.name}</span>}</div>
@@ -290,7 +291,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
     </section>
     </>}
     {page === "home" && <section className="mx-auto max-w-6xl px-5 py-12">
-      <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{color:accent}}>Featured</p><h2 className="mt-2 text-3xl font-black">Popular products</h2></div><a href={"/shop/"+store.slug+"/products"} className="text-sm font-bold underline" style={{color:primary}}>View all products</a></div>
+      <div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.22em]" style={{color:accent}}>Featured</p><h2 className={`mt-2 text-3xl ${isClassic ? "font-serif font-medium text-[#211b16]" : "font-black"}`}>{isClassic ? "Featured Products" : "Popular products"}</h2></div><a href={"/shop/"+store.slug+"/products"} className="text-sm font-bold underline" style={{color:primary}}>View all products</a></div>
       <div className={`mt-6 grid grid-cols-2 gap-2.5 sm:gap-4 ${isBold ? "sm:grid-cols-2 lg:grid-cols-3" : isMinimal ? "sm:grid-cols-3 lg:grid-cols-4" : isModern ? "sm:grid-cols-2 lg:grid-cols-3" : isElectric ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-4"}`}>{products.slice(0,4).map((product,index) => {
         const hasSizes = hasProductOptions(product.attributes);
         const inCart = cart[product.id] ?? 0;
@@ -324,7 +325,7 @@ export function Storefront({ store, products, productRatings = {}, editorMode = 
         </article>;
       })}</div>
     </section>}
-    <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-10 sm:px-8 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:primary,color:footerText,borderColor:accent,borderTopWidth:3}}>
+    <footer id="footer" onClick={editorMode ? () => onSelectSection?.("footer") : undefined} className={"border-t px-5 py-10 sm:px-8 sm:py-12 " + (editorMode ? "cursor-pointer " : "") + selectedClass("footer")} style={{backgroundColor:isClassic?"#171411":primary,color:isClassic?"#f8eee2":footerText,borderColor:isClassic?"#171411":accent,borderTopWidth:3}}>
       <div className="mx-auto grid max-w-6xl gap-9 sm:grid-cols-2 lg:grid-cols-[1.2fr_.8fr_1fr] lg:gap-12">
         <div className="min-w-0">
           <div className="flex items-center gap-3">
