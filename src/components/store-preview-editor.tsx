@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Storefront } from "@/components/storefront";
 
 type Product = { id: string; slug: string; name: string; description: string | null; price: number; images: string[] | null; stock_quantity: number; attributes?: unknown };
-type CollectionGroup = { id: string; name: string; description?: string; productIds: string[] };
+type CollectionGroup = { id: string; name: string; description?: string; image?: string; productIds: string[] };
 type ContentSection = { type: string; heading?: string; subheading?: string; body?: string; items?: string[]; productIds?: string[]; groups?: CollectionGroup[]; [key: string]: unknown };
 type Store = { id: string; name: string; slug: string; description: string | null; currency: string; theme: unknown; content: unknown; logo_url: string | null };
 const baseSections = [
@@ -60,7 +60,7 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
     finally { setBusy(false); }
   }
 
-  async function uploadHero(file?: File) {
+  async function uploadImage(file: File | undefined, onUploaded: (url: string) => void, label: string) {
     if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 5 * 1024 * 1024) {
       setError("Use JPG, PNG, WebP or AVIF images up to 5 MB."); return;
@@ -70,10 +70,17 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
       const form = new FormData(); form.set("storeId", store.id); form.set("image", file);
       const response = await fetch("/api/store/hero-image", { method: "POST", body: form });
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error ?? "Could not upload hero image.");
-      setHeroImage(body.url); setMessage("Hero image uploaded. Save changes to publish it to your storefront.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not upload hero image."); }
+      if (!response.ok) throw new Error(body.error ?? "Could not upload image.");
+      onUploaded(body.url); setMessage(label + " uploaded. Save changes to publish it to your storefront.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not upload image."); }
     finally { setUploadingHero(false); }
+  }
+  function uploadHero(file?: File) { return uploadImage(file, setHeroImage, "Hero image"); }
+  function updateSectionItemImage(itemIndex: number, url: string) {
+    setContentSections(current => current.map((section, index) => index !== currentContentIndex ? section : { ...section, itemImages: Array.from({ length: Math.max(section.items?.length ?? 0, itemIndex + 1) }, (_, i) => i === itemIndex ? url : section.itemImages?.[i] ?? "") }));
+  }
+  function updateCollectionGroupImage(groupId: string, url: string) {
+    setContentSections(current => current.map((section, index) => index !== currentContentIndex ? section : { ...section, groups: (section.groups ?? []).map(group => group.id === groupId ? { ...group, image: url } : group) }));
   }
 
   const currentContentIndex = selected.startsWith("content-") ? Number(selected.slice(8)) : -1;
@@ -83,11 +90,11 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
   }
   function addSection(type: string) {
     const defaults: Record<string, ContentSection> = {
-      collections: { type, heading: "Shop by collection", subheading: "Explore our popular collections.", items: ["New arrivals", "Best sellers", "Everyday essentials"] },
+      collections: { type, heading: "Shop by collection", subheading: "Explore our popular collections.", items: ["New arrivals", "Best sellers", "Everyday essentials"], itemImages: [] },
       product_collections: { type, heading: "Shop our collections", subheading: "Curated edits, selected for you.", groups: [{ id: "new-arrivals", name: "New Arrivals", description: "Fresh additions to the store.", productIds: [] }, { id: "best-sellers", name: "Best Sellers", description: "Customer favourites.", productIds: [] }, { id: "special-picks", name: "Special Picks", description: "A selection worth exploring.", productIds: [] }] },
       hot_sales: { type, heading: "Hot sales", subheading: "Popular picks customers are loving.", productIds: products.slice(0, 4).map(product => product.id) },
       featured_products: { type, heading: "Featured products", subheading: "A hand-picked selection from our store.", productIds: products.slice(0, 4).map(product => product.id) },
-      categories: { type, heading: "Browse categories", subheading: "Find what you are looking for.", items: ["Fashion", "Accessories", "New arrivals"] },
+      categories: { type, heading: "Browse categories", subheading: "Find what you are looking for.", items: ["Fashion", "Accessories", "New arrivals"], itemImages: [] },
       promo: { type, heading: "Special offers", subheading: "Discover something special.", body: "Explore our latest products and offers." },
       image_banner: { type, heading: "Discover more", subheading: "Find your next favourite.", body: "Explore the collection and shop with us." },
       text: { type, heading: "About our store", subheading: "A little more about us.", body: "Tell customers what makes your store special." }
@@ -172,12 +179,13 @@ export function StorePreviewEditor({ initialStore, products }: { initialStore: S
         <label className="block text-sm font-semibold">Heading<input value={currentContentSection.heading ?? ""} onChange={event => updateSection("heading", event.target.value)} maxLength={120} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Subheading<input value={currentContentSection.subheading ?? ""} onChange={event => updateSection("subheading", event.target.value)} maxLength={240} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
         <label className="block text-sm font-semibold">Text<textarea rows={4} value={currentContentSection.body ?? ""} onChange={event => updateSection("body", event.target.value)} maxLength={1200} className="mt-2 w-full rounded-xl border p-3 font-normal" /></label>
-        {Array.isArray(currentContentSection.items) && <label className="block text-sm font-semibold">Collection / category names<textarea rows={3} value={currentContentSection.items.join(", ")} onChange={event=>updateItems(event.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal" /><span className="mt-1 block text-xs font-normal text-slate-500">Separate names with commas (up to 6).</span></label>}
+        {Array.isArray(currentContentSection.items) && <div className="space-y-3"><label className="block text-sm font-semibold">Collection / category names<textarea rows={3} value={currentContentSection.items.join(", ")} onChange={event=>updateItems(event.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal" /><span className="mt-1 block text-xs font-normal text-slate-500">Separate names with commas (up to 6).</span></label><div className="space-y-3"><p className="text-xs font-bold uppercase tracking-wide text-slate-600">Section images</p>{currentContentSection.items.slice(0,6).map((item,itemIndex)=><div key={itemIndex} className="flex items-center gap-3 rounded-xl border p-2"><div className="h-16 w-14 shrink-0 overflow-hidden bg-slate-100">{currentContentSection.itemImages?.[itemIndex] ? <img src={currentContentSection.itemImages[itemIndex]} alt={item+" preview"} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-[9px] text-slate-400">No image</div>}</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{item || "Untitled category"}</p><label className="mt-1 inline-block cursor-pointer text-xs font-bold text-blue-700 underline">{uploadingHero ? "Uploading…" : "Choose image"}<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="sr-only" disabled={uploadingHero} onChange={event=>uploadImage(event.target.files?.[0],url=>updateSectionItemImage(itemIndex,url),item+" image")}/></label>{currentContentSection.itemImages?.[itemIndex] && <button type="button" onClick={()=>updateSectionItemImage(itemIndex,"")} className="ml-3 text-xs text-rose-600">Remove</button>}</div></div>)}</div></div>}
         {currentContentSection.type === "product_collections" && <div className="space-y-4">
           <div className="flex items-center justify-between gap-2"><div><p className="text-sm font-semibold">Your named collections</p><p className="mt-1 text-xs font-normal text-slate-500">Name each collection and choose the products customers will see.</p></div><button type="button" onClick={addCollectionGroup} className="shrink-0 rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">+ Add collection</button></div>
           {(currentContentSection.groups ?? []).map(group => <div key={group.id} className="space-y-3 rounded-xl border border-slate-200 p-3">
             <div className="flex items-start gap-2"><label className="min-w-0 flex-1 text-xs font-semibold">Collection name<input value={group.name} onChange={event=>updateCollectionGroup(group.id,"name",event.target.value)} maxLength={60} className="mt-1 w-full rounded-lg border p-2.5 text-sm font-normal"/></label><button type="button" onClick={()=>removeCollectionGroup(group.id)} aria-label={"Remove "+group.name} className="mt-5 rounded-lg border border-rose-200 px-2.5 py-2 text-xs font-bold text-rose-600">Remove</button></div>
             <label className="block text-xs font-semibold">Short description<input value={group.description ?? ""} onChange={event=>updateCollectionGroup(group.id,"description",event.target.value)} maxLength={140} placeholder="A short introduction" className="mt-1 w-full rounded-lg border p-2.5 text-sm font-normal"/></label>
+            <div className="flex items-center gap-3 rounded-lg border p-2"><div className="h-16 w-20 shrink-0 overflow-hidden bg-slate-100">{group.image ? <img src={group.image} alt={group.name+" collection"} className="h-full w-full object-cover"/> : <span className="grid h-full place-items-center text-[9px] text-slate-400">No image</span>}</div><div><p className="text-xs font-semibold">Collection image</p><label className="mt-1 inline-block cursor-pointer text-xs font-bold text-blue-700 underline">{uploadingHero ? "Uploading…" : "Upload / replace image"}<input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="sr-only" disabled={uploadingHero} onChange={event=>uploadImage(event.target.files?.[0],url=>updateCollectionGroupImage(group.id,url),group.name+" image")}/></label>{group.image && <button type="button" onClick={()=>updateCollectionGroupImage(group.id,"")} className="ml-3 text-xs text-rose-600">Remove</button>}</div></div>
             <p className="text-xs font-semibold text-slate-600">Select products ({group.productIds.length} selected)</p>
             <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg bg-slate-50 p-2">{products.length ? products.map(product=><label key={product.id} className="flex cursor-pointer items-center gap-2 rounded-md p-2 hover:bg-white"><input type="checkbox" checked={group.productIds.includes(product.id)} onChange={event=>toggleCollectionProduct(group.id,product.id,event.target.checked)} className="h-4 w-4"/>{product.images?.[0] ? <img src={product.images[0]} alt="" className="h-9 w-9 rounded-md object-cover"/> : <span className="h-9 w-9 rounded-md bg-slate-200"/>}<span className="min-w-0 flex-1 truncate text-xs font-medium">{product.name}</span><span className="text-xs text-slate-500">{store.currency} {Number(product.price).toLocaleString()}</span></label>) : <p className="p-3 text-xs text-slate-500">Add products to your store first.</p>}</div>
           </div>)}
