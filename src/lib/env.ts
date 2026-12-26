@@ -11,6 +11,9 @@ const schema = z.object({
   MODEMPAY_SECRET_KEY: z.string().optional(),
   MODEMPAY_WEBHOOK_SECRET: z.string().optional(),
   MODEMPAY_PLATFORM_WEBHOOK_SECRET: z.string().optional(),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default("mailto:support@vendora.gm"),
 });
 
 export const env = schema.parse(process.env);

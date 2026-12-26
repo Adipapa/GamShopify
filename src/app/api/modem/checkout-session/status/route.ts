@@ -76,6 +76,13 @@ export async function GET(request:Request){
       href:"/dashboard/orders"
      });
      if(noticeError)console.error("[notifications] paid order alert failed",noticeError);
+     // This fallback can finalize an order when the provider webhook was delayed.
+     await sendMerchantPush(finalized.owner_id,{
+      title:"New order "+finalized.order_number,
+      body:String(finalized.customer_name||"A customer")+" placed an order · "+totalText,
+      url:"/dashboard/orders",
+      tag:"vendora-order-"+finalized.order_id
+     });
     }
     const paidSession={...session,status:"paid",order_id:finalized.order_id,tracking_token:finalized.tracking_token};
     const orderUrl=await getOrderUrl(db,paidSession);
