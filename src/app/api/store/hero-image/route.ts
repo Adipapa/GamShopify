@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const { data: store } = await supabase.from("stores").select("id,theme").eq("id", storeId).eq("owner_id", user.id).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const theme = store.theme && typeof store.theme === "object" ? store.theme as Record<string, unknown> : {};
-  if (!["impact", "clean-commerce", "lifestyle"].includes(String(theme.template ?? ""))) return NextResponse.json({ error: "Hero image editing is available with premium templates." }, { status: 403 });
+  if (!["impact", "clean-commerce", "lifestyle", "atelier"].includes(String(theme.template ?? ""))) return NextResponse.json({ error: "Hero image editing is available with premium templates." }, { status: 403 });
 
   const admin = createAdminClient();
   const path = user.id + "/" + storeId + "/hero/" + crypto.randomUUID() + "." + allowed.get(file.type);
